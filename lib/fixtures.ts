@@ -54,11 +54,11 @@ export const SETTINGS: SiteSettings = {
 
 export const STATS: SiteStat[] = [
   { key: "schools", num: "6+", label: "Schools & academies reached", group: "home", order: 1 },
-  { key: "children_first", num: "66", label: "Children at first community visit", group: "home", order: 2 },
+  { key: "children_first", num: "66", label: "Children reached so far", group: "home", order: 2 },
   { key: "coffee_solder_signups", num: "267", label: "Coffee & Solder sign-ups (Edition I)", group: "home", order: 3 },
   { key: "build_fest_target", num: "150–300+", label: "BuildFest 2026 participants expected", group: "home", order: 4 },
   { key: "schools_about", num: "6+", label: "Schools & academies", group: "about", order: 1 },
-  { key: "children_about", num: "66", label: "Children at first robot visit", group: "about", order: 2 },
+  { key: "children_about", num: "66", label: "Children reached so far", group: "about", order: 2 },
   { key: "signups_about", num: "267", label: "Coffee & Solder sign-ups", group: "about", order: 3 },
   { key: "wro_about", num: "150–200", label: "WRO Nairobi attendees", group: "about", order: 4 },
   { key: "schools_partner", num: "6+", label: "Schools & academies", group: "partner", order: 1 },

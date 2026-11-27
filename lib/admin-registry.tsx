@@ -236,7 +236,7 @@ export const REGISTRY: Record<ContentKey, Entry> = {
     canPublish: false,
     fields: [
       { name: "key", label: "Key", type: "text", hint: "lowercase_with_underscores; unique" },
-      { name: "num", label: "Number", type: "text", hint: 'e.g. "66" or "1,000+"' },
+      { name: "num", label: "Number", type: "text", hint: 'e.g. "66" or "1,000+". The children_* stats are calculated automatically from Community visits, so whatever you type there is ignored.' },
       { name: "label", label: "Label", type: "text" },
       { name: "group", label: "Group", type: "select", options: ["home", "about", "partner"] },
       { name: "order", label: "Order", type: "number" },

@@ -4,6 +4,7 @@ import SlotImage from "@/components/site/SlotImage";
 import PartnerWall from "@/components/site/PartnerWall";
 import ComingSoonButton from "@/components/site/ComingSoonButton";
 import HeroBgSlides from "@/components/site/HeroBgSlides";
+import MissionBand from "@/components/site/MissionBand";
 import { ticketsLive } from "@/lib/flags";
 import {
   getSettings,
@@ -12,6 +13,8 @@ import {
   getSchools,
   getPartners,
   getPageImages,
+  getCommunityVisits,
+  CHILDREN_GOAL,
 } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -30,7 +33,7 @@ export const metadata: Metadata = {
 const CAT_ICON: Record<string, string> = { ROBOT: "🤖", PCB: "🔌", IOT: "📡" };
 
 export default async function HomePage() {
-  const [settings, stats, featured, schools, partners, pageImages] =
+  const [settings, stats, featured, schools, partners, pageImages, visits] =
     await Promise.all([
       getSettings(),
       getSiteStats("home"),
@@ -38,7 +41,16 @@ export default async function HomePage() {
       getSchools(),
       getPartners(),
       getPageImages(),
+      getCommunityVisits(),
     ]);
+
+  const visited = visits.filter((v) => v.childrenCount);
+  const childrenReached = visited.reduce((n, v) => n + (v.childrenCount ?? 0), 0);
+  const latestVisits = visited.slice(0, 2).map((v) => ({
+    place: v.place,
+    childrenCount: v.childrenCount ?? 0,
+    photo: v.photos.find((u) => !/\.(mp4|webm|mov)$/i.test(u)) ?? null,
+  }));
 
   const homeSlides = ["home_hero", "home_hero_2", "home_hero_3", "home_hero_4"]
     .map((slot) => pageImages[slot]?.url)
@@ -89,6 +101,14 @@ export default async function HomePage() {
           )}
         </div>
       </section>
+
+      {/* Mission 1,000 — children reached by community visits */}
+      <MissionBand
+        total={childrenReached}
+        goal={CHILDREN_GOAL}
+        latest={latestVisits}
+        variant="compact"
+      />
 
       {/* Quick stats */}
       <section className="section section--alt">
@@ -177,7 +197,7 @@ export default async function HomePage() {
               <h3>Community Impact</h3>
               <p>
                 Robot visits bringing hands-on robotics to children who have
-                never seen it — 66 reached, aiming for 1,000+.
+                never seen it — {childrenReached.toLocaleString("en-US")} reached, aiming for 1,000+.
               </p>
               <Link className="card-link" href="/impact">
                 Our impact →

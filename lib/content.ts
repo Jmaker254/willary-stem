@@ -93,14 +93,33 @@ export async function getSettings(): Promise<SiteSettings> {
   }
 }
 
+/** The 1,000-children community-visit goal. */
+export const CHILDREN_GOAL = 1000;
+
+/**
+ * Stat keys whose number is the running children-reached total. Their `num`
+ * is computed from the published community visits (sum of childrenCount), so
+ * logging a visit in admin updates every counter — the stored `num` is ignored.
+ * `children_partner` renders as "279 → 1,000+".
+ */
+const CHILDREN_STAT_KEYS = new Set(["children_first", "children_about", "children_partner"]);
+
+export async function getChildrenReached(): Promise<number> {
+  const visits = await getCommunityVisits();
+  return visits.reduce((sum, v) => sum + (v.childrenCount ?? 0), 0);
+}
+
 export async function getSiteStats(group: string): Promise<SiteStat[]> {
+  let stats: SiteStat[] = fx.STATS.filter((s) => s.group === group).sort(
+    (a, b) => a.order - b.order,
+  );
   try {
     const rows = await prisma.siteStat.findMany({
       where: { group },
       orderBy: { order: "asc" },
     });
     if (rows.length > 0)
-      return rows.map((r) => ({
+      stats = rows.map((r) => ({
         key: r.key,
         num: r.num,
         label: r.label,
@@ -108,7 +127,19 @@ export async function getSiteStats(group: string): Promise<SiteStat[]> {
         order: r.order,
       }));
   } catch {}
-  return fx.STATS.filter((s) => s.group === group).sort((a, b) => a.order - b.order);
+  if (!stats.some((s) => CHILDREN_STAT_KEYS.has(s.key))) return stats;
+  const total = (await getChildrenReached()).toLocaleString("en-US");
+  return stats.map((s) =>
+    CHILDREN_STAT_KEYS.has(s.key)
+      ? {
+          ...s,
+          num:
+            s.key === "children_partner"
+              ? `${total} → ${CHILDREN_GOAL.toLocaleString("en-US")}+`
+              : total,
+        }
+      : s,
+  );
 }
 
 export async function getProjects(): Promise<Project[]> {

@@ -2,13 +2,22 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PhotoWall from "@/components/site/PhotoWall";
 import PageHero from "@/components/site/PageHero";
-import { getCommunityVisits, getSettings, getPageImages } from "@/lib/content";
+import MissionBand from "@/components/site/MissionBand";
+import {
+  CHILDREN_GOAL,
+  getCommunityVisits,
+  getSettings,
+  getPageImages,
+} from "@/lib/content";
 
-export const metadata: Metadata = {
-  title: "Community Impact",
-  description:
-    "Willary STEM takes robots into communities across Nairobi. 66 children reached at Smile Community Centre, Soweto Kayole — on the way to 1,000+.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const visits = await getCommunityVisits();
+  const total = visits.reduce((n, v) => n + (v.childrenCount ?? 0), 0);
+  return {
+    title: "Community Impact",
+    description: `Willary STEM takes robots into children's homes and community centres across Kenya. ${total.toLocaleString("en-US")} children reached so far, on the way to ${CHILDREN_GOAL.toLocaleString("en-US")}+.`,
+  };
+}
 
 export default async function ImpactPage() {
   const [visits, settings, pageImages] = await Promise.all([
@@ -20,6 +29,14 @@ export default async function ImpactPage() {
     visits.find((v) => v.albumUrl)?.albumUrl || settings.photosAlbumUrl;
   const media = visits.flatMap((v) => v.photos);
   const heroBg = pageImages["impact_hero"]?.url || null;
+  const reached = visits.filter((v) => v.childrenCount);
+  const total = reached.reduce((n, v) => n + (v.childrenCount ?? 0), 0);
+  const latest = reached.slice(0, 2).map((v) => ({
+    place: v.place,
+    childrenCount: v.childrenCount ?? 0,
+    photo: v.photos.find((u) => !/\.(mp4|webm|mov)$/i.test(u)) ?? null,
+  }));
+  const fmt = (n: number) => n.toLocaleString("en-US");
 
   return (
     <>
@@ -30,13 +47,16 @@ export default async function ImpactPage() {
         <h1>Community Impact</h1>
         <p>
           Robots don&apos;t only belong in well-resourced schools. We take them
-          to community centres and estates where children have never had
+          to children&apos;s homes, community centres and estates where children
+          have never had
           hands-on access.
         </p>
       </PageHero>
 
+      <MissionBand total={total} goal={CHILDREN_GOAL} latest={latest} />
+
       <section className="section">
-        <div className="container highlight">
+        <div className="container" style={{ maxWidth: 820 }}>
           <div>
             <span className="eyebrow">Robot Visits</span>
             <h2>Hands-on robotics, brought to the neighbourhood</h2>
@@ -47,28 +67,15 @@ export default async function ImpactPage() {
               too.
             </p>
             <p>
-              Our first visit reached{" "}
-              <strong>
-                66 children at Smile Community Centre in Soweto, Kayole
-              </strong>
-              . We&apos;re building toward <strong>1,000+ children</strong>{" "}
-              reached through community visits.
+              So far we&apos;ve reached <strong>{fmt(total)} children</strong>{" "}
+              across {reached.length} visit{reached.length === 1 ? "" : "s"}.
+              We&apos;re building toward{" "}
+              <strong>{fmt(CHILDREN_GOAL)}+ children</strong> reached through
+              community visits.
             </p>
             <Link className="btn btn--primary" href="/partner">
               Sponsor a visit
             </Link>
-          </div>
-          <div>
-            <div className="statrow statrow--2">
-              <div>
-                <div className="num">66</div>
-                <div className="lbl">Children reached (first visit)</div>
-              </div>
-              <div>
-                <div className="num">1,000+</div>
-                <div className="lbl">Children — our goal</div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -99,7 +106,10 @@ export default async function ImpactPage() {
           <div className="timeline">
             {visits.map((v) => (
               <div className="timeline-item" key={v.label}>
-                <div className="when">{v.label}</div>
+                <div className="when">
+                  {v.dateText || v.label}
+                  {v.childrenCount ? ` · ${fmt(v.childrenCount)} children` : ""}
+                </div>
                 <h3>{v.place}</h3>
                 <p>{v.summary}</p>
               </div>
