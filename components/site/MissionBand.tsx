@@ -66,52 +66,32 @@ export default function MissionBand({
   }, [total]);
 
   const fmt = (n: number) => n.toLocaleString("en-US");
-  const milestones = [0.25, 0.5, 0.75];
 
   return (
     <section
       ref={ref}
       className={`mission${started ? " is-live" : ""} mission--${variant}`}
-      aria-label={`Mission ${fmt(goal)}: ${fmt(total)} children reached so far`}
+      aria-label="Our mission"
     >
       <div className="container mission__inner">
-        <div className="mission__head">
-          <span className="mission__badge">
-            <span className="mission__dot" aria-hidden /> Mission {fmt(goal)}
-          </span>
-          <h2 className="mission__title">
-            <span className="mission__num" aria-hidden>
-              {fmt(shown ?? total)}
-            </span>
-            <span className="mission__of">
-              children reached
-              <small>of {fmt(goal)} by robot visits</small>
-            </span>
-          </h2>
-        </div>
-
-        <div className="mission__track" aria-hidden>
-          <div className="mission__fill" style={{ width: `${pct}%` }}>
-            <span className="mission__shine" />
-          </div>
-          {milestones.map((m) => (
-            <span
-              key={m}
-              className={`mission__tick${pct >= m * 100 ? " is-hit" : ""}`}
-              style={{ left: `${m * 100}%` }}
-            >
-              <em>{fmt(goal * m)}</em>
-            </span>
-          ))}
-        </div>
-        <p className="mission__pct">
-          <strong>{Math.round(pct)}%</strong> of the way there.{" "}
-          {fmt(Math.max(0, goal - total))} more children to go.
+        <span className="mission__badge">
+          <span className="mission__dot" aria-hidden /> Our Mission
+        </span>
+        <h2 className="mission__statement">
+          Put real robots in the hands of children who&apos;ve never had the
+          chance, and spark the moment they realise{" "}
+          <span className="mission__hl">they could build this too.</span>
+        </h2>
+        <p className="mission__why">
+          We bring working robots, hands-on stations and mentors to
+          children&apos;s homes and community centres, so curiosity and talent
+          don&apos;t depend on which school a child attends. Our first milestone
+          is {fmt(goal)} children.
         </p>
 
         {latest.length > 0 && (
           <div className="mission__latest">
-            <span className="mission__new">Just in</span>
+            <span className="mission__new">Most recently</span>
             <ul>
               {latest.map((v) => (
                 <li key={v.place}>
@@ -119,14 +99,25 @@ export default function MissionBand({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={v.photo} alt="" loading="lazy" />
                   )}
-                  <span>
-                    <strong>+{fmt(v.childrenCount)}</strong> at {v.place}
-                  </span>
+                  <span>with the children of {v.place}</span>
                 </li>
               ))}
             </ul>
           </div>
         )}
+
+        <div className="mission__progress">
+          <p className="mission__pct">
+            <strong aria-hidden>{fmt(shown ?? total)}</strong>
+            <span className="sr-only">{fmt(total)}</span> children so far, on
+            the way to {fmt(goal)}
+          </p>
+          <div className="mission__track" aria-hidden>
+            <div className="mission__fill" style={{ width: `${pct}%` }}>
+              <span className="mission__shine" />
+            </div>
+          </div>
+        </div>
 
         <div className="mission__cta">
           {variant === "compact" ? (
