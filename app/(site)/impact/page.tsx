@@ -36,6 +36,12 @@ export default async function ImpactPage() {
     childrenCount: v.childrenCount ?? 0,
     photo: v.photos.find((u) => !/\.(mp4|webm|mov)$/i.test(u)) ?? null,
   }));
+  // Oldest visit first, for the journey bar.
+  const journey = [...reached].reverse().map((v) => ({
+    place: v.place,
+    dateText: v.dateText,
+    childrenCount: v.childrenCount ?? 0,
+  }));
   const fmt = (n: number) => n.toLocaleString("en-US");
 
   return (
@@ -53,7 +59,12 @@ export default async function ImpactPage() {
         </p>
       </PageHero>
 
-      <MissionBand total={total} goal={CHILDREN_GOAL} latest={latest} />
+      <MissionBand
+        total={total}
+        goal={CHILDREN_GOAL}
+        latest={latest}
+        journey={journey}
+      />
 
       <section className="section">
         <div className="container" style={{ maxWidth: 820 }}>

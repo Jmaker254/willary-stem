@@ -52,6 +52,12 @@ export default async function HomePage() {
     photo: v.photos.find((u) => !/\.(mp4|webm|mov)$/i.test(u)) ?? null,
   }));
 
+  // Oldest visit first, for the journey bar.
+  const journey = [...visited].reverse().map((v) => ({
+    place: v.place,
+    dateText: v.dateText,
+    childrenCount: v.childrenCount ?? 0,
+  }));
   const homeSlides = ["home_hero", "home_hero_2", "home_hero_3", "home_hero_4"]
     .map((slot) => pageImages[slot]?.url)
     .filter((url): url is string => Boolean(url));
@@ -107,6 +113,7 @@ export default async function HomePage() {
         total={childrenReached}
         goal={CHILDREN_GOAL}
         latest={latestVisits}
+        journey={journey}
         variant="compact"
       />
 

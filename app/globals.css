@@ -1413,24 +1413,78 @@ table.data tbody tr:hover td { background: var(--blue-tint); }
 .mission__latest li:not(:has(img)) { padding-left: 14px; }
 .mission__latest img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
 
-.mission__progress { margin-top: 32px; max-width: 560px; }
+.mission__progress { margin-top: 34px; max-width: 640px; padding-right: 18px; }
 .mission__pct { margin: 0 0 10px; font-size: 0.95rem; color: rgba(255, 255, 255, 0.85); }
 .mission__pct strong { color: #ffe27a; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
-.mission__track { position: relative; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); }
-.mission__fill {
-  position: relative; height: 100%; border-radius: inherit; overflow: hidden;
-  background: linear-gradient(90deg, #ffc400, #ffe27a);
-  box-shadow: 0 0 16px rgba(255, 210, 60, 0.6);
-  transition: width 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+/* Journey bar: one segment per visit, robot riding the tip */
+.mission__journey { position: relative; padding-top: 8px; }
+.mission__track {
+  position: relative; display: flex; align-items: center; height: 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.18);
 }
-.mission__shine {
-  position: absolute; inset: 0;
-  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.75) 50%, transparent 80%);
-  transform: translateX(-100%);
-  animation: mission-shine 2.6s ease-in-out 1.9s infinite;
+.mission__seg {
+  position: relative; flex: none; height: 100%; padding: 0; border: 0; cursor: pointer;
+  background: linear-gradient(90deg, #ffb300, #ffd84d);
+  box-shadow: 0 0 14px rgba(255, 210, 60, 0.55);
+  transform-origin: left center;
+  transition: height 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease, border-radius 0.25s ease;
 }
-@keyframes mission-shine { to { transform: translateX(100%); } }
-.mission.is-armed:not(.is-live) .mission__fill { width: 0 !important; }
+.mission__seg:nth-child(even) { background: linear-gradient(90deg, #ffd84d, #ffe9a0); }
+.mission__seg:first-child { border-radius: 999px 0 0 999px; }
+.mission__seg + .mission__seg { border-left: 2px solid rgba(11, 42, 138, 0.55); }
+/* Bigger hit area than the 14px bar */
+.mission__seg::before { content: ""; position: absolute; inset: -12px 0; }
+/* Shimmer passing across each segment */
+.mission__seg::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.7) 50%, transparent 80%);
+  background-size: 250% 100%; background-position: 150% 0;
+  animation: mission-shimmer 3.2s ease-in-out calc(var(--travel) + 0.6s) infinite;
+}
+@keyframes mission-shimmer { 0% { background-position: 150% 0; } 60%, 100% { background-position: -100% 0; } }
+.mission__seg:hover, .mission__seg:focus-visible, .mission__seg.is-active {
+  height: 26px; border-radius: 6px; filter: brightness(1.12);
+  box-shadow: 0 0 24px rgba(255, 220, 90, 0.95); z-index: 2; outline: none;
+}
+.mission__seg:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 24px rgba(255, 220, 90, 0.95); }
+
+/* Tooltip card (one per bar, positioned by JS above the active segment) */
+.mission__tip {
+  position: absolute; bottom: calc(100% + 8px); z-index: 4;
+  display: flex; flex-direction: column; gap: 2px; width: max-content; max-width: 240px;
+  padding: 10px 14px; border-radius: 12px; background: #fff; color: var(--ink);
+  font-size: 0.85rem; line-height: 1.3; text-align: left; pointer-events: none;
+  box-shadow: 0 12px 30px rgba(6, 20, 70, 0.35);
+  transform: translateX(-50%);
+  animation: mission-tip-in 0.18s ease both;
+}
+.mission__tip small { color: var(--body); font-size: 0.78rem; }
+@keyframes mission-tip-in { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* Robot riding the tip, goal flag at the end */
+.mission__bot {
+  position: absolute; top: 50%; z-index: 3; pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: left var(--travel) cubic-bezier(0.45, 0, 0.3, 1);
+}
+.mission__bot span {
+  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+  background: #fff; font-size: 1.25rem;
+  box-shadow: 0 6px 18px rgba(6, 20, 70, 0.35), 0 0 0 4px rgba(255, 210, 60, 0.45);
+  animation: mission-bob 2.4s ease-in-out infinite;
+}
+@keyframes mission-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-5px) rotate(4deg); } }
+.mission__goal {
+  position: absolute; right: -6px; top: 50%; transform: translate(50%, -60%);
+  font-size: 1.3rem; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3));
+}
+.mission__hint { margin: 14px 0 0; font-size: 0.8rem; color: rgba(255, 255, 255, 0.65); }
+
+/* Intro: segments grow in one after another, robot drives along */
+.mission.is-armed:not(.is-live) .mission__seg { transform: scaleX(0); }
+.mission.is-armed:not(.is-live) .mission__bot { left: 0 !important; }
+.mission.is-live .mission__seg { animation: mission-grow 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--delay) backwards; }
+@keyframes mission-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* Gentle entrance once the band is in view (only when JS armed it) */
 .mission.is-armed:not(.is-live) :is(.mission__statement, .mission__why, .mission__latest, .mission__progress) { opacity: 0; }
@@ -1448,7 +1502,9 @@ table.data tbody tr:hover td { background: var(--blue-tint); }
   .mission__why { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mission, .mission__dot::after, .mission__shine { animation: none; }
-  .mission__fill { transition: none; }
+  .mission, .mission__dot::after, .mission__seg::after, .mission__bot span { animation: none; }
+  .mission__bot, .mission__seg { transition: none; }
+  .mission__tip { animation: none; }
+  .mission.is-live .mission__seg { animation: none; }
   .mission.is-live :is(.mission__statement, .mission__why, .mission__latest, .mission__progress) { animation: none !important; }
 }

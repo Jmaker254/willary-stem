@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 export interface MissionVisit {
   place: string;
@@ -9,21 +9,35 @@ export interface MissionVisit {
   photo?: string | null;
 }
 
+/** One stop on the journey bar (oldest first). */
+export interface JourneyStop {
+  place: string;
+  dateText?: string | null;
+  childrenCount: number;
+}
+
+/** Seconds each segment takes to grow, and the stagger between them. */
+const SEG_GROW = 0.7;
+const SEG_STAGGER = 0.35;
+
 /**
- * "Mission 1,000" attention band: the children-reached number counts up and
- * the progress bar fills the first time the band scrolls into view. Latest
- * visits are called out underneath. Respects prefers-reduced-motion (renders
- * the final state immediately).
+ * Mission band: leads with the mission statement; recent homes are named
+ * underneath, then a journey bar toward the goal. Each visit is one segment
+ * (hover/tap/focus shows where and when), segments grow in one after another
+ * as the band scrolls into view, and a little robot rides the tip.
+ * Respects prefers-reduced-motion (renders the final state immediately).
  */
 export default function MissionBand({
   total,
   goal,
   latest,
+  journey,
   variant = "full",
 }: {
   total: number;
   goal: number;
   latest: MissionVisit[];
+  journey: JourneyStop[];
   variant?: "full" | "compact";
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -31,6 +45,18 @@ export default function MissionBand({
   // so no-JS visitors and crawlers see the right number).
   const [shown, setShown] = useState<number | null>(null);
   const [started, setStarted] = useState(false);
+  // Active journey stop + where its tooltip sits (px from the bar's left,
+  // clamped so the card never runs off a phone screen).
+  const [active, setActive] = useState<{ i: number; x: number } | null>(null);
+  const journeyRef = useRef<HTMLDivElement>(null);
+  const show = (i: number, seg: HTMLElement) => {
+    const box = journeyRef.current?.getBoundingClientRect();
+    const r = seg.getBoundingClientRect();
+    if (!box) return;
+    const half = Math.min(120, box.width / 2);
+    const x = Math.min(Math.max(r.left + r.width / 2 - box.left, half), box.width - half);
+    setActive({ i, x });
+  };
   const pct = Math.min(100, (total / goal) * 100);
 
   useEffect(() => {
@@ -66,6 +92,8 @@ export default function MissionBand({
   }, [total]);
 
   const fmt = (n: number) => n.toLocaleString("en-US");
+  // Robot travels to the tip while the segments grow in, one after another.
+  const travel = Math.max(1, (journey.length - 1) * SEG_STAGGER + SEG_GROW);
 
   return (
     <section
@@ -112,10 +140,56 @@ export default function MissionBand({
             <span className="sr-only">{fmt(total)}</span> children so far, on
             the way to {fmt(goal)}
           </p>
-          <div className="mission__track" aria-hidden>
-            <div className="mission__fill" style={{ width: `${pct}%` }}>
-              <span className="mission__shine" />
+          <div
+            ref={journeyRef}
+            className="mission__journey"
+            style={{ "--travel": `${travel}s` } as CSSProperties}
+            onMouseLeave={() => setActive(null)}
+          >
+            <div className="mission__track">
+              {journey.map((stop, i) => (
+                <button
+                  type="button"
+                  key={`${i}-${stop.place}`}
+                  className={`mission__seg${active?.i === i ? " is-active" : ""}`}
+                  style={
+                    {
+                      width: `${(stop.childrenCount / goal) * 100}%`,
+                      "--delay": `${i * SEG_STAGGER}s`,
+                    } as CSSProperties
+                  }
+                  aria-label={`${stop.place}${stop.dateText ? `, ${stop.dateText}` : ""}`}
+                  aria-describedby={active?.i === i ? "mission-tip" : undefined}
+                  onMouseEnter={(e) => show(i, e.currentTarget)}
+                  onFocus={(e) => show(i, e.currentTarget)}
+                  onBlur={() => setActive(null)}
+                  onClick={(e) => show(i, e.currentTarget)}
+                />
+              ))}
+              <span className="mission__bot" style={{ left: `${pct}%` }} aria-hidden>
+                <span>🤖</span>
+              </span>
+              <span className="mission__goal" aria-hidden>
+                🏁
+              </span>
             </div>
+            {active && journey[active.i] && (
+              <span
+                id="mission-tip"
+                className="mission__tip"
+                role="tooltip"
+                style={{ left: active.x }}
+                key={active.i}
+              >
+                <strong>{journey[active.i].place}</strong>
+                {journey[active.i].dateText && (
+                  <small>{journey[active.i].dateText}</small>
+                )}
+              </span>
+            )}
+            <p className="mission__hint" aria-hidden>
+              Each step is a visit. Hover or tap to see where we&apos;ve been.
+            </p>
           </div>
         </div>
 
