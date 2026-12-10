@@ -4,9 +4,7 @@ import {
   getProductSlugs,
   getProductCategorySlugs,
 } from "@/lib/content";
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.willaryrobotics.com";
+import { SITE_URL } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();

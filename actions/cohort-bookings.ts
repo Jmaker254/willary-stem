@@ -16,9 +16,7 @@ import {
 import {
   type BookingFlowState,
 } from "@/lib/cohort-booking-state";
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.willaryrobotics.com";
+import { SITE_URL } from "@/lib/site";
 
 function err(message: string, fieldErrors?: FieldErrors): BookingFlowState {
   return { status: "error", message, fieldErrors };

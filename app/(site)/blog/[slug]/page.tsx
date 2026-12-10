@@ -4,6 +4,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getPost } from "@/lib/content";
 import { renderMarkdown } from "@/lib/markdown";
+import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -22,7 +23,7 @@ export async function generateMetadata({
       title: post.title,
       description: post.excerpt,
       url: `/blog/${post.slug}`,
-      images: post.coverUrl ? [{ url: post.coverUrl }] : undefined,
+      images: post.coverUrl ? [{ url: post.coverUrl }] : [DEFAULT_OG_IMAGE],
     },
   };
 }
@@ -45,8 +46,7 @@ export default async function PostPage({
   const post = await getPost(slug);
   if (!post) notFound();
 
-  const site =
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.willaryrobotics.com";
+  const site = SITE_URL;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": post.category === "news" ? "NewsArticle" : "BlogPosting",

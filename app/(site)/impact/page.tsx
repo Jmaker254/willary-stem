@@ -15,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const total = visits.reduce((n, v) => n + (v.childrenCount ?? 0), 0);
   return {
     title: "Community Impact",
+    alternates: { canonical: "/impact" },
     description: `Willary STEM takes robots into children's homes and community centres across Kenya. ${total.toLocaleString("en-US")} children reached so far, on the way to ${CHILDREN_GOAL.toLocaleString("en-US")}+.`,
   };
 }

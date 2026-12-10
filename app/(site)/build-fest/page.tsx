@@ -10,6 +10,7 @@ import {
   getEvents,
   getPageImages,
 } from "@/lib/content";
+import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Willary BuildFest 2026 — Building a Cleaner Future",
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
     description:
       "Kenya's first multidisciplinary clean-technology innovation event. Nairobi, 21 November 2026.",
     url: "/build-fest",
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 
@@ -89,7 +91,7 @@ export default async function BuildFestPage() {
   const exhibitorBg = pageImages["buildfest_exhibitor_bg"]?.url || null;
   const galleryMedia = bf?.photos ?? [];
   const galleryAlbum = bf?.albumUrl ?? s.photosAlbumUrl;
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.willaryrobotics.com";
+  const site = SITE_URL;
 
   const eventJsonLd = {
     "@context": "https://schema.org",

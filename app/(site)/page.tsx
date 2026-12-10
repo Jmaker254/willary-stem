@@ -6,6 +6,7 @@ import ComingSoonButton from "@/components/site/ComingSoonButton";
 import HeroBgSlides from "@/components/site/HeroBgSlides";
 import MissionBand from "@/components/site/MissionBand";
 import { ticketsLive } from "@/lib/flags";
+import { DEFAULT_OG_IMAGE } from "@/lib/site";
 import {
   getSettings,
   getSiteStats,
@@ -27,6 +28,7 @@ export const metadata: Metadata = {
     description:
       "School workshops, robot & IoT builds, community robot visits, and Willary BuildFest 2026.",
     url: "/",
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 

@@ -5,6 +5,7 @@ import { getSettings } from "@/lib/content";
 import { ticketsLive } from "@/lib/flags";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/build-fest/register" },
   title: "Register — Willary BuildFest 2026",
   description:
     "Register a Main Challenge team, a Junior Builder school team, an attendee, or an exhibitor for Willary BuildFest 2026 in Nairobi on Saturday 21 November.",

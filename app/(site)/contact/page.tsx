@@ -7,6 +7,7 @@ import SocialLinks from "@/components/site/SocialLinks";
 import { getSettings, getPageImages } from "@/lib/content";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/contact" },
   title: "Contact",
   description:
     "Get in touch with Willary STEM — Nairobi. Phone, email, socials, and an enquiry form for schools, sponsors, and build commissions.",

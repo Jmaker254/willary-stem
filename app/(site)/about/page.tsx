@@ -6,6 +6,7 @@ import TeamGrid from "@/components/site/TeamGrid";
 import { getSettings, getSiteStats, getTeam, getPageImages } from "@/lib/content";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
   title: "About",
   description:
     "Willary STEM is a Nairobi-based STEM education and robotics company founded and run by William Otwola. Our story, philosophy, and registration credibility.",

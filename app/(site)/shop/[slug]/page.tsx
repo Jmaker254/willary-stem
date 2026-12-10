@@ -7,6 +7,7 @@ import AddToCartButton from "@/components/shop/AddToCartButton";
 import { getProduct } from "@/lib/content";
 import { renderMarkdown } from "@/lib/markdown";
 import { formatKes } from "@/lib/money";
+import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -25,7 +26,7 @@ export async function generateMetadata({
       title: product.name,
       description: product.summary,
       url: `/shop/${product.slug}`,
-      images: product.imageUrl ? [{ url: product.imageUrl }] : undefined,
+      images: product.imageUrl ? [{ url: product.imageUrl }] : [DEFAULT_OG_IMAGE],
     },
   };
 }
@@ -49,8 +50,7 @@ export default async function ProductPage({
   );
   const buyable = product.status === "AVAILABLE";
 
-  const site =
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.willaryrobotics.com";
+  const site = SITE_URL;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",

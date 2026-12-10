@@ -12,6 +12,7 @@ import {
 } from "@/lib/content";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/partner" },
   title: "Partner With Us",
   description:
     "Sponsor Willary STEM's school programs, community robot visits, and Willary BuildFest 2026. Sponsor tiers, exhibitor pricing, and a partnership enquiry form.",

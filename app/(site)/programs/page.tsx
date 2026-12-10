@@ -12,6 +12,7 @@ import {
 } from "@/lib/content";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/programs" },
   title: "Programs",
   description:
     "School workshops and bootcamps in coding (Scratch, PictoBlocks), electronics, and ESP32/Arduino robotics — book an upcoming online or in-person class.",

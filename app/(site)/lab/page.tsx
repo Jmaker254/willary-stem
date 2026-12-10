@@ -6,6 +6,7 @@ import { getProjects, getPageImages } from "@/lib/content";
 import type { Project } from "@/lib/types";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/lab" },
   title: "Robotics & Innovation Lab",
   description:
     "Original robot builds, custom PCB design, and deployed IoT systems from Willary STEM — WillaryBot, SHGR, Willary BASE BOARD, AquaVend, Adano Farm irrigation and more.",

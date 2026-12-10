@@ -12,9 +12,7 @@ import {
   SubscriberStatus,
   BookingStatus,
 } from "@prisma/client";
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.willaryrobotics.com";
+import { SITE_URL } from "@/lib/site";
 
 export async function setSubmissionStatus(
   id: string,

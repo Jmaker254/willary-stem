@@ -12,11 +12,9 @@ import {
   sendBookingEmail,
 } from "@/actions/admin/leads";
 import { BookingStatus } from "@prisma/client";
+import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.willaryrobotics.com";
 
 export default async function CohortBookingDetail({
   params,

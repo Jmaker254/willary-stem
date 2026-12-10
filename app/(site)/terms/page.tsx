@@ -1,6 +1,9 @@
 import Link from "next/link";
 
-export const metadata = { title: "Terms & Conditions" };
+export const metadata = {
+  title: "Terms & Conditions",
+  alternates: { canonical: "/terms" },
+};
 
 export default function Terms() {
   return (

@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.willaryrobotics.com";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -23,7 +21,6 @@ export const metadata: Metadata = {
     "clean technology hackathon Nairobi",
   ],
   authors: [{ name: "Willary STEM Robotics" }],
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: "Willary STEM",
@@ -39,6 +36,10 @@ export const metadata: Metadata = {
     description:
       "Nairobi STEM education & robotics. Workshops, builds, and Willary BuildFest 2026.",
   },
+  // Google Search Console "HTML tag" verification — set the token in Vercel.
+  ...(process.env.GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
+    : {}),
   robots: {
     index: true,
     follow: true,
@@ -48,10 +49,15 @@ export const metadata: Metadata = {
 
 const orgJsonLd = {
   "@context": "https://schema.org",
-  "@type": "Organization",
+  "@type": ["Organization", "EducationalOrganization"],
   name: "Willary STEM Robotics",
   alternateName: "Willary STEM",
   url: SITE_URL,
+  logo: `${SITE_URL}/opengraph-image`,
+  description:
+    "Nairobi-based STEM education and robotics organisation: school coding & robotics workshops, online robotics classes, community robot visits to children's homes, and custom PCB & IoT builds.",
+  slogan: "Building Problem-Solvers, Not Certificate Holders",
+  knowsAbout: ["Robotics", "Coding", "STEM education", "Arduino", "PCB design", "IoT"],
   areaServed: "KE",
   email: "willarystemrobotics@gmail.com",
   telephone: "+254796815446",
