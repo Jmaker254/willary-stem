@@ -31,7 +31,7 @@ import {
 } from "./helpers";
 
 /** Public paths that must refresh when content changes. */
-const SITE_PATHS = ["/", "/about", "/academy", "/lab", "/impact", "/events", "/build-fest", "/partner", "/contact", "/shop", "/support"];
+const SITE_PATHS = ["/", "/about", "/academy", "/iot", "/impact", "/events", "/build-fest", "/partner", "/contact", "/shop", "/support"];
 function revalidateSite() {
   for (const p of SITE_PATHS) revalidatePath(p);
 }

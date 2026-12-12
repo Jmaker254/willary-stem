@@ -59,6 +59,25 @@ export default async function SubmissionDetail({
                 <td>{row.topic}</td>
               </tr>
             )}
+            {(() => {
+              const meta = (row.meta ?? {}) as { budget?: string | null; timeline?: string | null };
+              return (
+                <>
+                  {meta.budget && (
+                    <tr>
+                      <th>Budget</th>
+                      <td>{meta.budget}</td>
+                    </tr>
+                  )}
+                  {meta.timeline && (
+                    <tr>
+                      <th>Timeline</th>
+                      <td>{meta.timeline}</td>
+                    </tr>
+                  )}
+                </>
+              );
+            })()}
             <tr>
               <th>IP</th>
               <td style={{ color: "var(--body)" }}>{row.ip ?? "—"}</td>

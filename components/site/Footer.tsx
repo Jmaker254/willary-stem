@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { SiteSettings } from "@/lib/types";
 import NewsletterForm from "@/components/forms/NewsletterForm";
 import SocialLinks from "@/components/site/SocialLinks";
-import { academyHref, shopHref } from "@/lib/sites";
+import { academyHref, iotHref, shopHref } from "@/lib/sites";
 
 export default function Footer({ settings }: { settings: SiteSettings }) {
   const year = new Date().getFullYear();
@@ -40,7 +40,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
                 <Link href={academyHref("/")}>Academy — classes</Link>
               </li>
               <li>
-                <Link href="/lab">Robotics &amp; Innovation Lab</Link>
+                <Link href={iotHref("/")}>Lab &amp; IoT — custom builds</Link>
               </li>
               <li>
                 <Link href="/impact">Community Impact</Link>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { waHref } from "@/lib/whatsapp";
-import { academyHref, shopHref } from "@/lib/sites";
+import { academyHref, iotHref, shopHref } from "@/lib/sites";
 import NavShell, { type NavItem } from "./NavShell";
 
 /** Main willarystem.com header. Kept short: the rest lives under "More". */
@@ -17,7 +17,7 @@ export default function Header({
 }) {
   const links: NavItem[] = [
     { href: academyHref("/"), label: "Academy", icon: "🎓", hint: "Classes for kids, teens & adults", featured: true },
-    { href: "/lab", label: "Lab & IoT", icon: "🔬", hint: "Robots, PCBs, IoT systems" },
+    { href: iotHref("/"), label: "Lab & IoT", icon: "🔬", hint: "Robots, PCBs, IoT systems" },
     { href: "/events", label: "Events", icon: "📅" },
     { href: shopHref("/"), label: "Shop", icon: "🛍️", hint: "Robot kits, boards, components" },
     { href: "/impact", label: "Impact", icon: "💙" },

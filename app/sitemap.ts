@@ -5,7 +5,7 @@ import {
   getProductCategorySlugs,
 } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
-import { academyAbsolute, shopAbsolute } from "@/lib/sites";
+import { academyAbsolute, iotAbsolute, shopAbsolute } from "@/lib/sites";
 import { prisma } from "@/lib/db";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -19,7 +19,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/build-fest", priority: 0.9, changeFrequency: "weekly" },
     { path: "/build-fest/register", priority: 0.8, changeFrequency: "weekly" },
     { path: "/about", priority: 0.6, changeFrequency: "monthly" },
-    { path: "/lab", priority: 0.7, changeFrequency: "monthly" },
     { path: "/impact", priority: 0.6, changeFrequency: "monthly" },
     { path: "/events", priority: 0.7, changeFrequency: "weekly" },
     { path: "/wrc", priority: 0.9, changeFrequency: "weekly" },
@@ -44,6 +43,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: academyAbsolute("/"), lastModified: now, changeFrequency: "weekly", priority: 0.95 },
     { url: academyAbsolute("/call"), lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: shopAbsolute("/"), lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    { url: iotAbsolute("/"), lastModified: now, changeFrequency: "monthly", priority: 0.85 },
+    { url: iotAbsolute("/quote"), lastModified: now, changeFrequency: "monthly", priority: 0.7 },
   );
 
   try {

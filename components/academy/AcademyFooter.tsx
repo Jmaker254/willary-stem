@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { SiteSettings } from "@/lib/types";
 import SocialLinks from "@/components/site/SocialLinks";
-import { academyHref, mainHref, shopHref } from "@/lib/sites";
+import { academyHref, iotHref, mainHref, shopHref } from "@/lib/sites";
 
 export default function AcademyFooter({ settings }: { settings: SiteSettings }) {
   const year = new Date().getFullYear();
@@ -36,7 +36,7 @@ export default function AcademyFooter({ settings }: { settings: SiteSettings }) 
             <h4>Willary STEM</h4>
             <ul>
               <li><Link href={mainHref("/")}>Main site</Link></li>
-              <li><Link href={mainHref("/lab")}>Lab &amp; IoT</Link></li>
+              <li><Link href={iotHref("/")}>Lab &amp; IoT</Link></li>
               <li><Link href={shopHref("/")}>Shop — kits &amp; parts</Link></li>
               <li><Link href={mainHref("/wrc")}>WRC 2027</Link></li>
               <li><Link href={mainHref("/support")}>Support us</Link></li>

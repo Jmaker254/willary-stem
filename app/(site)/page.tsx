@@ -4,7 +4,7 @@ import SlotImage from "@/components/site/SlotImage";
 import PartnerWall from "@/components/site/PartnerWall";
 import HeroBgSlides from "@/components/site/HeroBgSlides";
 import MissionBand from "@/components/site/MissionBand";
-import { academyHref, shopHref } from "@/lib/sites";
+import { academyHref, iotHref, shopHref } from "@/lib/sites";
 import { DEFAULT_OG_IMAGE } from "@/lib/site";
 import {
   getSettings,
@@ -84,7 +84,7 @@ export default async function HomePage() {
               <Link className="btn btn--primary" href={academyHref("/")}>
                 Find a class
               </Link>
-              <Link className="btn btn--ghost" href="/lab">
+              <Link className="btn btn--ghost" href={iotHref("/")}>
                 See our work
               </Link>
             </div>
@@ -120,7 +120,7 @@ export default async function HomePage() {
               <span className="door__sub">Coding &amp; robotics classes · book a free call</span>
               <span className="door__go" aria-hidden>→</span>
             </Link>
-            <Link className="door" href="/lab">
+            <Link className="door" href={iotHref("/")}>
               <span className="door__icon" aria-hidden>🔬</span>
               <span className="door__kicker">Lab &amp; IoT</span>
               <strong>I need a build</strong>
@@ -263,14 +263,14 @@ export default async function HomePage() {
                 <div className="icon">{CAT_ICON[p.category]}</div>
                 <h3>{p.title}</h3>
                 <p>{p.summary.split(". ")[0]}.</p>
-                <Link className="card-link" href={`/lab#${p.slug}`}>
+                <Link className="card-link" href={iotHref(`/#${p.slug}`)}>
                   Details →
                 </Link>
               </article>
             ))}
           </div>
           <p style={{ textAlign: "center", marginTop: 32 }}>
-            <Link className="btn btn--ghost" href="/lab">
+            <Link className="btn btn--ghost" href={iotHref("/")}>
               See all projects
             </Link>
           </p>

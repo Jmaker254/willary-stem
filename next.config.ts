@@ -1,51 +1,47 @@
 import type { NextConfig } from "next";
 
-// academy.willarystem.com is served by this same app: its paths are rewritten
-// onto app/academy/*. Shared things (assets, API, admin, account, booking
-// status pages, the shop) are left alone so they keep working on any host.
-const ACADEMY_HOST = [{ type: "host" as const, value: "academy\\..+" }];
-const SHARED =
-  "academy|_next|api|admin|account|booking|shop|brand|favicon\\.ico|opengraph-image|robots\\.txt|sitemap\\.xml|newsletter|teach";
-// The live Academy address (see lib/sites.ts).
-const ACADEMY_URL = (process.env.NEXT_PUBLIC_ACADEMY_URL ?? "https://academy.willarystem.com").replace(/\/+$/, "");
+/**
+ * The Willary STEM sites. Each subdomain is served by this same app: its paths
+ * are rewritten onto app/<dir>/*. Shared paths (assets, API, admin, accounts,
+ * booking status pages, and every site's own folder) are left alone so they
+ * keep working on any host. On other hosts, /<dir>/... redirects to the
+ * subdomain. Addresses can be overridden per environment (see lib/sites.ts).
+ */
+const SUBSITES = [
+  { dir: "academy", host: "academy", url: process.env.NEXT_PUBLIC_ACADEMY_URL ?? "https://academy.willarystem.com" },
+  { dir: "shop", host: "shop", url: process.env.NEXT_PUBLIC_SHOP_URL ?? "https://shop.willarystem.com" },
+  { dir: "iot", host: "iot", url: process.env.NEXT_PUBLIC_IOT_URL ?? "https://iot.willarystem.com" },
+].map((s) => ({ ...s, url: s.url.replace(/\/+$/, "") }));
 
-// shop.willarystem.com → app/shop/*. "shop" itself stays shared so old
-// /shop/... links keep working on that host too.
-const SHOP_HOST = [{ type: "host" as const, value: "shop\\..+" }];
-const SHOP_SHARED =
-  "shop|academy|_next|api|admin|account|booking|brand|favicon\\.ico|opengraph-image|robots\\.txt|sitemap\\.xml|newsletter|teach";
-const SHOP_URL = (process.env.NEXT_PUBLIC_SHOP_URL ?? "https://shop.willarystem.com").replace(/\/+$/, "");
+const SHARED = [
+  ...SUBSITES.map((s) => s.dir),
+  "_next", "api", "admin", "account", "booking", "brand", "newsletter", "teach",
+  "favicon\\.ico", "opengraph-image", "robots\\.txt", "sitemap\\.xml",
+].join("|");
+
+const hostIs = (h: string) => [{ type: "host" as const, value: `${h}\\..+` }];
+const ACADEMY_URL = SUBSITES[0].url;
 
 const nextConfig: NextConfig = {
   async rewrites() {
     return {
-      beforeFiles: [
-        { source: "/", has: ACADEMY_HOST, destination: "/academy" },
-        { source: `/:path((?!${SHARED}).+)`, has: ACADEMY_HOST, destination: "/academy/:path" },
-        { source: "/", has: SHOP_HOST, destination: "/shop" },
-        { source: `/:path((?!${SHOP_SHARED}).+)`, has: SHOP_HOST, destination: "/shop/:path" },
-      ],
+      beforeFiles: SUBSITES.flatMap((site) => [
+        { source: "/", has: hostIs(site.host), destination: `/${site.dir}` },
+        { source: `/:path((?!${SHARED}).+)`, has: hostIs(site.host), destination: `/${site.dir}/:path` },
+      ]),
       afterFiles: [],
       fallback: [],
     };
   },
   async redirects() {
-    const toAcademy = ACADEMY_URL || "/academy";
     return [
-      // The old programs page now lives in the Academy.
-      { source: "/programs", destination: toAcademy, permanent: true },
-      ...(ACADEMY_URL
-        ? [
-            { source: "/academy", missing: ACADEMY_HOST, destination: ACADEMY_URL, permanent: true },
-            { source: "/academy/:path*", missing: ACADEMY_HOST, destination: `${ACADEMY_URL}/:path*`, permanent: true },
-          ]
-        : []),
-      ...(SHOP_URL
-        ? [
-            { source: "/shop", missing: SHOP_HOST, destination: SHOP_URL, permanent: true },
-            { source: "/shop/:path*", missing: SHOP_HOST, destination: `${SHOP_URL}/:path*`, permanent: true },
-          ]
-        : []),
+      // Old main-site pages that now live on a subdomain.
+      { source: "/programs", destination: ACADEMY_URL || "/academy", permanent: true },
+      { source: "/lab", destination: SUBSITES[2].url || "/iot", permanent: true },
+      ...SUBSITES.filter((site) => site.url).flatMap((site) => [
+        { source: `/${site.dir}`, missing: hostIs(site.host), destination: site.url, permanent: true },
+        { source: `/${site.dir}/:path*`, missing: hostIs(site.host), destination: `${site.url}/:path*`, permanent: true },
+      ]),
     ];
   },
   poweredByHeader: false,

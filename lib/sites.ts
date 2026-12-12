@@ -39,6 +39,22 @@ export function shopAbsolute(path = "/"): string {
   return href.startsWith("http") ? href : `${SITE_URL}${href}`;
 }
 
+/** Lab & IoT: iot.willarystem.com, rewritten onto app/iot/* (live 2026-12-12). */
+export const IOT_URL = (process.env.NEXT_PUBLIC_IOT_URL ?? "https://iot.willarystem.com").replace(/\/+$/, "");
+
+/** Link to a page of the IoT site, e.g. iotHref("/quote") or iotHref("/#willarybot"). */
+export function iotHref(path = "/"): string {
+  const p = path.startsWith("/") ? path : `/${path}`;
+  if (IOT_URL) return p === "/" ? IOT_URL : `${IOT_URL}${p}`;
+  if (p === "/") return "/iot";
+  return p.startsWith("/#") ? `/iot${p.slice(1)}` : `/iot${p}`;
+}
+
+export function iotAbsolute(path = "/"): string {
+  const href = iotHref(path);
+  return href.startsWith("http") ? href : `${SITE_URL}${href}`;
+}
+
 /** Absolute link back to the main site (used from the subdomain sites). */
 export function mainHref(path = "/"): string {
   return `${SITE_URL}${path}`;
