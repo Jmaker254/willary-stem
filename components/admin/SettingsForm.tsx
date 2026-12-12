@@ -41,7 +41,7 @@ const GROUPS: { title: string; fields: [string, string, string?][] }[] = [
   {
     title: "Announcement bar",
     fields: [
-      ["announceText", "Text"],
+      ["announceText", "Text (leave empty to hide the announcement bar)"],
       ["announceLink", "Link (path or URL)"],
       ["announceLinkLabel", "Link label"],
     ],

@@ -33,10 +33,10 @@ export const SETTINGS: SiteSettings = {
   emailPartners: "partners@willarystem.com",
   location: "Nairobi, Kenya",
   regNo: "BN-J9S6M6VR",
-  announceText:
-    "Willary BuildFest 2026 — Building a Cleaner Future · Sat 21 November · Nairobi",
-  announceLink: "/build-fest",
-  announceLinkLabel: "See the 8 tracks & register →",
+  // Empty = no announcement bar (set it in admin Settings when there's news).
+  announceText: "",
+  announceLink: "",
+  announceLinkLabel: "",
   buildFestDate: "Saturday, 21 November 2026",
   buildFestCapacity: 300,
   buildFestTime: "8:00 AM – 5:30 PM",
