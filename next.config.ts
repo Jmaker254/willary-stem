@@ -6,8 +6,8 @@ import type { NextConfig } from "next";
 const ACADEMY_HOST = [{ type: "host" as const, value: "academy\\..+" }];
 const SHARED =
   "academy|_next|api|admin|account|booking|shop|brand|favicon\\.ico|opengraph-image|robots\\.txt|sitemap\\.xml|newsletter|teach";
-// Set once the subdomain's DNS is live (see lib/sites.ts).
-const ACADEMY_URL = (process.env.NEXT_PUBLIC_ACADEMY_URL ?? "").replace(/\/+$/, "");
+// The live Academy address (see lib/sites.ts).
+const ACADEMY_URL = (process.env.NEXT_PUBLIC_ACADEMY_URL ?? "https://academy.willarystem.com").replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
   async rewrites() {

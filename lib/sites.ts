@@ -4,11 +4,10 @@ import { SITE_URL } from "@/lib/site";
  * The Willary STEM "family" of sites. They are all served by this one app:
  * academy.willarystem.com is rewritten onto app/academy/* (see next.config.ts).
  *
- * Until the subdomain's DNS is live, ACADEMY_URL is empty and the Academy is
- * served at willarystem.com/academy instead — every link goes through
- * academyHref() so flipping the switch is a one-line change.
+ * The subdomain went live on 2026-12-12. Set NEXT_PUBLIC_ACADEMY_URL="" to
+ * fall back to willarystem.com/academy (e.g. for local development).
  */
-export const ACADEMY_URL = (process.env.NEXT_PUBLIC_ACADEMY_URL ?? "").replace(/\/+$/, "");
+export const ACADEMY_URL = (process.env.NEXT_PUBLIC_ACADEMY_URL ?? "https://academy.willarystem.com").replace(/\/+$/, "");
 
 /** Link to a page of the Academy, e.g. academyHref("/call"). */
 export function academyHref(path = "/"): string {
