@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import CartButton from "@/components/shop/CartButton";
+import { useCart } from "@/components/shop/CartProvider";
 import { waHref } from "@/lib/whatsapp";
 
 const NAV = [
@@ -14,7 +15,8 @@ const NAV = [
   { href: "/impact", label: "Impact", icon: "💙" },
   { href: "/events", label: "Events", icon: "📅" },
   { href: "/blog", label: "Blog", icon: "📰" },
-  { href: "/shop", label: "Shop", icon: "🛒" },
+  { href: "/shop", label: "Shop", icon: "🛍️" },
+  { href: "/shop/cart", label: "Your cart", icon: "🛒", mobileOnly: true },
   { href: "/partner", label: "Partner", icon: "🤝" },
   { href: "/support", label: "Support", icon: "🎁" },
   { href: "/contact", label: "Contact", icon: "✉️" },
@@ -30,6 +32,7 @@ export default function Header({
   phone?: string;
 }) {
   const pathname = usePathname();
+  const { count: cartCount, ready: cartReady } = useCart();
   const [open, setOpen] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -62,8 +65,11 @@ export default function Header({
     };
   }, [open]);
 
-  const isCurrent = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const isCurrent = (href: string) => {
+    if (href === "/") return pathname === "/";
+    if (href === "/shop" && pathname.startsWith("/shop/cart")) return false;
+    return pathname.startsWith(href);
+  };
   const close = () => setOpen(false);
 
   const brand = logoUrl ? (
@@ -86,7 +92,7 @@ export default function Header({
           </Link>
           <nav aria-label="Main">
             <ul className="nav-links">
-              {NAV.map((item) => (
+              {NAV.filter((item) => !item.mobileOnly).map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
                     {item.label}
@@ -158,6 +164,11 @@ export default function Header({
                       {item.icon}
                     </span>
                     {item.label}
+                    {item.href === "/shop/cart" && cartReady && cartCount > 0 && (
+                      <span className="mnav__count" aria-label={`${cartCount} in cart`}>
+                        {cartCount}
+                      </span>
+                    )}
                     <span className="mnav__chev" aria-hidden>
                       ›
                     </span>

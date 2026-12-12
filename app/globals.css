@@ -1807,6 +1807,8 @@ html.motion :is(.card, .camp-card, .desk, .tier, .account-tile, .supporter):hove
 }
 .mnav__links a:hover, .mnav__links a:active { background: var(--blue-tint); }
 .mnav__icon { width: 36px; height: 36px; border-radius: 11px; background: var(--bg-alt); display: grid; place-items: center; font-size: 1.15rem; flex: none; transition: background .2s, transform .2s; }
+.mnav__count { margin-left: auto; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: var(--accent-grad); color: #fff; font-size: .78rem; font-weight: 800; display: grid; place-items: center; }
+.mnav__count + .mnav__chev { margin-left: 8px; }
 .mnav__chev { margin-left: auto; color: #94a3b8; font-size: 1.4rem; line-height: 1; transition: transform .2s; }
 .mnav__links a:hover .mnav__chev { transform: translateX(3px); }
 .mnav__links a[aria-current="page"] { background: var(--blue-tint); color: var(--blue-dark); }
