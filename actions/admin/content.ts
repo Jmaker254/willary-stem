@@ -493,6 +493,7 @@ export async function saveCampaign(
     body: d.body ?? null,
     imageUrl: d.imageUrl ?? null,
     images: splitList(d.images),
+    needs: d.needs.split(/\r?\n/).map((l) => l.trim()).filter(Boolean),
     goalKes: d.goalKes,
     offlineRaisedKes: d.offlineRaisedKes,
     status: d.status,

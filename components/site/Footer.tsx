@@ -20,9 +20,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
                 />
               ) : (
                 <>
-                  <span className="mark" aria-hidden>
-                    ⬡
-                  </span>{" "}
+                  <img className="mark-img" src="/brand/w-mark.png" alt="" width={34} height={34} />
                   {settings.siteName}
                 </>
               )}

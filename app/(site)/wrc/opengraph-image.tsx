@@ -18,7 +18,7 @@ export default function Image() {
           justifyContent: "space-between",
           padding: "60px 72px",
           color: "#fff",
-          background: "linear-gradient(120deg, #0b2a8a 0%, #1b5cff 60%, #3b7bff 100%)",
+          background: "linear-gradient(120deg, #1618C3 0%, #2A7BEF 50%, #7B1AB7 100%)",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
@@ -43,7 +43,7 @@ export default function Image() {
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           <div style={{ display: "flex", flexWrap: "wrap", fontSize: 66, lineHeight: 1.08, letterSpacing: -1 }}>
             Engineering Sustainable Cities&nbsp;
-            <span style={{ color: "#ffd84d" }}>Through Robotics and AI</span>
+            <span style={{ color: "#FDB35C" }}>Through Robotics and AI</span>
           </div>
           <div style={{ display: "flex", fontSize: 30, color: "rgba(255,255,255,0.9)" }}>
             1,000 learners · primary to university · robots for real city problems
@@ -58,7 +58,7 @@ export default function Image() {
               display: "flex",
               padding: "10px 22px",
               borderRadius: 999,
-              background: "#ffc400",
+              background: "#F99B0B",
               color: "#1a1300",
             }}
           >

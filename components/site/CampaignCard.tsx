@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { CampaignView } from "@/lib/donations";
 import { pct } from "@/lib/donations";
 import { formatKes } from "@/lib/money";
+import CampaignVisual from "./CampaignVisual";
+import CountUp from "./CountUp";
 
 export function CampaignProgress({ c, big = false }: { c: CampaignView; big?: boolean }) {
   const p = pct(c.raisedKes, c.goalKes);
@@ -22,7 +24,10 @@ export function CampaignProgress({ c, big = false }: { c: CampaignView; big?: bo
           <strong>Fully funded — thank you! 🎉</strong>
         ) : (
           <>
-            <strong>{formatKes(c.raisedKes)}</strong> of {formatKes(c.goalKes)}
+            <strong>
+              KES <CountUp to={c.raisedKes} />
+            </strong>{" "}
+            raised of {formatKes(c.goalKes)} · <CountUp to={p} />%
             {c.supporters > 0 && (
               <span className="camp-supporters">
                 {" · "}
@@ -40,12 +45,7 @@ export default function CampaignCard({ c }: { c: CampaignView }) {
   return (
     <article className="camp-card">
       <Link href={`/support/${c.slug}`} className="camp-card__img" tabIndex={-1} aria-hidden>
-        {c.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={c.imageUrl} alt="" loading="lazy" />
-        ) : (
-          <span className="camp-card__ph">🎯</span>
-        )}
+        <CampaignVisual src={c.imageUrl} title={c.title} />
         {c.featured && c.status === "ACTIVE" && <span className="camp-card__tag">Current goal</span>}
       </Link>
       <div className="camp-card__body">

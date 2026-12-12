@@ -47,6 +47,19 @@ export default function DonateForm(p: DonateFormProps) {
   if (state.status === "ok") {
     return (
       <div className="form-card donate-thanks" role="status">
+        <div className="confetti" aria-hidden>
+          {Array.from({ length: 28 }, (_, i) => (
+            <span
+              key={i}
+              style={{
+                ["--x" as string]: `${((i * 37) % 100) - 50}vw`,
+                ["--r" as string]: `${(i * 97) % 720}deg`,
+                ["--d" as string]: `${(i % 7) * 60}ms`,
+                left: `${(i * 53) % 100}%`,
+              }}
+            />
+          ))}
+        </div>
         <div className="donate-thanks__icon" aria-hidden>💙</div>
         <h3>Thank you!</h3>
         <p>{state.message}</p>

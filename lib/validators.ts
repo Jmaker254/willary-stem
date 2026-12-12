@@ -336,6 +336,7 @@ export const campaignSchema = z.object({
   body: optStr(20000),
   imageUrl: optStr(600),
   images: z.string().trim().max(8000).optional().default(""),
+  needs: z.string().trim().max(4000).optional().default(""),
   goalKes: z.coerce.number().int().min(1, "Set a goal amount").max(100_000_000),
   offlineRaisedKes: z.coerce.number().int().min(0).max(100_000_000).default(0),
   status: z.enum(["ACTIVE", "FUNDED", "CLOSED"]).default("ACTIVE"),

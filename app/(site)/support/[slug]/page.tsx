@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import DonateForm from "@/components/forms/DonateForm";
 import { CampaignProgress } from "@/components/site/CampaignCard";
 import SupportersWall from "@/components/site/SupportersWall";
+import CampaignVisual from "@/components/site/CampaignVisual";
+import { formatKes } from "@/lib/money";
 import { getSettings } from "@/lib/content";
 import { getCampaign, getCampaigns, getSupporters, donateConfig } from "@/lib/donations";
 import { renderMarkdown } from "@/lib/markdown";
@@ -43,12 +45,7 @@ export default async function CampaignPage({ params }: Props) {
       <section className="section camp-hero">
         <div className="container camp-hero__grid">
           <div className="camp-hero__media">
-            {c.imageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={c.imageUrl} alt={c.title} />
-            ) : (
-              <span className="camp-card__ph camp-card__ph--big">🎯</span>
-            )}
+            <CampaignVisual src={c.imageUrl} title={c.title} big />
           </div>
           <div>
             <p className="breadcrumb breadcrumb--dark">
@@ -65,6 +62,39 @@ export default async function CampaignPage({ params }: Props) {
           </div>
         </div>
       </section>
+
+      {c.needs.length > 0 && (
+        <section className="section">
+          <div className="container" style={{ maxWidth: 820 }}>
+            <span className="eyebrow">The shopping list</span>
+            <h2>What we need</h2>
+            <ul className="needs">
+              {c.needs.map((n, i) => (
+                <li key={i} className={`need${n.done ? " is-done" : ""}`} style={{ ["--i" as string]: i }}>
+                  <span className="need__check" aria-hidden>{n.done ? "✓" : ""}</span>
+                  <span className="need__item">
+                    {n.item}
+                    {n.done && <span className="need__got">Got it — thank you!</span>}
+                  </span>
+                  <span className="need__price">{n.priceKes ? formatKes(n.priceKes) : "—"}</span>
+                </li>
+              ))}
+            </ul>
+            {c.needs.some((n) => n.priceKes) && (
+              <p className="needs__total">
+                Total{" "}
+                <strong>{formatKes(c.needs.reduce((s, n) => s + (n.priceKes ?? 0), 0))}</strong>
+                {c.needs.some((n) => n.done) && (
+                  <>
+                    {" "}· still needed{" "}
+                    <strong>{formatKes(c.needs.filter((n) => !n.done).reduce((s, n) => s + (n.priceKes ?? 0), 0))}</strong>
+                  </>
+                )}
+              </p>
+            )}
+          </div>
+        </section>
+      )}
 
       {(c.body || gallery.length > 0) && (
         <section className="section section--alt">

@@ -791,6 +791,8 @@ model Campaign {
   body             String?
   imageUrl         String?
   images           String[]       @default([])
+  /// Shopping list, one entry per line: "Item | price KES | done"
+  needs            String[]       @default([])
   goalKes          Int
   /// Money or in-kind value received outside the website (cash, cheques…).
   offlineRaisedKes Int            @default(0)

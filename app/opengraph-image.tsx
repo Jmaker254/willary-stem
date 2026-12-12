@@ -22,7 +22,7 @@ export default function Image() {
           padding: "64px 72px",
           color: "#fff",
           background:
-            "linear-gradient(120deg, #0b2a8a 0%, #1b5cff 60%, #3b7bff 100%)",
+            "linear-gradient(120deg, #1618C3 0%, #2A7BEF 50%, #7B1AB7 100%)",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
@@ -55,7 +55,7 @@ export default function Image() {
             }}
           >
             Building Problem-Solvers,&nbsp;
-            <span style={{ color: "#ffd84d" }}>Not Certificate Holders</span>
+            <span style={{ color: "#FDB35C" }}>Not Certificate Holders</span>
           </div>
           <div style={{ fontSize: 30, color: "rgba(255,255,255,0.88)" }}>
             Robotics · Coding · Community robot visits — Nairobi, Kenya
@@ -77,7 +77,7 @@ export default function Image() {
               display: "flex",
               padding: "8px 18px",
               borderRadius: 999,
-              background: "#ffc400",
+              background: "#F99B0B",
               color: "#1a1300",
               fontWeight: 700,
             }}

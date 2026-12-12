@@ -48,7 +48,8 @@ export default function AdminNav({ role }: { role: Role }) {
   return (
     <nav className="admin-side">
       <Link className="brand" href="/admin">
-        <span className="mark" aria-hidden>⬡</span> Willary Admin
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="mark-img" src="/brand/w-mark.png" alt="" width={28} height={28} /> Willary Admin
       </Link>
 
       {LINKS.map((section) => (

@@ -41,10 +41,9 @@ export default function Header({
             <img className="brand-logo" src={logoUrl} alt={siteName} />
           ) : (
             <>
-              <span className="mark" aria-hidden>
-                ⬡
-              </span>{" "}
-              {siteName}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="mark-img" src="/brand/w-mark.png" alt="" width={38} height={38} />
+              <span className="brand-name">{siteName}</span>
             </>
           )}
         </Link>
