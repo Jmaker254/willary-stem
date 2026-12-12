@@ -32,7 +32,7 @@ export async function saveSettings(
   }
 
   // settings affect every page
-  for (const p of ["/", "/about", "/programs", "/lab", "/impact", "/events", "/build-fest", "/partner", "/contact"]) {
+  for (const p of ["/", "/about", "/academy", "/lab", "/impact", "/events", "/build-fest", "/partner", "/contact"]) {
     revalidatePath(p);
   }
   return ok("Settings saved.");

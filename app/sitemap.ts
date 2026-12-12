@@ -5,6 +5,7 @@ import {
   getProductCategorySlugs,
 } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
+import { academyAbsolute } from "@/lib/sites";
 import { prisma } from "@/lib/db";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -18,7 +19,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/build-fest", priority: 0.9, changeFrequency: "weekly" },
     { path: "/build-fest/register", priority: 0.8, changeFrequency: "weekly" },
     { path: "/about", priority: 0.6, changeFrequency: "monthly" },
-    { path: "/programs", priority: 0.7, changeFrequency: "monthly" },
     { path: "/lab", priority: 0.7, changeFrequency: "monthly" },
     { path: "/impact", priority: 0.6, changeFrequency: "monthly" },
     { path: "/events", priority: 0.7, changeFrequency: "weekly" },
@@ -38,6 +38,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: r.changeFrequency,
     priority: r.priority,
   }));
+  // The Academy (academy.willarystem.com once live). It's listed here too —
+  // robots.txt is shared by every host and points at this sitemap, which is
+  // how Google accepts URLs from another subdomain in one sitemap.
+  entries.push(
+    { url: academyAbsolute("/"), lastModified: now, changeFrequency: "weekly", priority: 0.95 },
+    { url: academyAbsolute("/call"), lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+  );
 
   try {
     const slugs = await getPostSlugs();

@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SlotImage from "@/components/site/SlotImage";
 import PartnerWall from "@/components/site/PartnerWall";
-import ComingSoonButton from "@/components/site/ComingSoonButton";
 import HeroBgSlides from "@/components/site/HeroBgSlides";
 import MissionBand from "@/components/site/MissionBand";
-import { ticketsLive } from "@/lib/flags";
+import { academyHref } from "@/lib/sites";
 import { DEFAULT_OG_IMAGE } from "@/lib/site";
 import {
   getSettings,
@@ -21,12 +20,12 @@ import {
 export const metadata: Metadata = {
   title: "Willary STEM — Robotics, Coding & Clean-Tech in Nairobi",
   description:
-    "Willary STEM runs school coding & robotics workshops, builds real robots and IoT hardware, takes robots into Nairobi communities, and hosts Willary BuildFest 2026 — Kenya's first clean-technology innovation event.",
+    "Willary STEM teaches coding & robotics to children, teens and adults, builds real robots and IoT hardware, takes robots into Nairobi communities, and hosts the World Robotics Competition (WRC 2027).",
   alternates: { canonical: "/" },
   openGraph: {
     title: "Willary STEM — Robotics, Coding & Clean-Tech in Nairobi",
     description:
-      "School workshops, robot & IoT builds, community robot visits, and Willary BuildFest 2026.",
+      "Coding & robotics classes, robot & IoT builds, community robot visits, and WRC 2027.",
     url: "/",
     images: [DEFAULT_OG_IMAGE],
   },
@@ -82,11 +81,11 @@ export default async function HomePage() {
               available materials, and chess for critical thinking.
             </p>
             <div className="hero-cta">
-              <Link className="btn btn--primary" href="/partner">
-                Partner With Us
+              <Link className="btn btn--primary" href={academyHref("/")}>
+                Find a class
               </Link>
               <Link className="btn btn--ghost" href="/lab">
-                See Our Work
+                See our work
               </Link>
             </div>
             <div className="hero-stats">
@@ -107,6 +106,49 @@ export default async function HomePage() {
               priority
             />
           )}
+        </div>
+      </section>
+
+      {/* Doors — send each visitor straight to what they came for */}
+      <section className="doors-wrap" aria-label="Where would you like to go?">
+        <div className="container">
+          <div className="doors">
+            <Link className="door door--academy" href={academyHref("/")}>
+              <span className="door__icon" aria-hidden>🎓</span>
+              <span className="door__kicker">Academy</span>
+              <strong>My child wants to learn</strong>
+              <span className="door__sub">Coding &amp; robotics classes · book a free call</span>
+              <span className="door__go" aria-hidden>→</span>
+            </Link>
+            <Link className="door" href="/lab">
+              <span className="door__icon" aria-hidden>🔬</span>
+              <span className="door__kicker">Lab &amp; IoT</span>
+              <strong>I need a build</strong>
+              <span className="door__sub">Robots, custom PCBs, IoT systems</span>
+              <span className="door__go" aria-hidden>→</span>
+            </Link>
+            <Link className="door" href="/shop">
+              <span className="door__icon" aria-hidden>🛍️</span>
+              <span className="door__kicker">Shop</span>
+              <strong>I want kits &amp; parts</strong>
+              <span className="door__sub">Robot kits, boards, components</span>
+              <span className="door__go" aria-hidden>→</span>
+            </Link>
+            <Link className="door" href="/wrc">
+              <span className="door__icon" aria-hidden>🏆</span>
+              <span className="door__kicker">Events</span>
+              <strong>WRC 2027</strong>
+              <span className="door__sub">World Robotics Competition · 13 March</span>
+              <span className="door__go" aria-hidden>→</span>
+            </Link>
+            <Link className="door" href="/support">
+              <span className="door__icon" aria-hidden>💙</span>
+              <span className="door__kicker">Support</span>
+              <strong>I want to help</strong>
+              <span className="door__sub">Donate, sponsor or partner</span>
+              <span className="door__go" aria-hidden>→</span>
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -133,96 +175,30 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Build Fest banner */}
+      {/* WRC 2027 banner */}
       <section className="section">
         <div className="container">
           <div className="cta-band">
-            <span className="eyebrow" style={{ color: "#dbe6ff" }}>
-              Flagship event · Built for Kenya. Built for Africa.
+            <span className="eyebrow" style={{ color: "#ffe2b8" }}>
+              Headline event · Edition II
             </span>
-            <h2>Willary BuildFest 2026 — Building a Cleaner Future</h2>
+            <h2>WRC 2027 — Engineering Sustainable Cities Through Robotics and AI</h2>
             <p>
-              {settings.buildFestDate}, Nairobi. Kenya&apos;s first
-              multidisciplinary clean-technology innovation event — 8 challenge
-              tracks, 2 levels, KES {settings.buildFestTicketKes} entry.
+              Saturday 13 March 2027, Nairobi. Learners from primary school to university build
+              robots that take on real city problems, like waste and floods.
             </p>
             <p style={{ marginTop: 18 }}>
-              <Link className="btn btn--light" href="/build-fest">
-                Explore BuildFest 2026
+              <Link className="btn btn--light" href="/wrc">
+                Explore WRC 2027
               </Link>{" "}
-              {ticketsLive() ? (
-                <Link
-                  className="btn btn--ghost"
-                  href="/build-fest/register"
-                  style={{ marginLeft: 10, color: "#fff", borderColor: "rgba(255,255,255,.5)" }}
-                >
-                  Register
-                </Link>
-              ) : (
-                <ComingSoonButton
-                  className="btn btn--ghost"
-                  style={{ marginLeft: 10, color: "#fff", borderColor: "rgba(255,255,255,.5)" }}
-                >
-                  Get Tickets
-                </ComingSoonButton>
-              )}
+              <Link
+                className="btn btn--ghost"
+                href={academyHref("/call?for=school")}
+                style={{ marginLeft: 10, color: "#fff", borderColor: "rgba(255,255,255,.5)" }}
+              >
+                Prepare a team
+              </Link>
             </p>
-          </div>
-        </div>
-      </section>
-
-      {/* What we do */}
-      <section className="section section--alt">
-        <div className="container">
-          <div className="section-head">
-            <span className="eyebrow">What We Do</span>
-            <h2>One company, four kinds of work</h2>
-          </div>
-          <div className="grid grid--4">
-            <article className="card">
-              <div className="icon">🏫</div>
-              <h3>School Programs</h3>
-              <p>
-                Coding (Scratch, PictoBlocks), electronics, and ESP32/Arduino
-                robotics workshops delivered in schools.
-              </p>
-              <Link className="card-link" href="/programs">
-                See programs →
-              </Link>
-            </article>
-            <article className="card">
-              <div className="icon">🤖</div>
-              <h3>Robotics &amp; Innovation Lab</h3>
-              <p>
-                Original robots, custom PCB design, and deployed IoT systems —
-                proof of real technical depth.
-              </p>
-              <Link className="card-link" href="/lab">
-                Inside the lab →
-              </Link>
-            </article>
-            <article className="card">
-              <div className="icon">🌍</div>
-              <h3>Community Impact</h3>
-              <p>
-                Robot visits bringing hands-on robotics to children who have
-                never seen it — {childrenReached.toLocaleString("en-US")} reached, aiming for 1,000+.
-              </p>
-              <Link className="card-link" href="/impact">
-                Our impact →
-              </Link>
-            </article>
-            <article className="card">
-              <div className="icon">🎪</div>
-              <h3>Events</h3>
-              <p>
-                Coffee &amp; Solder meetups, World Robot Competition Nairobi, and
-                Willary BuildFest 2026.
-              </p>
-              <Link className="card-link" href="/events">
-                What&apos;s on →
-              </Link>
-            </article>
           </div>
         </div>
       </section>

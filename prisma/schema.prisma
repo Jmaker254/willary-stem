@@ -851,3 +851,42 @@ model Donation {
   @@index([campaignId, status])
   @@index([mpesaCode])
 }
+
+// ---------------------------------------------------------------------------
+// Academy — "book a call" requests from parents / learners
+// ---------------------------------------------------------------------------
+enum CallMode {
+  ZOOM
+  PHONE
+  WHATSAPP
+}
+
+enum CallStatus {
+  NEW
+  SCHEDULED
+  DONE
+  CANCELLED
+}
+
+model CallRequest {
+  id            String     @id @default(cuid())
+  publicRef     String     @unique
+  name          String
+  email         String
+  phone         String
+  learnerName   String?
+  learnerAge    String?
+  interest      String
+  mode          CallMode   @default(ZOOM)
+  preferredDate DateTime?
+  preferredTime String?
+  notes         String?
+  status        CallStatus @default(NEW)
+  scheduledAt   DateTime?
+  meetingLink   String?
+  adminNote     String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([status, createdAt])
+}

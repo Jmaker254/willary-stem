@@ -47,6 +47,13 @@ export const SETTINGS: SiteSettings = {
   donateMpesaName: "",
   donatePaypalUrl: "",
   donateBankDetails: "",
+  academyFaq: `What ages do you teach? | Most classes are for ages 8 and up, and some are open to teens and adults. Each class shows its age range. Not sure which one fits your child? Book a free call and we'll advise.
+My child has never coded before. Is that okay? | Yes. We start from the basics and build up through hands-on projects, so beginners are welcome.
+Online or in person? | Both. Each class is marked Online, In person or Hybrid. Online classes work from anywhere in Kenya or abroad.
+How do I pay? | By M-Pesa. After you book, you'll see the number to send to. Paste your M-Pesa confirmation message and we confirm your place, usually within a day.
+What happens after I book? | Once your payment is confirmed you get an email with the class details and the link to the class WhatsApp group, where schedules and reminders are shared.
+Can I talk to someone first? | Of course. Book a free call (Zoom, phone or WhatsApp) at a time that suits you and we'll answer your questions one-on-one.
+Do you run programs for schools? | Yes: term-time programs, holiday bootcamps and competition coaching. Book a call or contact us with your year groups and timetable.`,
   classPayInfo:
     "Lipa na M-Pesa → Send Money → enter the M-Pesa number above → enter the exact amount shown → confirm with your PIN. Once M-Pesa sends you the confirmation SMS, paste the whole message below.",
   logoUrl: "",

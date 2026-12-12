@@ -26,6 +26,7 @@ export default async function SettingsPage() {
     donateMpesaName: s.donateMpesaName,
     donatePaypalUrl: s.donatePaypalUrl,
     donateBankDetails: s.donateBankDetails,
+    academyFaq: s.academyFaq,
     location: s.location,
     announceText: s.announceText,
     announceLink: s.announceLink,

@@ -15,6 +15,8 @@ const MAP: Record<string, string> = {
   AWAITING_PAYMENT: "is-pending",
   PENDING_CONFIRMATION: "is-pending",
   REJECTED: "is-cancelled",
+  SCHEDULED: "is-pending",
+  DONE: "is-ok",
 };
 
 export default function Badge({ value }: { value: string }) {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { academyHref } from "@/lib/sites";
 import { notFound } from "next/navigation";
 import PageHero from "@/components/site/PageHero";
 import { getBookingByRef, getSettings } from "@/lib/content";
@@ -36,7 +37,7 @@ export default async function BookingStatusPage({
     <>
       <PageHero>
         <p className="breadcrumb">
-          <Link href="/">Home</Link> » <Link href="/programs">Classes</Link> »
+          <Link href="/">Home</Link> » <Link href={academyHref("/")}>Classes</Link> »
           Booking {booking.ref}
         </p>
         <h1>{c.title}</h1>
@@ -120,7 +121,7 @@ export default async function BookingStatusPage({
                 </p>
               </div>
               <p style={{ marginTop: 14 }}>
-                <Link className="btn btn--primary" href="/programs#book">
+                <Link className="btn btn--primary" href={academyHref("/#book")}>
                   Go to the booking form to submit your message
                 </Link>
               </p>
@@ -169,7 +170,7 @@ export default async function BookingStatusPage({
           )}
 
           <p style={{ marginTop: 32 }}>
-            <Link className="btn btn--ghost" href="/programs">
+            <Link className="btn btn--ghost" href={academyHref("/")}>
               ← All classes
             </Link>
           </p>

@@ -77,6 +77,12 @@ const GROUPS: { title: string; fields: [string, string, string?][] }[] = [
     ],
   },
   {
+    title: "Academy (academy page FAQ)",
+    fields: [
+      ["academyFaq", "Questions parents ask — one per line: Question | Answer", "textarea"],
+    ],
+  },
+  {
     title: "Social links",
     fields: [
       ["social.tiktok", "TikTok URL"],

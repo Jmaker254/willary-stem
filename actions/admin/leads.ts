@@ -95,7 +95,7 @@ function revalidateBooking(id: string, publicRef: string | null) {
   revalidatePath("/admin/cohort-bookings");
   revalidatePath(`/admin/cohort-bookings/${id}`);
   revalidatePath("/admin");
-  revalidatePath("/programs");
+  revalidatePath("/academy");
   if (publicRef) revalidatePath(`/booking/${publicRef}`);
 }
 

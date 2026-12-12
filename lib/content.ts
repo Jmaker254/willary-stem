@@ -50,6 +50,7 @@ export const SETTING_KEYS = [
   "donateMpesaName",
   "donatePaypalUrl",
   "donateBankDetails",
+  "academyFaq",
   "logoUrl",
   "photosAlbumUrl",
   "social.tiktok",
@@ -95,6 +96,7 @@ export async function getSettings(): Promise<SiteSettings> {
       donateMpesaName: get("donateMpesaName", base.donateMpesaName),
       donatePaypalUrl: get("donatePaypalUrl", base.donatePaypalUrl),
       donateBankDetails: get("donateBankDetails", base.donateBankDetails),
+      academyFaq: get("academyFaq", base.academyFaq),
       logoUrl: get("logoUrl", base.logoUrl),
       photosAlbumUrl: get("photosAlbumUrl", base.photosAlbumUrl),
       social: {

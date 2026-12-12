@@ -182,6 +182,8 @@ export interface SiteSettings {
   donateMpesaName: string;
   donatePaypalUrl: string;
   donateBankDetails: string;
+  /** Academy FAQ, one "Question | Answer" per line. */
+  academyFaq: string;
   logoUrl: string;
   photosAlbumUrl: string;
   social: {

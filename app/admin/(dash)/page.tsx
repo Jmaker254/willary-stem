@@ -9,7 +9,7 @@ export default async function Dashboard({
 }) {
   const { denied } = await searchParams;
 
-  const [newSubs, pendingRegs, activeSubscribers, recent] = await Promise.all([
+  const [newSubs, pendingRegs, activeSubscribers, recent, newCalls] = await Promise.all([
     prisma.submission.count({ where: { status: "NEW" } }),
     prisma.eventRegistration.count({ where: { status: "PENDING" } }),
     prisma.subscriber.count({ where: { status: "ACTIVE" } }),
@@ -17,6 +17,7 @@ export default async function Dashboard({
       orderBy: { createdAt: "desc" },
       take: 8,
     }),
+    prisma.callRequest.count({ where: { status: "NEW" } }),
   ]);
 
   const capRow = await prisma.setting.findUnique({
@@ -41,6 +42,10 @@ export default async function Dashboard({
       )}
 
       <div className="admin-cards">
+        <Link className="admin-card" href="/admin/calls?status=NEW">
+          <div className="num">{newCalls}</div>
+          <div className="lbl">Calls to schedule</div>
+        </Link>
         <Link className="admin-card" href="/admin/submissions?status=NEW">
           <div className="num">{newSubs}</div>
           <div className="lbl">New submissions</div>
