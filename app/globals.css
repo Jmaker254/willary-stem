@@ -2616,3 +2616,95 @@ html.motion :is(.card, .camp-card, .desk, .tier, .account-tile, .supporter):hove
 .visit-more a { display: block; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px 16px; color: var(--ink); }
 .visit-more span { display: block; font-size: .85rem; color: var(--body); }
 @media (prefers-reduced-motion: reduce) { .place__media img, .place__media video { transition: none; } }
+
+/* ---------- Nina: chat widget ---------- */
+.nina-face { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: center; width: 34px; height: 26px; background: #0b1020; border-radius: 9px; padding: 4px 5px 8px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.15); }
+.nina-face__eye { height: 10px; border-radius: 4px; background: #5ee7ff; box-shadow: 0 0 8px #5ee7ff; animation: nina-blink 5s infinite; transform-origin: center; }
+.nina-face__mouth { position: absolute; left: 50%; bottom: 4px; width: 10px; height: 3px; margin-left: -5px; border-radius: 3px; background: #F99B0B; }
+.nina-face.is-talking .nina-face__mouth { animation: nina-talk .35s ease-in-out infinite alternate; }
+@keyframes nina-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes nina-talk { to { height: 6px; bottom: 3px; } }
+.nina-face--big { width: 150px; height: 110px; gap: 22px; padding: 22px 24px 38px; border-radius: 32px; }
+.nina-face--big .nina-face__eye { height: 40px; border-radius: 14px; box-shadow: 0 0 24px #5ee7ff; }
+.nina-face--big .nina-face__mouth { width: 40px; height: 8px; margin-left: -20px; bottom: 16px; }
+
+.nina-launch { position: fixed; right: 20px; bottom: 20px; z-index: 150; width: 62px; height: 62px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; background: var(--brand-grad); box-shadow: 0 12px 30px rgba(22, 24, 195, .35); transition: transform .2s cubic-bezier(.2,.8,.2,1.4); }
+.nina-launch:hover { transform: scale(1.07) rotate(-4deg); }
+.nina-launch.is-open { background: var(--ink); }
+.nina-launch__x { color: #fff; font-size: 1.8rem; line-height: 1; }
+.nina-hello { position: fixed; right: 92px; bottom: 34px; z-index: 150; border: 0; background: #fff; color: var(--ink); font: inherit; font-weight: 600; font-size: .9rem; padding: 10px 14px; border-radius: 16px 16px 4px 16px; box-shadow: var(--shadow); cursor: pointer; animation: panel-in .4s ease both; }
+.nina-panel { position: fixed; right: 20px; bottom: 94px; z-index: 150; width: min(380px, calc(100vw - 24px)); height: min(560px, calc(100vh - 120px)); display: flex; flex-direction: column; background: #fff; border-radius: 20px; box-shadow: 0 24px 60px rgba(15, 23, 42, .25); overflow: hidden; animation: panel-in .25s ease both; }
+.nina-panel__head { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; background: var(--brand-grad); color: #fff; }
+.nina-panel__who { flex: 1; min-width: 0; line-height: 1.2; }
+.nina-panel__who strong { display: block; font-size: 1.02rem; }
+.nina-panel__who span { font-size: .74rem; opacity: .85; }
+.nina-live { display: inline-flex; align-items: center; gap: 6px; font-size: .74rem; font-weight: 700; color: #fff; background: rgba(0,0,0,.25); padding: 5px 9px; border-radius: 999px; white-space: nowrap; text-decoration: none; }
+.nina-live:hover { background: rgba(0,0,0,.4); color: #fff; }
+.nina-live__dot { width: 8px; height: 8px; border-radius: 50%; background: #ff3b5c; box-shadow: 0 0 0 0 rgba(255,59,92,.7); animation: nina-pulse 1.6s infinite; }
+@keyframes nina-pulse { 70% { box-shadow: 0 0 0 7px rgba(255,59,92,0); } 100% { box-shadow: 0 0 0 0 rgba(255,59,92,0); } }
+.nina-panel__x { border: 0; background: transparent; color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; padding: 2px 6px; }
+.nina-panel__msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--bg-alt); }
+.nina-msg { max-width: 86%; padding: 9px 12px; border-radius: 14px; font-size: .92rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nina-msg--bot { align-self: flex-start; background: #fff; color: var(--ink); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.nina-msg--me { align-self: flex-end; background: var(--blue); color: #fff; border-bottom-right-radius: 4px; }
+.nina-msg a { color: var(--blue); font-weight: 600; }
+.nina-typing { display: inline-flex; gap: 4px; }
+.nina-typing span { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; animation: nina-dot 1s infinite; }
+.nina-typing span:nth-child(2) { animation-delay: .15s; }
+.nina-typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes nina-dot { 50% { transform: translateY(-4px); opacity: .5; } }
+.nina-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.nina-chips button { border: 1.5px solid var(--blue); background: #fff; color: var(--blue); border-radius: 999px; padding: 6px 11px; font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer; }
+.nina-chips button:hover { background: var(--blue); color: #fff; }
+.nina-panel__form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); background: #fff; }
+.nina-panel__form textarea { flex: 1; resize: none; border: 1.5px solid var(--line); border-radius: 12px; padding: 9px 11px; font: inherit; font-size: .92rem; max-height: 90px; }
+.nina-panel__form textarea:focus { outline: none; border-color: var(--blue); }
+.nina-panel__form button { width: 42px; border: 0; border-radius: 12px; background: var(--brand-grad); color: #fff; font-size: 1rem; cursor: pointer; }
+.nina-panel__form button:disabled { opacity: .45; cursor: default; }
+.nina-panel__note { margin: 0; padding: 0 12px 8px; font-size: .7rem; color: var(--body); background: #fff; }
+@media (max-width: 520px) {
+  .nina-panel { right: 8px; left: 8px; width: auto; bottom: 84px; height: calc(100vh - 110px); }
+  .nina-launch { right: 14px; bottom: 14px; width: 56px; height: 56px; }
+  .nina-hello { right: 80px; bottom: 24px; }
+  .nina-panel__form textarea { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .nina-face__eye, .nina-live__dot, .nina-face.is-talking .nina-face__mouth { animation: none; } }
+
+/* ---------- Nina: page ---------- */
+.nina-kicker { display: inline-block; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 5px 12px; margin-bottom: 12px; }
+.nina-pic { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); display: block; background: #0b1020; }
+.nina-pic--blank { display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #1e1b4b, #0b1020 70%); }
+.nina-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 48px; align-items: center; }
+.nina-intro .nina-pic { aspect-ratio: 1; box-shadow: var(--shadow); }
+.nina-story-title { margin: 22px 0 6px; }
+.nina-dream { font-size: 1.08rem; color: var(--ink); }
+.nina-dream strong { background: var(--accent-grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 1.2em; }
+@media (max-width: 860px) { .nina-intro { grid-template-columns: 1fr; gap: 28px; } }
+.nina-skills { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.nina-skills li { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; transition: transform .2s, box-shadow .2s; }
+.nina-skills li:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.nina-skills__icon { font-size: 1.6rem; }
+.nina-skills h3 { font-size: 1.02rem; margin: 8px 0 4px; }
+.nina-skills p { font-size: .92rem; margin: 0; }
+.nina-places { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 760px) { .nina-places { grid-template-columns: 1fr; } }
+.nina-place { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.nina-place .nina-pic { border-radius: 0; aspect-ratio: 16 / 9; }
+.nina-place .nina-face--big { transform: scale(.7); }
+.nina-place__body { padding: 18px 20px 22px; }
+.nina-place__body h3 { margin: 0 0 8px; }
+.nina-place__body p { font-size: .95rem; }
+.nina-place__body a { font-weight: 700; }
+.nina-quote { max-width: 820px; text-align: center; }
+.nina-quote__text { font-size: clamp(1.3rem, 2.6vw, 1.8rem); font-weight: 700; color: var(--ink); line-height: 1.35; }
+.nina-quote__by { margin-bottom: 20px; }
+.nina-meet { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+@media (max-width: 860px) { .nina-meet { grid-template-columns: 1fr; } }
+.nina-meet__when { font-weight: 700; color: var(--blue); }
+.nina-involve { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+.nina-involve h3 { margin-top: 0; }
+.nina-involve ul { list-style: none; margin: 0 0 18px; padding: 0; }
+.nina-involve li { padding: 8px 0; border-top: 1px solid var(--line); font-size: .95rem; }
+.nina-involve li:first-child { border-top: 0; }
+.nina-motto { background: var(--ink); color: #cbd5e1; text-align: center; }
+.nina-motto__line { font-size: clamp(1.4rem, 3vw, 2.1rem); font-weight: 800; color: #fff; margin-bottom: 6px; }

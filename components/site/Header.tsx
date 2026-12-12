@@ -20,6 +20,7 @@ export default function Header({
     { href: iotHref("/"), label: "Lab & IoT", icon: "🔬", hint: "Robots, PCBs, IoT systems" },
     { href: "/events", label: "Events", icon: "📅" },
     { href: shopHref("/"), label: "Shop", icon: "🛍️", hint: "Robot kits, boards, components" },
+    { href: "/nina", label: "Nina", icon: "🤖", hint: "Kenya's talking robot" },
     { href: "/impact", label: "Impact", icon: "💙" },
     { href: "/about", label: "About", icon: "👋" },
   ];
