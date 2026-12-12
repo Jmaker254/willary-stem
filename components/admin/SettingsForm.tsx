@@ -68,6 +68,15 @@ const GROUPS: { title: string; fields: [string, string, string?][] }[] = [
     ],
   },
   {
+    title: "Donations (/support page)",
+    fields: [
+      ["donateMpesaNumber", "M-Pesa number for donations (Send Money). Leave empty to use the class booking number"],
+      ["donateMpesaName", "Name M-Pesa shows when sending (so donors can check they have the right number)"],
+      ["donatePaypalUrl", "PayPal link, e.g. https://paypal.me/yourname (leave empty to hide PayPal)"],
+      ["donateBankDetails", "Bank transfer details: bank, account name, account no., branch, SWIFT (leave empty to hide)", "textarea"],
+    ],
+  },
+  {
     title: "Social links",
     fields: [
       ["social.tiktok", "TikTok URL"],

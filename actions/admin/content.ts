@@ -17,6 +17,7 @@ import {
   cohortSchema,
   productSchema,
   productCategorySchema,
+  campaignSchema,
 } from "@/lib/validators";
 import { PAGE_IMAGE_SLOT_KEYS } from "@/lib/page-images";
 import {
@@ -30,7 +31,7 @@ import {
 } from "./helpers";
 
 /** Public paths that must refresh when content changes. */
-const SITE_PATHS = ["/", "/about", "/programs", "/lab", "/impact", "/events", "/build-fest", "/partner", "/contact", "/shop"];
+const SITE_PATHS = ["/", "/about", "/programs", "/lab", "/impact", "/events", "/build-fest", "/partner", "/contact", "/shop", "/support"];
 function revalidateSite() {
   for (const p of SITE_PATHS) revalidatePath(p);
 }
@@ -476,6 +477,41 @@ export async function saveProduct(
   redirect("/admin/content/products?saved=1");
 }
 
+export async function saveCampaign(
+  id: string | null,
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  await guard("EDITOR");
+  const p = parseForm(campaignSchema, formData);
+  if (!p.ok) return p.state;
+  const d = p.data;
+  const data = {
+    title: d.title,
+    slug: d.slug,
+    summary: d.summary,
+    body: d.body ?? null,
+    imageUrl: d.imageUrl ?? null,
+    images: splitList(d.images),
+    goalKes: d.goalKes,
+    offlineRaisedKes: d.offlineRaisedKes,
+    status: d.status,
+    featured: d.featured,
+    published: d.published,
+    order: d.order,
+  };
+  try {
+    const row = id
+      ? await prisma.campaign.update({ where: { id }, data })
+      : await prisma.campaign.create({ data });
+    await audit(null, id ? "update" : "create", "Campaign", row.id);
+  } catch (e) {
+    return fail(dbMessage(e, "slug"));
+  }
+  revalidateSite();
+  redirect("/admin/content/campaigns?saved=1");
+}
+
 // --------------------------------------------------------------------------
 // Fixed page images
 // --------------------------------------------------------------------------
@@ -549,7 +585,8 @@ type Model =
   | "post"
   | "cohort"
   | "product"
-  | "productCategory";
+  | "productCategory"
+  | "campaign";
 
 const RETURN: Record<Model, string> = {
   project: "/admin/content/projects",
@@ -565,6 +602,7 @@ const RETURN: Record<Model, string> = {
   cohort: "/admin/content/cohorts",
   product: "/admin/content/products",
   productCategory: "/admin/content/product-categories",
+  campaign: "/admin/content/campaigns",
 };
 
 interface Delegate {

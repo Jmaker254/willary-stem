@@ -43,6 +43,10 @@ export const SETTINGS: SiteSettings = {
   buildFestVenue: "Nairobi, Kenya — university venue to be confirmed",
   buildFestTicketKes: "500",
   classPaybillNumber: "000000",
+  donateMpesaNumber: "",
+  donateMpesaName: "",
+  donatePaypalUrl: "",
+  donateBankDetails: "",
   classPayInfo:
     "Lipa na M-Pesa → Send Money → enter the M-Pesa number above → enter the exact amount shown → confirm with your PIN. Once M-Pesa sends you the confirmation SMS, paste the whole message below.",
   logoUrl: "",

@@ -201,9 +201,9 @@ export default function MissionBand({
           ) : null}
           <Link
             className={variant === "compact" ? "btn mission__ghost" : "btn btn--light"}
-            href="/partner"
+            href="/support"
           >
-            Sponsor a visit
+            Support the mission
           </Link>
         </div>
       </div>

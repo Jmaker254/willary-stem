@@ -64,6 +64,9 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
             <h4>Work With Us</h4>
             <ul>
               <li>
+                <Link href="/support">Support / Donate</Link>
+              </li>
+              <li>
                 <Link href="/partner">Partner With Us</Link>
               </li>
               <li>

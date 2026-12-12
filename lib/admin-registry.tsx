@@ -15,6 +15,7 @@ import {
   saveCohort,
   saveProduct,
   saveProductCategory,
+  saveCampaign,
 } from "@/actions/admin/content";
 import type { FormState } from "@/lib/form";
 
@@ -31,7 +32,8 @@ export type ContentKey =
   | "posts"
   | "cohorts"
   | "products"
-  | "product-categories";
+  | "product-categories"
+  | "campaigns";
 
 interface Entry {
   key: ContentKey;
@@ -50,7 +52,8 @@ interface Entry {
     | "post"
     | "cohort"
     | "product"
-    | "productCategory";
+    | "productCategory"
+    | "campaign";
   canPublish: boolean;
   fields: Field[];
   columns: { header: string; get: (row: Record<string, unknown>) => string }[];
@@ -453,6 +456,37 @@ export const REGISTRY: Record<ContentKey, Entry> = {
     find: (id) =>
       prisma.product.findUnique({ where: { id }, include: { category: true } }),
     save: saveProduct,
+  },
+
+  campaigns: {
+    key: "campaigns",
+    singular: "fundraising goal",
+    plural: "Fundraising goals",
+    model: "campaign",
+    canPublish: true,
+    fields: [
+      { name: "title", label: "Title", type: "text", required: true, hint: 'e.g. "A 3D printer for the lab"' },
+      { name: "slug", label: "Slug", type: "text", hint: "lowercase-with-hyphens; the page is /support/<slug>" },
+      { name: "summary", label: "Short summary", type: "textarea", rows: 3, required: true, hint: "One or two sentences on the card: what it is and what it will let children do." },
+      { name: "body", label: "Full story (Markdown, optional)", type: "textarea", rows: 10, hint: "Why it matters, what exactly you're buying, what it will be used for." },
+      { name: "goalKes", label: "Goal (KES)", type: "number", required: true },
+      { name: "offlineRaisedKes", label: "Raised outside the website (KES)", type: "number", hint: "Cash, cheques, or items given in kind. Confirmed website donations are added automatically on top." },
+      { name: "status", label: "Status", type: "select", options: ["ACTIVE", "FUNDED", "CLOSED"], hint: "ACTIVE = taking gifts · FUNDED = shows 'Fully funded' · CLOSED = hidden from the list" },
+      { name: "imageUrl", label: "Main image", type: "media" },
+      { name: "images", label: "More photos (optional)", type: "media-list", hint: "Add photos of the item in use once it's bought." },
+      { name: "featured", label: "Featured (shown first, tagged 'Current goal')", type: "checkbox" },
+      { name: "published", label: "Published", type: "checkbox" },
+      { name: "order", label: "Order", type: "number" },
+    ],
+    columns: [
+      { header: "Title", get: (r) => s(r.title) },
+      { header: "Goal", get: (r) => `KES ${Number(r.goalKes ?? 0).toLocaleString("en-KE")}` },
+      { header: "Status", get: (r) => s(r.status) },
+      { header: "Featured", get: (r) => (r.featured ? "★" : "") },
+    ],
+    list: () => prisma.campaign.findMany({ orderBy: [{ order: "asc" }, { createdAt: "desc" }] }),
+    find: (id) => prisma.campaign.findUnique({ where: { id } }),
+    save: saveCampaign,
   },
 };
 

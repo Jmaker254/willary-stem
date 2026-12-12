@@ -13,6 +13,10 @@ const LINKS = [
     { href: "/admin/shop-orders", label: "Shop orders" },
     { href: "/admin/subscribers", label: "Subscribers" },
   ]},
+  { group: "Donations", items: [
+    { href: "/admin/donations", label: "Donations" },
+    { href: "/admin/content/campaigns", label: "Fundraising goals" },
+  ]},
   { group: "Courses", items: [
     { href: "/admin/tutors", label: "Tutors" },
   ]},

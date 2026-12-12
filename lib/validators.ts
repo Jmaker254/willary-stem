@@ -328,3 +328,18 @@ export function flattenFieldErrors(err: z.ZodError): Record<string, string> {
   }
   return out;
 }
+
+export const campaignSchema = z.object({
+  title: str(160),
+  slug: slug(100),
+  summary: str(600),
+  body: optStr(20000),
+  imageUrl: optStr(600),
+  images: z.string().trim().max(8000).optional().default(""),
+  goalKes: z.coerce.number().int().min(1, "Set a goal amount").max(100_000_000),
+  offlineRaisedKes: z.coerce.number().int().min(0).max(100_000_000).default(0),
+  status: z.enum(["ACTIVE", "FUNDED", "CLOSED"]).default("ACTIVE"),
+  featured: z.coerce.boolean().default(false),
+  published: z.coerce.boolean().default(true),
+  order: z.coerce.number().int().min(0).max(9999).default(0),
+});

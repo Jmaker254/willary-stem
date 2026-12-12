@@ -771,3 +771,81 @@ model TutorPayout {
 
   @@index([tutorId])
 }
+
+// ---------------------------------------------------------------------------
+// Support / donations
+// ---------------------------------------------------------------------------
+
+enum CampaignStatus {
+  ACTIVE // collecting
+  FUNDED // goal reached — still shown, thanks supporters
+  CLOSED // hidden from the donate picker
+}
+
+/// Something specific people can give towards, e.g. "A 3D printer for the lab".
+model Campaign {
+  id               String         @id @default(cuid())
+  slug             String         @unique
+  title            String
+  summary          String
+  body             String?
+  imageUrl         String?
+  images           String[]       @default([])
+  goalKes          Int
+  /// Money or in-kind value received outside the website (cash, cheques…).
+  offlineRaisedKes Int            @default(0)
+  status           CampaignStatus @default(ACTIVE)
+  featured         Boolean        @default(false)
+  published        Boolean        @default(true)
+  order            Int            @default(0)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  donations        Donation[]
+
+  @@index([published, order])
+}
+
+enum DonationMethod {
+  MPESA
+  PAYPAL
+  BANK
+  OTHER
+}
+
+enum DonationStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+}
+
+model Donation {
+  id           String         @id @default(cuid())
+  publicRef    String         @unique
+  campaignId   String?
+  campaign     Campaign?      @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  name         String
+  email        String
+  phone        String?
+  /// Hide the name on the public supporters list.
+  anonymous    Boolean        @default(false)
+  message      String?
+  method       DonationMethod
+  /// What the donor says they sent, in their currency.
+  amount       Int
+  currency     String         @default("KES")
+  /// What counts towards the goal — set when staff confirm.
+  amountKes    Int?
+  mpesaCode    String?
+  mpesaMessage String?
+  /// PayPal transaction ID / bank reference.
+  reference    String?
+  paidAt       DateTime?
+  status       DonationStatus @default(PENDING)
+  adminNote    String?
+  confirmedAt  DateTime?
+  createdAt    DateTime       @default(now())
+
+  @@index([status, createdAt])
+  @@index([campaignId, status])
+  @@index([mpesaCode])
+}

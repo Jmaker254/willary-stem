@@ -5,6 +5,7 @@ import {
   getProductCategorySlugs,
 } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
+import { prisma } from "@/lib/db";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
@@ -25,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/blog", priority: 0.7, changeFrequency: "weekly" },
     { path: "/shop", priority: 0.8, changeFrequency: "weekly" },
     { path: "/partner", priority: 0.6, changeFrequency: "monthly" },
+    { path: "/support", priority: 0.8, changeFrequency: "weekly" },
     { path: "/contact", priority: 0.5, changeFrequency: "yearly" },
     { path: "/terms", priority: 0.2, changeFrequency: "yearly" },
     { path: "/privacy", priority: 0.2, changeFrequency: "yearly" },
@@ -56,6 +58,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       getProductCategorySlugs(),
       getProductSlugs(),
     ]);
+    const campaigns = await prisma.campaign.findMany({
+      where: { published: true, status: { not: "CLOSED" } },
+      select: { slug: true, updatedAt: true },
+    });
+    for (const c of campaigns) {
+      entries.push({
+        url: `${SITE_URL}/support/${c.slug}`,
+        lastModified: c.updatedAt,
+        changeFrequency: "weekly",
+        priority: 0.7,
+      });
+    }
     for (const slug of catSlugs) {
       entries.push({
         url: `${SITE_URL}/shop/c/${slug}`,

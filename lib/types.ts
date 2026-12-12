@@ -178,6 +178,10 @@ export interface SiteSettings {
   buildFestTicketKes: string;
   classPayInfo: string;
   classPaybillNumber: string;
+  donateMpesaNumber: string;
+  donateMpesaName: string;
+  donatePaypalUrl: string;
+  donateBankDetails: string;
   logoUrl: string;
   photosAlbumUrl: string;
   social: {

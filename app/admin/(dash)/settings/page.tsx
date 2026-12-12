@@ -22,6 +22,10 @@ export default async function SettingsPage() {
     // Must be loaded, or saving Settings would blank them (empty input → "").
     classPaybillNumber: s.classPaybillNumber,
     classPayInfo: s.classPayInfo,
+    donateMpesaNumber: s.donateMpesaNumber,
+    donateMpesaName: s.donateMpesaName,
+    donatePaypalUrl: s.donatePaypalUrl,
+    donateBankDetails: s.donateBankDetails,
     location: s.location,
     announceText: s.announceText,
     announceLink: s.announceLink,
