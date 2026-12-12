@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useCart } from "./CartProvider";
 import { formatKes } from "@/lib/money";
+import { shopHref } from "@/lib/sites";
 
 export default function CartView() {
   const { items, subtotalKes, setQty, remove, ready } = useCart();
@@ -15,7 +16,7 @@ export default function CartView() {
       <div className="panel">
         <p>Your cart is empty.</p>
         <p style={{ marginTop: 12 }}>
-          <Link className="btn btn--primary" href="/shop">
+          <Link className="btn btn--primary" href={shopHref("/")}>
             Browse the shop
           </Link>
         </p>
@@ -28,7 +29,7 @@ export default function CartView() {
       <ul className="cart-lines">
         {items.map((i) => (
           <li className="cart-line" key={i.productId}>
-            <Link href={`/shop/${i.slug}`} className="cart-line-media">
+            <Link href={shopHref(`/${i.slug}`)} className="cart-line-media">
               {i.imageUrl ? (
                 <Image
                   src={i.imageUrl}
@@ -42,7 +43,7 @@ export default function CartView() {
               )}
             </Link>
             <div className="cart-line-body">
-              <Link href={`/shop/${i.slug}`} className="cart-line-name">
+              <Link href={shopHref(`/${i.slug}`)} className="cart-line-name">
                 {i.name}
               </Link>
               <p className="form-note">{formatKes(i.priceKes)} each</p>
@@ -88,10 +89,10 @@ export default function CartView() {
         <p className="form-note">
           Delivery and payment are arranged after you place the request.
         </p>
-        <Link className="btn btn--primary btn--block" href="/shop/checkout">
+        <Link className="btn btn--primary btn--block" href={shopHref("/checkout")}>
           Proceed to checkout
         </Link>
-        <Link className="btn btn--ghost btn--block" href="/shop" style={{ marginTop: 10 }}>
+        <Link className="btn btn--ghost btn--block" href={shopHref("/")} style={{ marginTop: 10 }}>
           Continue shopping
         </Link>
       </div>

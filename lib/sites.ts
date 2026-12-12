@@ -23,7 +23,23 @@ export function academyAbsolute(path = "/"): string {
   return href.startsWith("http") ? href : `${SITE_URL}${href}`;
 }
 
-/** Absolute link back to the main site (used from the Academy subdomain). */
+/** The Shop: shop.willarystem.com, rewritten onto app/shop/* (live 2026-12-12). */
+export const SHOP_URL = (process.env.NEXT_PUBLIC_SHOP_URL ?? "https://shop.willarystem.com").replace(/\/+$/, "");
+
+/** Link to a page of the Shop, e.g. shopHref("/cart") or shopHref(`/${slug}`). */
+export function shopHref(path = "/"): string {
+  const p = path.startsWith("/") ? path : `/${path}`;
+  if (SHOP_URL) return p === "/" ? SHOP_URL : `${SHOP_URL}${p}`;
+  return p === "/" ? "/shop" : `/shop${p}`;
+}
+
+/** Absolute Shop URL, for canonicals, sitemaps and structured data. */
+export function shopAbsolute(path = "/"): string {
+  const href = shopHref(path);
+  return href.startsWith("http") ? href : `${SITE_URL}${href}`;
+}
+
+/** Absolute link back to the main site (used from the subdomain sites). */
 export function mainHref(path = "/"): string {
-  return ACADEMY_URL ? `${SITE_URL}${path}` : path;
+  return `${SITE_URL}${path}`;
 }

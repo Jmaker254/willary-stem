@@ -2,11 +2,12 @@ import Link from "next/link";
 import Media from "@/components/site/Media";
 import type { Product } from "@/lib/types";
 import { formatKes } from "@/lib/money";
+import { shopHref } from "@/lib/sites";
 
 export default function ProductCard({ product: p }: { product: Product }) {
   return (
     <article className="card product-card">
-      <Link href={`/shop/${p.slug}`} className="product-card-media">
+      <Link href={shopHref(`/${p.slug}`)} className="product-card-media">
         <Media src={p.imageUrl} label={p.name} variant="wide" />
       </Link>
       <div className="product-card-body">
@@ -16,7 +17,7 @@ export default function ProductCard({ product: p }: { product: Product }) {
           </ul>
         )}
         <h3 style={{ marginTop: 10 }}>
-          <Link href={`/shop/${p.slug}`}>{p.name}</Link>
+          <Link href={shopHref(`/${p.slug}`)}>{p.name}</Link>
         </h3>
         <p>{p.summary}</p>
         <p className="product-price">
@@ -31,7 +32,7 @@ export default function ProductCard({ product: p }: { product: Product }) {
             <span className="product-flag">Coming soon</span>
           )}
         </p>
-        <Link href={`/shop/${p.slug}`} className="card-link">
+        <Link href={shopHref(`/${p.slug}`)} className="card-link">
           View →
         </Link>
       </div>

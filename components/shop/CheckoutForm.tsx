@@ -7,6 +7,7 @@ import { ORDER_IDLE } from "@/lib/shop-state";
 import SubmitButton from "@/components/forms/SubmitButton";
 import { useCart } from "./CartProvider";
 import { formatKes } from "@/lib/money";
+import { shopHref } from "@/lib/sites";
 
 export default function CheckoutForm() {
   const [state, action] = useActionState(requestOrder, ORDER_IDLE);
@@ -27,7 +28,7 @@ export default function CheckoutForm() {
         </p>
         <p className="form-note">Subtotal: {formatKes(state.subtotalKes)}</p>
         <p style={{ marginTop: 16 }}>
-          <Link className="btn btn--primary" href="/shop">
+          <Link className="btn btn--primary" href={shopHref("/")}>
             Back to the shop
           </Link>
         </p>
@@ -40,7 +41,7 @@ export default function CheckoutForm() {
       <div className="panel">
         <p>Your cart is empty.</p>
         <p style={{ marginTop: 12 }}>
-          <Link className="btn btn--primary" href="/shop">
+          <Link className="btn btn--primary" href={shopHref("/")}>
             Browse the shop
           </Link>
         </p>
@@ -128,7 +129,7 @@ export default function CheckoutForm() {
           <strong>{formatKes(subtotalKes)}</strong>
         </div>
         <p style={{ marginTop: 12 }}>
-          <Link className="btn btn--ghost btn--sm" href="/shop/cart">
+          <Link className="btn btn--ghost btn--sm" href={shopHref("/cart")}>
             Edit cart
           </Link>
         </p>

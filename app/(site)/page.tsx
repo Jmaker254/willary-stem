@@ -4,7 +4,7 @@ import SlotImage from "@/components/site/SlotImage";
 import PartnerWall from "@/components/site/PartnerWall";
 import HeroBgSlides from "@/components/site/HeroBgSlides";
 import MissionBand from "@/components/site/MissionBand";
-import { academyHref } from "@/lib/sites";
+import { academyHref, shopHref } from "@/lib/sites";
 import { DEFAULT_OG_IMAGE } from "@/lib/site";
 import {
   getSettings,
@@ -127,7 +127,7 @@ export default async function HomePage() {
               <span className="door__sub">Robots, custom PCBs, IoT systems</span>
               <span className="door__go" aria-hidden>→</span>
             </Link>
-            <Link className="door" href="/shop">
+            <Link className="door" href={shopHref("/")}>
               <span className="door__icon" aria-hidden>🛍️</span>
               <span className="door__kicker">Shop</span>
               <strong>I want kits &amp; parts</strong>

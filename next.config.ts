@@ -9,12 +9,21 @@ const SHARED =
 // The live Academy address (see lib/sites.ts).
 const ACADEMY_URL = (process.env.NEXT_PUBLIC_ACADEMY_URL ?? "https://academy.willarystem.com").replace(/\/+$/, "");
 
+// shop.willarystem.com → app/shop/*. "shop" itself stays shared so old
+// /shop/... links keep working on that host too.
+const SHOP_HOST = [{ type: "host" as const, value: "shop\\..+" }];
+const SHOP_SHARED =
+  "shop|academy|_next|api|admin|account|booking|brand|favicon\\.ico|opengraph-image|robots\\.txt|sitemap\\.xml|newsletter|teach";
+const SHOP_URL = (process.env.NEXT_PUBLIC_SHOP_URL ?? "https://shop.willarystem.com").replace(/\/+$/, "");
+
 const nextConfig: NextConfig = {
   async rewrites() {
     return {
       beforeFiles: [
         { source: "/", has: ACADEMY_HOST, destination: "/academy" },
         { source: `/:path((?!${SHARED}).+)`, has: ACADEMY_HOST, destination: "/academy/:path" },
+        { source: "/", has: SHOP_HOST, destination: "/shop" },
+        { source: `/:path((?!${SHOP_SHARED}).+)`, has: SHOP_HOST, destination: "/shop/:path" },
       ],
       afterFiles: [],
       fallback: [],
@@ -29,6 +38,12 @@ const nextConfig: NextConfig = {
         ? [
             { source: "/academy", missing: ACADEMY_HOST, destination: ACADEMY_URL, permanent: true },
             { source: "/academy/:path*", missing: ACADEMY_HOST, destination: `${ACADEMY_URL}/:path*`, permanent: true },
+          ]
+        : []),
+      ...(SHOP_URL
+        ? [
+            { source: "/shop", missing: SHOP_HOST, destination: SHOP_URL, permanent: true },
+            { source: "/shop/:path*", missing: SHOP_HOST, destination: `${SHOP_URL}/:path*`, permanent: true },
           ]
         : []),
     ];

@@ -4,6 +4,7 @@ import PageHero from "@/components/site/PageHero";
 import DeptEmail from "@/components/site/DeptEmail";
 import Media from "@/components/site/Media";
 import ProductCard from "@/components/shop/ProductCard";
+import { shopHref, shopAbsolute, mainHref } from "@/lib/sites";
 import {
   getProductCategories,
   getFeaturedProducts,
@@ -12,10 +13,10 @@ import {
 } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Shop",
+  title: { absolute: "Willary STEM Shop — Robot Kits, Arduino & Components in Kenya" },
   description:
     "Robotics kits, Arduino and microcontrollers, electronic components, sensors, 3D designs and power gear from Willary STEM — Nairobi, Kenya.",
-  alternates: { canonical: "/shop" },
+  alternates: { canonical: shopAbsolute("/") },
 };
 
 export default async function ShopPage() {
@@ -29,9 +30,6 @@ export default async function ShopPage() {
   return (
     <>
       <PageHero bg={pageImages["shop_hero"]?.url}>
-        <p className="breadcrumb">
-          <Link href="/">Home</Link> » Shop
-        </p>
         <h1>Willary Shop</h1>
         <p>
           Kits, boards, components and designs for your next build — with local
@@ -53,7 +51,7 @@ export default async function ShopPage() {
               {categories.map((c) => (
                 <Link
                   key={c.slug}
-                  href={`/shop/c/${c.slug}`}
+                  href={shopHref(`/c/${c.slug}`)}
                   className="card shop-cat-card"
                 >
                   <Media src={c.imageUrl} label={c.name} variant="wide" />
@@ -92,7 +90,7 @@ export default async function ShopPage() {
             way.
           </p>
           <p style={{ marginTop: 20 }}>
-            <Link className="btn btn--primary" href="/contact">
+            <Link className="btn btn--primary" href={mainHref("/contact")}>
               Get in touch
             </Link>
           </p>

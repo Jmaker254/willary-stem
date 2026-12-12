@@ -7,7 +7,8 @@ import AddToCartButton from "@/components/shop/AddToCartButton";
 import { getProduct } from "@/lib/content";
 import { renderMarkdown } from "@/lib/markdown";
 import { formatKes } from "@/lib/money";
-import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/site";
+import { DEFAULT_OG_IMAGE } from "@/lib/site";
+import { shopHref, shopAbsolute } from "@/lib/sites";
 
 export async function generateMetadata({
   params,
@@ -20,12 +21,12 @@ export async function generateMetadata({
   return {
     title: product.name,
     description: product.summary,
-    alternates: { canonical: `/shop/${product.slug}` },
+    alternates: { canonical: shopAbsolute(`/${product.slug}`) },
     openGraph: {
       type: "website",
       title: product.name,
       description: product.summary,
-      url: `/shop/${product.slug}`,
+      url: shopAbsolute(`/${product.slug}`),
       images: product.imageUrl ? [{ url: product.imageUrl }] : [DEFAULT_OG_IMAGE],
     },
   };
@@ -50,7 +51,6 @@ export default async function ProductPage({
   );
   const buyable = product.status === "AVAILABLE";
 
-  const site = SITE_URL;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -66,7 +66,7 @@ export default async function ProductPage({
       availability: buyable
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
-      url: `${site}/shop/${product.slug}`,
+      url: shopAbsolute(`/${product.slug}`),
     },
   };
 
@@ -80,11 +80,11 @@ export default async function ProductPage({
       <section className="page-hero">
         <div className="container">
           <p className="breadcrumb">
-            <Link href="/">Home</Link> » <Link href="/shop">Shop</Link>
+            <Link href={shopHref("/")}>Shop</Link>
             {product.categorySlug && product.categoryName && (
               <>
                 {" "}
-                » <Link href={`/shop/c/${product.categorySlug}`}>{product.categoryName}</Link>
+                » <Link href={shopHref(`/c/${product.categorySlug}`)}>{product.categoryName}</Link>
               </>
             )}{" "}
             » {product.name}
@@ -164,7 +164,7 @@ export default async function ProductPage({
           )}
 
           <p style={{ marginTop: 40 }}>
-            <Link className="btn btn--ghost" href="/shop">
+            <Link className="btn btn--ghost" href={shopHref("/")}>
               ← Back to the shop
             </Link>
           </p>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageHero from "@/components/site/PageHero";
 import ProductCard from "@/components/shop/ProductCard";
+import { shopHref, shopAbsolute } from "@/lib/sites";
 import {
   getProductCategory,
   getProducts,
@@ -18,9 +19,9 @@ export async function generateMetadata({
   const cat = await getProductCategory(category);
   if (!cat) return { title: "Category not found" };
   return {
-    title: `${cat.name} — Shop`,
+    title: cat.name,
     description: cat.summary ?? `${cat.name} from the Willary STEM shop.`,
-    alternates: { canonical: `/shop/c/${cat.slug}` },
+    alternates: { canonical: shopAbsolute(`/c/${cat.slug}`) },
   };
 }
 
@@ -42,7 +43,7 @@ export default async function ShopCategoryPage({
     <>
       <PageHero bg={pageImages["shop_hero"]?.url}>
         <p className="breadcrumb">
-          <Link href="/">Home</Link> » <Link href="/shop">Shop</Link> » {cat.name}
+          <Link href={shopHref("/")}>Shop</Link> » {cat.name}
         </p>
         <h1>{cat.name}</h1>
         {cat.summary && <p>{cat.summary}</p>}
@@ -53,7 +54,7 @@ export default async function ShopCategoryPage({
           {products.length === 0 ? (
             <p>
               Nothing in this category yet —{" "}
-              <Link href="/shop">back to the shop</Link>.
+              <Link href={shopHref("/")}>back to the shop</Link>.
             </p>
           ) : (
             <div className="grid grid--3">
@@ -64,7 +65,7 @@ export default async function ShopCategoryPage({
           )}
 
           <p style={{ marginTop: 40 }}>
-            <Link className="btn btn--ghost" href="/shop">
+            <Link className="btn btn--ghost" href={shopHref("/")}>
               ← All categories
             </Link>
           </p>

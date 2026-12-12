@@ -2048,9 +2048,13 @@ html.motion :is(.card, .camp-card, .desk, .tier, .account-tile, .supporter):hove
   .ac-hero__orbs span, .call-done__icon { animation: none !important; }
 }
 @media (max-width: 560px) {
-  .site-header--academy .brand-name { display: none; }
-  .site-header--academy .brand-tag { font-size: .72rem; padding: 4px 9px; }
+  .site-header--sub .brand-name { display: none; }
+  .site-header--sub .brand-tag { font-size: .72rem; padding: 4px 9px; }
 }
 @media (max-width: 360px) {
-  .site-header--academy .nav-cta { font-size: .8rem; padding-inline: 12px; }
+  .site-header--sub .nav-cta { font-size: .8rem; padding-inline: 12px; }
 }
+
+/* Shop header: cart stays visible on phones */
+.site-header--shop .nav-actions { gap: 10px; }
+@media (max-width: 380px) { .site-header--shop .nav-cart { padding-inline: 10px; } }

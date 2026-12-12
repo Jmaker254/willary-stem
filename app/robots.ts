@@ -14,6 +14,8 @@ export default function robots(): MetadataRoute.Robots {
           "/newsletter/unsubscribe",
           "/shop/cart",
           "/shop/checkout",
+          "/cart",
+          "/checkout",
           "/booking",
           "/account",
           "/teach",

@@ -400,7 +400,7 @@ export const REGISTRY: Record<ContentKey, Entry> = {
     canPublish: true,
     fields: [
       { name: "name", label: "Name", type: "text", required: true },
-      { name: "slug", label: "Slug", type: "text", hint: "lowercase-with-hyphens; used in /shop/c/<slug>" },
+      { name: "slug", label: "Slug", type: "text", hint: "lowercase-with-hyphens; used in shop.willarystem.com/c/<slug>" },
       { name: "summary", label: "Summary (optional)", type: "textarea", rows: 3 },
       { name: "imageUrl", label: "Category image (optional)", type: "media", hint: "Shown on the shop landing page." },
       { name: "published", label: "Published", type: "checkbox" },
@@ -424,7 +424,7 @@ export const REGISTRY: Record<ContentKey, Entry> = {
     canPublish: true,
     fields: [
       { name: "name", label: "Name", type: "text", required: true },
-      { name: "slug", label: "Slug", type: "text", hint: "lowercase-with-hyphens; used in /shop/<slug>" },
+      { name: "slug", label: "Slug", type: "text", hint: "lowercase-with-hyphens; used in shop.willarystem.com/<slug>" },
       { name: "categoryId", label: "Category", type: "select", options: [""] },
       { name: "summary", label: "Summary", type: "textarea", rows: 3, hint: "Shown on product cards and the listing." },
       { name: "body", label: "Description (Markdown, optional)", type: "textarea", rows: 8 },

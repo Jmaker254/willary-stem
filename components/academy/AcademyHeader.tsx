@@ -26,7 +26,7 @@ export default function AcademyHeader({ phone }: { phone?: string }) {
 
   return (
     <NavShell
-      className="site-header--academy"
+      className="site-header--sub site-header--academy"
       brand={brand}
       brandHref={academyHref("/")}
       links={links}

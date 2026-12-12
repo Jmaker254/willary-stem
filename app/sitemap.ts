@@ -5,7 +5,7 @@ import {
   getProductCategorySlugs,
 } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
-import { academyAbsolute } from "@/lib/sites";
+import { academyAbsolute, shopAbsolute } from "@/lib/sites";
 import { prisma } from "@/lib/db";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -24,7 +24,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/events", priority: 0.7, changeFrequency: "weekly" },
     { path: "/wrc", priority: 0.9, changeFrequency: "weekly" },
     { path: "/blog", priority: 0.7, changeFrequency: "weekly" },
-    { path: "/shop", priority: 0.8, changeFrequency: "weekly" },
     { path: "/partner", priority: 0.6, changeFrequency: "monthly" },
     { path: "/support", priority: 0.8, changeFrequency: "weekly" },
     { path: "/contact", priority: 0.5, changeFrequency: "yearly" },
@@ -44,6 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   entries.push(
     { url: academyAbsolute("/"), lastModified: now, changeFrequency: "weekly", priority: 0.95 },
     { url: academyAbsolute("/call"), lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    { url: shopAbsolute("/"), lastModified: now, changeFrequency: "weekly", priority: 0.85 },
   );
 
   try {
@@ -79,7 +79,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
     for (const slug of catSlugs) {
       entries.push({
-        url: `${SITE_URL}/shop/c/${slug}`,
+        url: shopAbsolute(`/c/${slug}`),
         lastModified: now,
         changeFrequency: "weekly",
         priority: 0.6,
@@ -87,7 +87,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
     for (const slug of productSlugs) {
       entries.push({
-        url: `${SITE_URL}/shop/${slug}`,
+        url: shopAbsolute(`/${slug}`),
         lastModified: now,
         changeFrequency: "weekly",
         priority: 0.6,
