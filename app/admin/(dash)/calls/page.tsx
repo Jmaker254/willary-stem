@@ -1,28 +1,51 @@
 import Link from "next/link";
+import type { Prisma } from "@prisma/client";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import Badge from "@/components/admin/Badge";
 import { CALL_MODES, formatNairobi } from "@/lib/academy";
 import { academyHref } from "@/lib/sites";
+import { countryName, formatSlot, NAIROBI } from "@/lib/call-slots";
+import { TIER_LABEL } from "@/lib/lead-score";
 
 export const dynamic = "force-dynamic";
 
-const TABS = ["NEW", "SCHEDULED", "DONE", "CANCELLED", "ALL"] as const;
+const TABS = ["NEW", "UNCONFIRMED", "SCHEDULED", "DONE", "CANCELLED", "ALL"] as const;
 type Tab = (typeof TABS)[number];
+
+const WHERE: Record<Tab, Prisma.CallRequestWhereInput> = {
+  NEW: { status: "NEW", emailConfirmedAt: { not: null } },
+  UNCONFIRMED: { status: "NEW", emailConfirmedAt: null },
+  SCHEDULED: { status: "SCHEDULED" },
+  DONE: { status: "DONE" },
+  CANCELLED: { status: "CANCELLED" },
+  ALL: {},
+};
+
+const HINT: Partial<Record<Tab, string>> = {
+  NEW: "Confirmed requests waiting for a time. Hottest leads first.",
+  UNCONFIRMED:
+    "They haven't clicked the email link yet. Usually a typo, a spam folder or someone not serious. You can still WhatsApp them or mark them confirmed.",
+};
 
 export default async function CallsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   await requireUser("VIEWER");
   const sp = await searchParams;
   const tab: Tab = (TABS as readonly string[]).includes(sp.status ?? "") ? (sp.status as Tab) : "NEW";
-  const [rows, all] = await Promise.all([
+  const [rows, counts] = await Promise.all([
     prisma.callRequest.findMany({
-      where: tab === "ALL" ? {} : { status: tab },
-      orderBy: tab === "SCHEDULED" ? { scheduledAt: "asc" } : { createdAt: "desc" },
+      where: WHERE[tab],
+      orderBy:
+        tab === "SCHEDULED"
+          ? [{ scheduledAt: "asc" }]
+          : tab === "NEW"
+            ? [{ score: "desc" }, { slotAt: "asc" }]
+            : [{ createdAt: "desc" }],
       take: 200,
     }),
-    prisma.callRequest.findMany({ select: { status: true } }),
+    Promise.all(TABS.map((t) => prisma.callRequest.count({ where: WHERE[t] }))),
   ]);
-  const count = (s: string) => (s === "ALL" ? all.length : all.filter((c) => c.status === s).length);
+  const count = (t: Tab) => counts[TABS.indexOf(t)];
 
   return (
     <>
@@ -33,64 +56,72 @@ export default async function CallsPage({ searchParams }: { searchParams: Promis
         </a>
       </div>
       <p style={{ color: "var(--body)", marginTop: -8 }}>
-        Parents and learners who booked a free call from the Academy. Open one, set the agreed time (and Zoom
-        link) and they get an email with the details.
+        Parents book a free call from the Academy and confirm by email. Each request gets a score from its
+        answers. Open one to see why, set the time, and they&apos;re emailed in their own time zone.
       </p>
       <div className="admin-tabs" style={{ display: "flex", gap: 8, margin: "16px 0", flexWrap: "wrap" }}>
         {TABS.map((t) => (
-          <Link
-            key={t}
-            href={`/admin/calls?status=${t}`}
-            className={`btn btn--sm ${t === tab ? "btn--primary" : "btn--ghost"}`}
-          >
-            {t.toLowerCase()} ({count(t)})
+          <Link key={t} href={`/admin/calls?status=${t}`} className={`btn btn--sm ${t === tab ? "btn--primary" : "btn--ghost"}`}>
+            {t === "NEW" ? "to schedule" : t.toLowerCase()} ({count(t)})
           </Link>
         ))}
       </div>
+      {HINT[tab] && <p className="form-note">{HINT[tab]}</p>}
       <div className="panel">
         {rows.length === 0 ? (
-          <p>No {tab === "ALL" ? "" : tab.toLowerCase()} call requests.</p>
+          <p>Nothing here.</p>
         ) : (
           <table className="admin-table">
             <thead>
               <tr>
-                <th>Requested</th>
+                <th>Lead</th>
                 <th>Who</th>
                 <th>About</th>
-                <th>How</th>
-                <th>When</th>
+                <th>When (Nairobi)</th>
                 <th>Status</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((c) => (
-                <tr key={c.id}>
-                  <td>{c.createdAt.toISOString().slice(0, 10)}</td>
-                  <td>
-                    <Link href={`/admin/calls/${c.id}`}>{c.name}</Link>
-                    <div style={{ fontSize: "0.8rem", color: "var(--body)" }}>
-                      +{c.phone}
-                      {c.learnerAge ? ` · child ${c.learnerAge}` : ""}
-                    </div>
-                  </td>
-                  <td>{c.interest}</td>
-                  <td>{CALL_MODES[c.mode].label}</td>
-                  <td>
-                    {c.scheduledAt ? (
-                      <strong>{formatNairobi(c.scheduledAt)}</strong>
-                    ) : (
-                      <span style={{ color: "var(--body)" }}>
-                        {[c.preferredDate && formatNairobi(c.preferredDate, false), c.preferredTime]
-                          .filter(Boolean)
-                          .join(", ") || "Any time"}
+              {rows.map((c) => {
+                const at = c.scheduledAt ?? c.slotAt;
+                return (
+                  <tr key={c.id}>
+                    <td>
+                      <span className={`badge ${c.tier === "HOT" ? "is-hot" : c.tier === "WARM" ? "is-pending" : "is-archived"}`}>
+                        {TIER_LABEL[c.tier]}
                       </span>
-                    )}
-                  </td>
-                  <td>
-                    <Badge value={c.status} />
-                  </td>
-                </tr>
-              ))}
+                      <div style={{ fontSize: "0.78rem", color: "var(--body)" }}>{c.score}/100</div>
+                    </td>
+                    <td>
+                      <Link href={`/admin/calls/${c.id}`}>{c.name}</Link>
+                      <div style={{ fontSize: "0.8rem", color: "var(--body)" }}>
+                        {c.country ? countryName(c.country) : "—"}
+                        {c.learnerAge ? ` · child ${c.learnerAge}` : ""} · {CALL_MODES[c.mode].label}
+                      </div>
+                    </td>
+                    <td>{c.interest}</td>
+                    <td>
+                      {at ? (
+                        <>
+                          <strong>{formatSlot(at, NAIROBI)}</strong>
+                          {c.timeZone && c.timeZone !== NAIROBI && (
+                            <div style={{ fontSize: "0.78rem", color: "var(--body)" }}>
+                              their time {formatSlot(at, c.timeZone)}
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <span style={{ color: "var(--body)" }}>
+                          {c.preferredDate ? formatNairobi(c.preferredDate, false) : "Any time"}
+                        </span>
+                      )}
+                    </td>
+                    <td>
+                      <Badge value={c.status === "NEW" && !c.emailConfirmedAt ? "UNCONFIRMED" : c.status} />
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         )}

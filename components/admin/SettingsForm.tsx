@@ -77,9 +77,16 @@ const GROUPS: { title: string; fields: [string, string, string?][] }[] = [
     ],
   },
   {
-    title: "Academy (academy page FAQ)",
+    title: "Academy (FAQ, class fees, call hours)",
     fields: [
       ["academyFaq", "Questions parents ask — one per line: Question | Answer", "textarea"],
+      ["classFeeKes", "Class fee for families in Kenya (KES, numbers only, e.g. 7000)"],
+      ["classFeeUsd", "Class fee for families outside Kenya (USD, numbers only, e.g. 100)"],
+      [
+        "callHours",
+        "Call hours in Nairobi time, one per line, e.g. Mon-Fri 18:00-21:00 or Sat 09:00-13:00. Block a day with: off 2026-12-25",
+        "textarea",
+      ],
     ],
   },
   {

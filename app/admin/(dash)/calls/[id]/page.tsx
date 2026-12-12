@@ -6,7 +6,10 @@ import Badge from "@/components/admin/Badge";
 import ConfirmButton from "@/components/admin/ConfirmButton";
 import { waHref } from "@/lib/whatsapp";
 import { CALL_MODES, formatNairobi, toNairobiLocal } from "@/lib/academy";
-import { scheduleCall, setCallStatus, deleteCall } from "@/actions/admin/calls";
+import { scheduleCall, setCallStatus, deleteCall, markCallConfirmed } from "@/actions/admin/calls";
+import { bothTimes, countryName, feeFor, formatSlot, NAIROBI } from "@/lib/call-slots";
+import { FEE_ANSWERS, START_WHEN, TIER_LABEL, type Reason } from "@/lib/lead-score";
+import { getSettings } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -19,20 +22,25 @@ export default async function CallDetail({
 }) {
   const user = await requireUser("VIEWER");
   const [{ id }, sp] = await Promise.all([params, searchParams]);
-  const c = await prisma.callRequest.findUnique({ where: { id } });
+  const [c, settings] = await Promise.all([prisma.callRequest.findUnique({ where: { id } }), getSettings()]);
   if (!c) notFound();
+  const reasons = (Array.isArray(c.scoreReasons) ? c.scoreReasons : []) as unknown as Reason[];
+  const want = c.slotAt ? bothTimes(c.slotAt, c.timeZone) : null;
+  const fee = feeFor(c.country ?? "", settings.classFeeKes, settings.classFeeUsd);
   const first = c.name.split(/\s+/)[0];
   const prefers =
     [c.preferredDate && formatNairobi(c.preferredDate, false), c.preferredTime].filter(Boolean).join(", ") ||
     "Any time";
-  // Pre-fill the time picker with the agreed time, or 10am on their preferred day.
+  // Pre-fill the time picker with the agreed time, the slot they picked, or 10am on their preferred day.
   const defaultAt = c.scheduledAt
     ? toNairobiLocal(c.scheduledAt)
-    : c.preferredDate
+    : c.slotAt
+      ? toNairobiLocal(c.slotAt)
+      : c.preferredDate
       ? toNairobiLocal(c.preferredDate).slice(0, 10) + "T10:00"
       : "";
   const waText = c.scheduledAt
-    ? `Hi ${first}, this is Willary STEM Academy. Confirming our call on ${formatNairobi(c.scheduledAt)}${
+    ? `Hi ${first}, this is Willary STEM Academy. Confirming our call on ${formatSlot(c.scheduledAt, c.timeZone || NAIROBI)}${c.timeZone && c.timeZone !== NAIROBI ? " (your time)" : ""}${
         c.meetingLink ? ` — Zoom link: ${c.meetingLink}` : ""
       }. See you then!`
     : `Hi ${first}, this is Willary STEM Academy — thanks for booking a call about "${c.interest}". When works best for you?`;
@@ -55,13 +63,63 @@ export default async function CallDetail({
       )}
       {sp.err === "time" && <p className="form-feedback is-error">Pick a date and time for the call.</p>}
 
+      <div className="panel lead-panel">
+        <div className="lead-panel__head">
+          <span className={`badge ${c.tier === "HOT" ? "is-hot" : c.tier === "WARM" ? "is-pending" : "is-archived"}`}>
+            {TIER_LABEL[c.tier]}
+          </span>
+          <strong>{c.score}/100</strong>
+          {!c.emailConfirmedAt && <span className="badge is-archived">email not confirmed</span>}
+        </div>
+        {reasons.length > 0 && (
+          <ul className="lead-reasons">
+            {reasons.map((r, i) => (
+              <li key={i} className={r.points > 0 ? "is-plus" : r.points < 0 ? "is-minus" : ""}>
+                <span>{r.points > 0 ? `+${r.points}` : r.points}</span> {r.label}
+              </li>
+            ))}
+          </ul>
+        )}
+        {!c.emailConfirmedAt && user.role !== "VIEWER" && (
+          <form action={markCallConfirmed.bind(null, c.id)} style={{ marginTop: 10 }}>
+            <button className="btn btn--ghost btn--sm">Mark as confirmed (they reached us another way)</button>
+          </form>
+        )}
+      </div>
+
       <div className="panel">
         <table className="admin-table">
           <tbody>
             <tr><th style={{ width: 190 }}>About</th><td><strong>{c.interest}</strong></td></tr>
             <tr><th>How</th><td>{CALL_MODES[c.mode].icon} {CALL_MODES[c.mode].label}</td></tr>
-            <tr><th>They prefer</th><td>{prefers}</td></tr>
-            {c.scheduledAt && <tr><th>Agreed time</th><td><strong>{formatNairobi(c.scheduledAt)}</strong> (Nairobi)</td></tr>}
+            {want ? (
+              <tr>
+                <th>They picked</th>
+                <td>
+                  <strong>{want.nairobi}</strong>
+                  {want.local && <div style={{ color: "var(--body)" }}>{want.local}</div>}
+                </td>
+              </tr>
+            ) : (
+              <tr><th>They prefer</th><td>{prefers}</td></tr>
+            )}
+            <tr><th>Country</th><td>{c.country ? countryName(c.country) : "—"}{c.timeZone ? ` · ${c.timeZone.replace(/_/g, " ")}` : ""}</td></tr>
+            <tr>
+              <th>Class fee{fee ? ` (${fee.label})` : ""}</th>
+              <td>{c.feeAnswer ? FEE_ANSWERS[c.feeAnswer as keyof typeof FEE_ANSWERS] : "—"}</td>
+            </tr>
+            <tr><th>Wants to start</th><td>{c.startWhen ? START_WHEN[c.startWhen as keyof typeof START_WHEN] : "—"}</td></tr>
+            {c.scheduledAt && (
+              <tr>
+                <th>Agreed time</th>
+                <td>
+                  <strong>{bothTimes(c.scheduledAt, c.timeZone).nairobi}</strong>
+                  {bothTimes(c.scheduledAt, c.timeZone).local && (
+                    <div style={{ color: "var(--body)" }}>{bothTimes(c.scheduledAt, c.timeZone).local}</div>
+                  )}
+                </td>
+              </tr>
+            )}
             {c.meetingLink && <tr><th>Meeting link</th><td><a href={c.meetingLink} target="_blank" rel="noreferrer">{c.meetingLink}</a></td></tr>}
             <tr>
               <th>Phone</th>
@@ -85,7 +143,7 @@ export default async function CallDetail({
           <h2>{c.scheduledAt ? "Change the time" : "Schedule the call"}</h2>
           <form action={scheduleCall.bind(null, c.id)} className="admin-form">
             <div className="field">
-              <label htmlFor="scheduledAt">Date &amp; time (Nairobi time)</label>
+              <label htmlFor="scheduledAt">Date &amp; time (Nairobi time — we convert it for them)</label>
               <input id="scheduledAt" name="scheduledAt" type="datetime-local" required defaultValue={defaultAt} />
             </div>
             {c.mode === "ZOOM" && (

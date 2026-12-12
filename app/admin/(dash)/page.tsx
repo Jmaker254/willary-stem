@@ -17,7 +17,7 @@ export default async function Dashboard({
       orderBy: { createdAt: "desc" },
       take: 8,
     }),
-    prisma.callRequest.count({ where: { status: "NEW" } }),
+    prisma.callRequest.count({ where: { status: "NEW", emailConfirmedAt: { not: null } } }),
   ]);
 
   const capRow = await prisma.setting.findUnique({

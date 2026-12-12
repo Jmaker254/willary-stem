@@ -882,26 +882,50 @@ enum CallStatus {
 }
 
 model CallRequest {
-  id            String     @id @default(cuid())
-  publicRef     String     @unique
-  name          String
-  email         String
-  phone         String
-  learnerName   String?
-  learnerAge    String?
-  interest      String
-  mode          CallMode   @default(ZOOM)
-  preferredDate DateTime?
-  preferredTime String?
-  notes         String?
-  status        CallStatus @default(NEW)
-  scheduledAt   DateTime?
-  meetingLink   String?
-  adminNote     String?
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
+  id               String     @id @default(cuid())
+  publicRef        String     @unique
+  name             String
+  email            String
+  phone            String
+  learnerName      String?
+  learnerAge       String?
+  interest         String
+  mode             CallMode   @default(ZOOM)
+  preferredDate    DateTime?
+  preferredTime    String?
+  notes            String?
+  status           CallStatus @default(NEW)
+  scheduledAt      DateTime?
+  meetingLink      String?
+  adminNote        String?
+  /// ISO country code (e.g. "KE", "US") and IANA time zone the client chose.
+  country          String?
+  timeZone         String?
+  /// The slot they picked (UTC instant; shown in both their zone and Nairobi).
+  slotAt           DateTime?
+  /// Qualifying answers: fee OK? when do they want to start?
+  feeAnswer        String?
+  startWhen        String?
+  /// Seconds between the form loading and being sent (bots are instant).
+  fillSeconds      Int?
+  /// Lead score (0–100), tier and the reasons behind it, for the admin list.
+  score            Int        @default(0)
+  tier             LeadTier   @default(WARM)
+  scoreReasons     Json?
+  /// Requests only reach the inbox once the email link is clicked.
+  emailConfirmedAt DateTime?
+  confirmTokenHash String?    @unique
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
 
   @@index([status, createdAt])
+  @@index([slotAt])
+}
+
+enum LeadTier {
+  HOT
+  WARM
+  COLD
 }
 
 // ---------------------------------------------------------------------------

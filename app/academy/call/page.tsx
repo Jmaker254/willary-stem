@@ -5,6 +5,11 @@ import { getSettings } from "@/lib/content";
 import { academyAbsolute, academyHref } from "@/lib/sites";
 import { DEFAULT_OG_IMAGE } from "@/lib/site";
 import { waHref } from "@/lib/whatsapp";
+import { availableSlots } from "@/lib/calls";
+import { describeHours, parseHours } from "@/lib/call-slots";
+
+// Open slots change as people book, so render fresh each time.
+export const dynamic = "force-dynamic";
 
 const DESCRIPTION =
   "Book a free call with Willary STEM Academy on Zoom, phone or WhatsApp. Tell us about your child and we'll recommend the right coding or robotics class.";
@@ -23,7 +28,9 @@ export const metadata: Metadata = {
 
 export default async function CallPage({ searchParams }: { searchParams: Promise<{ for?: string }> }) {
   const [settings, sp] = await Promise.all([getSettings(), searchParams]);
-  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Nairobi" });
+  const slots = await availableSlots(settings.callHours);
+  // eslint-disable-next-line react-hooks/purity -- request-time timestamp on a dynamic page
+  const renderedAt = Date.now();
   const defaultInterest = sp.for === "school" ? "A program for my school" : "";
 
   return (
@@ -36,8 +43,8 @@ export default async function CallPage({ searchParams }: { searchParams: Promise
           <span className="eyebrow">Free · No obligation</span>
           <h1>Let&apos;s talk about your child&apos;s learning</h1>
           <p className="lead">
-            Pick how and when you&apos;d like us to call. We&apos;ll confirm the exact time and,
-            for Zoom, send you the link.
+            Pick a time that suits you. We show it in your own time zone and convert it to
+            Nairobi time for us, so nobody misses the call.
           </p>
           <ul className="call-points">
             <li>
@@ -76,7 +83,14 @@ export default async function CallPage({ searchParams }: { searchParams: Promise
           )}
         </div>
         <div>
-          <CallBookingForm defaultInterest={defaultInterest} minDate={today} />
+          <CallBookingForm
+            defaultInterest={defaultInterest}
+            slots={slots.map((s) => s.toISOString())}
+            feeKes={settings.classFeeKes}
+            feeUsd={settings.classFeeUsd}
+            renderedAt={renderedAt}
+            hours={describeHours(parseHours(settings.callHours))}
+          />
         </div>
       </div>
     </section>

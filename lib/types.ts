@@ -184,6 +184,12 @@ export interface SiteSettings {
   donateBankDetails: string;
   /** Academy FAQ, one "Question | Answer" per line. */
   academyFaq: string;
+  /** Standard class fee for families in Kenya (KES, digits only). */
+  classFeeKes: string;
+  /** Standard class fee for families outside Kenya (USD, digits only). */
+  classFeeUsd: string;
+  /** When parents can book calls, in Nairobi time, e.g. "Mon-Fri 18:00-21:00". */
+  callHours: string;
   logoUrl: string;
   photosAlbumUrl: string;
   social: {

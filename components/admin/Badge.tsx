@@ -17,6 +17,10 @@ const MAP: Record<string, string> = {
   REJECTED: "is-cancelled",
   SCHEDULED: "is-pending",
   DONE: "is-ok",
+  HOT: "is-hot",
+  WARM: "is-pending",
+  COLD: "is-archived",
+  UNCONFIRMED: "is-archived",
 };
 
 export default function Badge({ value }: { value: string }) {
