@@ -136,6 +136,7 @@ export async function confirmClassPayment(id: string): Promise<void> {
     );
 
   revalidateBooking(id, row.publicRef);
+  redirect(`/admin/cohort-bookings/${id}?confirmed=1`);
 }
 
 export async function rejectClassPayment(id: string): Promise<void> {
@@ -160,6 +161,7 @@ export async function rejectClassPayment(id: string): Promise<void> {
     );
 
   revalidateBooking(id, row.publicRef);
+  redirect(`/admin/cohort-bookings/${id}?rejected=1`);
 }
 
 export async function setSubscriberStatus(

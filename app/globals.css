@@ -2530,3 +2530,5 @@ html.motion :is(.card, .camp-card, .desk, .tier, .account-tile, .supporter):hove
 .muted-sm { color: var(--body); font-size: 0.8rem; font-weight: 400; }
 .form-feedback.is-warn { background: #fff7ed; border: 1px solid #fed7aa; color: #7c2d12; padding: 10px 14px; border-radius: 10px; }
 @media (max-width: 600px) { .learn-gh__row { flex-direction: column; } .learn-class { padding: 16px; } }
+.confirm-inline { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border: 1px solid #fed7aa; background: #fff7ed; border-radius: 10px; }
+.confirm-inline__q { font-size: 0.85rem; color: #7c2d12; font-weight: 600; }

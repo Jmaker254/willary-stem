@@ -23,13 +23,13 @@ export default async function CohortBookingDetail({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ emailed?: string; access?: string; accessFail?: string }>;
+  searchParams: Promise<{ emailed?: string; access?: string; accessFail?: string; confirmed?: string; rejected?: string }>;
 }) {
   // Checked here, not only in the layout: Next renders pages alongside their
   // layout, so a layout-only check would still send this page's data.
   await requireUser();
   const { id } = await params;
-  const { emailed, access, accessFail } = await searchParams;
+  const { emailed, access, accessFail, confirmed, rejected } = await searchParams;
   const b = await prisma.cohortBooking.findUnique({
     where: { id },
     include: {
@@ -73,6 +73,17 @@ export default async function CohortBookingDetail({
         <Badge value={b.status} />
       </div>
 
+      {confirmed && b.status === "CONFIRMED" && (
+        <div className="panel" style={{ borderColor: "var(--ok)" }}>
+          ✅ Payment confirmed. {b.email} has been emailed their confirmation
+          {b.member ? " and a link to their class materials" : ""}.
+        </div>
+      )}
+      {rejected && (
+        <div className="panel" style={{ borderColor: "var(--danger)" }}>
+          Payment rejected — {b.email} has been asked to get in touch.
+        </div>
+      )}
       {emailed && (
         <div className="panel" style={{ borderColor: "var(--ok)" }}>
           Email sent to {b.email}.
