@@ -13,6 +13,9 @@ const LINKS = [
     { href: "/admin/shop-orders", label: "Shop orders" },
     { href: "/admin/subscribers", label: "Subscribers" },
   ]},
+  { group: "Courses", items: [
+    { href: "/admin/tutors", label: "Tutors" },
+  ]},
   { group: "Content", items: [
     { href: "/admin/media", label: "Media library" },
     { href: "/admin/content/posts", label: "Blog & news" },

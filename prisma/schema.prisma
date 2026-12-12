@@ -534,3 +534,240 @@ model OrderItem {
 
   @@index([orderId])
 }
+
+// ---------------------------------------------------------------------------
+// Courses platform (Udemy-style): students, invited tutors, courses
+// Members are SEPARATE from staff `User`s — own table, own session cookie —
+// so a student/tutor login can never reach /admin.
+// ---------------------------------------------------------------------------
+
+model Member {
+  id              String          @id @default(cuid())
+  email           String          @unique
+  name            String
+  phone           String?
+  passwordHash    String
+  emailVerifiedAt DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  tutor           TutorProfile?
+  enrollments     Enrollment[]
+  reviews         Review[]
+  resetTokens     PasswordReset[]
+}
+
+/// Single-use password reset / set-password links (token stored hashed).
+model PasswordReset {
+  id        String    @id @default(cuid())
+  memberId  String
+  member    Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([memberId])
+}
+
+/// Admin invites a tutor by email; accepting creates/links a Member + TutorProfile.
+model TutorInvite {
+  id          String    @id @default(cuid())
+  email       String
+  name        String?
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  invitedById String?
+  createdAt   DateTime  @default(now())
+
+  @@index([email])
+}
+
+model TutorProfile {
+  id          String        @id @default(cuid())
+  memberId    String        @unique
+  member      Member        @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  slug        String        @unique
+  headline    String        @default("")
+  bio         String        @default("")
+  photoUrl    String?
+  /// Where payouts go (M-Pesa phone number).
+  mpesaNumber String?
+  active      Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  courses     Course[]
+  payouts     TutorPayout[]
+}
+
+enum CourseFormat {
+  RECORDED
+  LIVE
+}
+
+enum CourseStatus {
+  DRAFT
+  IN_REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  ALL_LEVELS
+}
+
+model Course {
+  id               String          @id @default(cuid())
+  slug             String          @unique
+  title            String
+  subtitle         String          @default("")
+  description      String          @default("")
+  category         String          @default("Robotics")
+  level            CourseLevel     @default(BEGINNER)
+  format           CourseFormat    @default(RECORDED)
+  language         String          @default("English")
+  ageRange         String?
+  thumbnailUrl     String?
+  promoVideoUrl    String?
+  /// Whole shillings; 0 = free.
+  priceKes         Int             @default(0)
+  /// Tutor's share of each paid enrolment, in percent (owner keeps the rest).
+  tutorSharePct    Int             @default(60)
+  outcomes         String[]        @default([])
+  requirements     String[]        @default([])
+  // LIVE courses
+  liveStartText    String?
+  liveScheduleText String?
+  liveLocation     String?
+  liveMeetingUrl   String?
+  whatsappGroupUrl String?
+  capacity         Int?
+  // Review workflow
+  status           CourseStatus    @default(DRAFT)
+  reviewNote       String?
+  publishedAt      DateTime?
+  featured         Boolean         @default(false)
+  tutorId          String
+  tutor            TutorProfile    @relation(fields: [tutorId], references: [id], onDelete: Restrict)
+  sections         CourseSection[]
+  enrollments      Enrollment[]
+  reviews          Review[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([status, featured])
+  @@index([tutorId])
+}
+
+model CourseSection {
+  id       String   @id @default(cuid())
+  courseId String
+  course   Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title    String
+  order    Int      @default(0)
+  lessons  Lesson[]
+
+  @@index([courseId, order])
+}
+
+enum LessonType {
+  VIDEO
+  TEXT
+  LIVE
+}
+
+model Lesson {
+  id          String           @id @default(cuid())
+  sectionId   String
+  section     CourseSection    @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  title       String
+  type        LessonType       @default(VIDEO)
+  videoUrl    String?
+  content     String?
+  durationMin Int?
+  /// Free preview: visible on the public course page without enrolling.
+  isPreview   Boolean          @default(false)
+  liveAt      DateTime?
+  resourceUrl String?
+  order       Int              @default(0)
+  progress    LessonProgress[]
+
+  @@index([sectionId, order])
+}
+
+enum EnrollmentStatus {
+  AWAITING_PAYMENT
+  PENDING_CONFIRMATION
+  ACTIVE
+  REJECTED
+  CANCELLED
+}
+
+model Enrollment {
+  id               String           @id @default(cuid())
+  publicRef        String           @unique
+  courseId         String
+  course           Course           @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  memberId         String
+  member           Member           @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  status           EnrollmentStatus @default(AWAITING_PAYMENT)
+  /// Snapshot of price + tutor share at enrolment time.
+  priceKes         Int              @default(0)
+  tutorShareKes    Int              @default(0)
+  mpesaCode        String?
+  mpesaMessage     String?
+  amountClaimedKes Int?
+  paidAt           DateTime?
+  paymentClaimedAt DateTime?
+  confirmedAt      DateTime?
+  completedAt      DateTime?
+  payoutId         String?
+  payout           TutorPayout?     @relation(fields: [payoutId], references: [id], onDelete: SetNull)
+  progress         LessonProgress[]
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@unique([courseId, memberId])
+  @@index([status, createdAt])
+  @@index([mpesaCode])
+}
+
+model LessonProgress {
+  enrollmentId String
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  lessonId     String
+  lesson       Lesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  completedAt  DateTime   @default(now())
+
+  @@id([enrollmentId, lessonId])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+
+  @@unique([courseId, memberId])
+}
+
+model TutorPayout {
+  id          String       @id @default(cuid())
+  tutorId     String
+  tutor       TutorProfile @relation(fields: [tutorId], references: [id], onDelete: Restrict)
+  amountKes   Int
+  mpesaCode   String?
+  note        String?
+  paidAt      DateTime     @default(now())
+  createdAt   DateTime     @default(now())
+  enrollments Enrollment[]
+
+  @@index([tutorId])
+}

@@ -1540,3 +1540,15 @@ table.data tbody tr:hover td { background: var(--blue-tint); }
   font-weight: 700; color: var(--ink);
 }
 .wrc-cats__icon { font-size: 1.4rem; }
+
+/* ---------- Member accounts & tutor studio ---------- */
+.account-wrap { display: flex; justify-content: center; padding-left: 16px; padding-right: 16px; }
+.account-card { width: 100%; max-width: 440px; }
+.account-card h1 { font-size: 1.5rem; margin-bottom: 6px; }
+.account-card .form-note { margin-bottom: 18px; }
+.account-alt { text-align: center; margin: 14px 0 0; font-size: .95rem; }
+.account-home { max-width: 860px; }
+.account-home > .form-feedback { margin-bottom: 18px; }
+.account-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 24px; }
+.account-tile { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+.account-tile h2 { font-size: 1.15rem; margin: 0 0 8px; }
