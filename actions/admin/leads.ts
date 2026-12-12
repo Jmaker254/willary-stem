@@ -14,6 +14,7 @@ import {
   BookingStatus,
 } from "@prisma/client";
 import { SITE_URL } from "@/lib/site";
+import { accessEmailLines, grantLearnerAccess } from "@/lib/learn";
 
 export async function setSubmissionStatus(
   id: string,
@@ -108,6 +109,15 @@ export async function confirmClassPayment(id: string): Promise<void> {
   });
   await audit(u.id, "confirm-payment", "CohortBooking", id);
 
+  // Link the booking to a learner account so they can open the class materials.
+  let access = "";
+  try {
+    const a = await grantLearnerAccess(row.id);
+    if (a) access = `\n${accessEmailLines(a)}`;
+  } catch (e) {
+    console.error("[confirm] learner access failed", e);
+  }
+
   const ref = `CLS-${row.id.slice(-6).toUpperCase()}`;
   await sendMail(
     row.email,
@@ -120,6 +130,7 @@ export async function confirmClassPayment(id: string): Promise<void> {
       `\nBooking reference: ${ref}\n` +
       `Status page: ${SITE_URL}/booking/${row.publicRef ?? ""}\n` +
       `${row.cohort.whatsappGroupUrl ? `\nJoin the class WhatsApp group: ${row.cohort.whatsappGroupUrl}\n` : ""}` +
+      access +
       `\nWe'll send joining details before the start date.\n\n— Willary STEM`,
       (await getSettings()).emailClasses,
     );

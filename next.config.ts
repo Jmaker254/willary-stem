@@ -38,7 +38,7 @@ const CSP = [
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
   "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://challenges.cloudflare.com",
-  "connect-src 'self' https://challenges.cloudflare.com https://*.public.blob.vercel-storage.com https://vercel.com",
+  "connect-src 'self' https://challenges.cloudflare.com https://*.blob.vercel-storage.com https://vercel.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
@@ -60,7 +60,18 @@ const SECURITY_HEADERS = [
 const nextConfig: NextConfig = {
   async headers() {
     return [
-      { source: "/:path*", headers: SECURITY_HEADERS },
+      // Everything except class-material downloads gets the full set.
+      { source: "/:path((?!learn/r/).*)", headers: SECURITY_HEADERS },
+      // Class files (PDFs etc.) set their own CSP in the route — the page CSP can
+      // stop browsers' built-in PDF viewers from rendering them inline.
+      {
+        source: "/learn/r/:id",
+        headers: [
+          ...SECURITY_HEADERS.filter((h) => h.key !== "Content-Security-Policy"),
+          { key: "Cache-Control", value: "private, no-store" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
       // Never cache anything behind a login in shared caches.
       { source: "/admin/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     ];

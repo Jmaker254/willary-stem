@@ -44,3 +44,6 @@ next-env.d.ts
 # user uploads (local dev only; prod uses Vercel Blob)
 /public/uploads/*
 !/public/uploads/.gitkeep
+
+# class materials uploaded in local development
+/.data/

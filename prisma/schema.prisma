@@ -385,6 +385,7 @@ model Cohort {
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
   bookings         CohortBooking[]
+  resources        Resource[]
 
   @@index([published, status, order])
 }
@@ -417,9 +418,13 @@ model CohortBooking {
   paidAt           DateTime?
   paymentClaimedAt DateTime?
   confirmedAt      DateTime?
+  /// The learner account that gets this class's materials (set when confirmed).
+  memberId         String?
+  member           Member?       @relation(fields: [memberId], references: [id], onDelete: SetNull)
   createdAt        DateTime      @default(now())
 
   @@index([cohortId, status])
+  @@index([memberId, status])
   @@index([createdAt])
 }
 
@@ -574,6 +579,11 @@ model Member {
   reviews         Review[]
   resetTokens     PasswordReset[]
   iotAccess       IotAccess[]
+  /// GitHub login, for invites to private class repositories.
+  githubUsername  String?
+  bookings        CohortBooking[]
+  resourceViews   ResourceView[]
+  githubInvites   GithubInvite[]
 }
 
 /// Single-use password reset / set-password links (token stored hashed).
@@ -1052,4 +1062,82 @@ model RateLimit {
   resetAt DateTime
 
   @@index([resetAt])
+}
+
+// --- Academy: paid class materials ----------------------------------------------
+
+enum ResourceKind {
+  FILE
+  LINK
+  VIDEO
+  GITHUB
+}
+
+/// A class material (PDF, file, link, video or private GitHub repo). Only
+/// learners with a CONFIRMED booking in one of its cohorts can open it.
+model Resource {
+  id          String         @id @default(cuid())
+  title       String
+  description String         @default("")
+  kind        ResourceKind   @default(FILE)
+  /// FILE: where the bytes live. fileStore is "private" (private Blob store),
+  /// "public" (public Blob store, random name, never shown) or "local" (dev).
+  fileKey     String?
+  fileStore   String?
+  fileName    String?
+  fileType    String?
+  fileSize    Int?
+  /// PDFs: stamp the learner's name and email on every page.
+  watermark   Boolean        @default(true)
+  /// LINK / VIDEO
+  url         String?
+  /// GITHUB: "owner/repo" of a private repository.
+  githubRepo  String?
+  published   Boolean        @default(true)
+  order       Int            @default(0)
+  cohorts     Cohort[]
+  views       ResourceView[]
+  invites     GithubInvite[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([published, order])
+}
+
+/// Who opened which material, and when.
+model ResourceView {
+  id         String   @id @default(cuid())
+  resourceId String
+  resource   Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  memberId   String
+  member     Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@index([resourceId, createdAt])
+  @@index([memberId])
+}
+
+enum GithubInviteStatus {
+  PENDING
+  INVITED
+  FAILED
+  REMOVED
+}
+
+/// A learner's request to be added to a private class repository.
+model GithubInvite {
+  id         String             @id @default(cuid())
+  resourceId String
+  resource   Resource           @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  memberId   String
+  member     Member             @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  username   String
+  status     GithubInviteStatus @default(PENDING)
+  error      String?
+  invitedAt  DateTime?
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+
+  @@unique([resourceId, memberId])
+  @@index([status])
 }

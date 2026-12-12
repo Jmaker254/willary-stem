@@ -21,7 +21,8 @@ const LINKS = [
   { group: "IoT portal", items: [
     { href: "/admin/iot", label: "Clients & devices" },
   ]},
-  { group: "Courses", items: [
+  { group: "Academy", items: [
+    { href: "/admin/resources", label: "Class materials" },
     { href: "/admin/tutors", label: "Tutors" },
   ]},
   { group: "Content", items: [

@@ -139,7 +139,7 @@ export async function resetPassword(_prev: FormState, fd: FormData): Promise<For
     prisma.member.update({
       where: { id: row.memberId },
       // New version signs out every other device (e.g. someone who knew the old password).
-      data: { passwordHash: await hashPassword(pw.data), sessionVersion: { increment: 1 } },
+      data: { passwordHash: await hashPassword(pw.data), sessionVersion: { increment: 1 }, emailVerifiedAt: new Date() },
     }),
     // Use this link and void any other outstanding reset links for the account.
     prisma.passwordReset.updateMany({ where: { memberId: row.memberId, usedAt: null }, data: { usedAt: new Date() } }),

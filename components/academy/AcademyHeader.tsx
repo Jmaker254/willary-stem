@@ -11,6 +11,7 @@ export default function AcademyHeader({ phone }: { phone?: string }) {
     { href: academyHref("/#learn"), label: "What they learn", icon: "🤖" },
     { href: academyHref("/#how"), label: "How it works", icon: "🧭" },
     { href: academyHref("/#faq"), label: "Questions", icon: "💡" },
+    { href: academyHref("/learn"), label: "My classes", icon: "🎒", hint: "Notes & files for enrolled students" },
     { href: academyHref("/call"), label: "Book a free call", icon: "📞", mobileOnly: true, featured: true },
     { href: mainHref("/"), label: "Willary STEM home", icon: "🏠", hint: "Lab, shop, events, impact", mobileOnly: true },
   ];

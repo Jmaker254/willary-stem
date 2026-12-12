@@ -72,6 +72,11 @@ export default async function BookingStatusPage({
                   </a>
                 </p>
               )}
+              <p style={{ marginTop: 14 }}>
+                <a className="btn btn--ghost" href={academyHref("/learn")}>
+                  Open your class materials
+                </a>
+              </p>
               <p className="form-note">
                 We&rsquo;ll be in touch with joining details before the start
                 date. Questions? <Link href="/contact">Contact us</Link>.

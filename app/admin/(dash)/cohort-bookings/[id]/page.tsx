@@ -14,6 +14,7 @@ import {
 } from "@/actions/admin/leads";
 import { BookingStatus } from "@prisma/client";
 import { SITE_URL } from "@/lib/site";
+import { sendLearnerAccess } from "@/actions/admin/resources";
 
 export const dynamic = "force-dynamic";
 
@@ -22,18 +23,24 @@ export default async function CohortBookingDetail({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ emailed?: string }>;
+  searchParams: Promise<{ emailed?: string; access?: string; accessFail?: string }>;
 }) {
   // Checked here, not only in the layout: Next renders pages alongside their
   // layout, so a layout-only check would still send this page's data.
   await requireUser();
   const { id } = await params;
-  const { emailed } = await searchParams;
+  const { emailed, access, accessFail } = await searchParams;
   const b = await prisma.cohortBooking.findUnique({
     where: { id },
-    include: { cohort: true },
+    include: {
+      cohort: { include: { _count: { select: { resources: true } } } },
+      member: { select: { id: true, email: true, emailVerifiedAt: true, githubUsername: true } },
+    },
   });
   if (!b) notFound();
+  const opened = b.memberId
+    ? await prisma.resourceView.count({ where: { memberId: b.memberId, resource: { cohorts: { some: { id: b.cohortId } } } } })
+    : 0;
 
   const ref = `CLS-${b.id.slice(-6).toUpperCase()}`;
   const expected = b.cohort.priceAmountKes;
@@ -243,6 +250,40 @@ export default async function CohortBookingDetail({
           automatic WhatsApp sending needs the WhatsApp Business API set up
           separately; ask if you want that next.
         </p>
+      </div>
+
+      <div className="panel">
+        <h2>Learner area</h2>
+        {access && <p className="form-feedback is-ok">Access email sent to {b.email}.</p>}
+        {accessFail && <p className="form-feedback is-error">Only confirmed bookings can get access.</p>}
+        {b.status !== "CONFIRMED" ? (
+          <p>Class materials open once this booking is confirmed. Confirming sends the learner their link automatically.</p>
+        ) : !b.member ? (
+          <p>Not linked to a learner account yet (confirmed before class materials existed).</p>
+        ) : (
+          <p>
+            Account: <strong>{b.member.email}</strong> —{" "}
+            {b.member.emailVerifiedAt ? (
+              <span className="badge is-ok">Active</span>
+            ) : (
+              <span className="badge is-pending">Hasn&apos;t set a password yet</span>
+            )}
+            {" "}· opened {opened} material{opened === 1 ? "" : "s"} of {b.cohort._count.resources}
+            {b.member.githubUsername && <> · GitHub @{b.member.githubUsername}</>}
+          </p>
+        )}
+        {b.status === "CONFIRMED" && (
+          <div className="inline-actions">
+            <form action={sendLearnerAccess.bind(null, b.id)}>
+              <button className="btn btn--primary btn--sm">
+                {b.member ? "Resend learner-area email" : "Send learner-area email"}
+              </button>
+            </form>
+            <Link className="btn btn--ghost btn--sm" href={`/admin/resources/new?cohort=${b.cohortId}`}>
+              Add material for this class
+            </Link>
+          </div>
+        )}
       </div>
 
       <div className="panel">

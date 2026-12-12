@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireMember } from "@/lib/member-auth";
 import { signOut } from "@/actions/members";
+import { academyHref } from "@/lib/sites";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "My account", robots: { index: false, follow: false }, };
@@ -29,9 +30,9 @@ export default async function AccountPage({
 
         <div className="account-tiles">
           <div className="account-tile">
-            <h2>My learning</h2>
-            <p>Online classes you enrol in will appear here, with your progress.</p>
-            <p className="form-note">Online classes are coming soon.</p>
+            <h2>My classes</h2>
+            <p>Notes, files and code for the classes you&apos;ve booked are in the Academy learner area.</p>
+            <a href={academyHref("/learn")} className="btn btn--primary">Open my classes</a>
           </div>
           {me.tutorId && (
             <div className="account-tile">
