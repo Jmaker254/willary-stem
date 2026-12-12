@@ -56,7 +56,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
                 <Link href="/shop">Shop</Link>
               </li>
               <li>
-                <Link href="/build-fest">BuildFest 2026</Link>
+                <Link href="/wrc">WRC 2027</Link>
               </li>
             </ul>
           </div>

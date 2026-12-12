@@ -64,8 +64,8 @@ export default function Header({
         </nav>
         <div className="nav-actions">
           <CartButton />
-          <Link className="btn btn--primary always nav-cta" href="/build-fest">
-            BuildFest 2026
+          <Link className="btn btn--primary always nav-cta" href="/wrc">
+            WRC 2027
             <span className="nav-badge" aria-hidden>
               New
             </span>

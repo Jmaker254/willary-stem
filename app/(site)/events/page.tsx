@@ -106,6 +106,19 @@ export default async function EventsPage() {
                           </ComingSoonButton>
                         )}
                       </>
+                    ) : e.slug === "wrc-2027" ? (
+                      <>
+                        <Link className="btn btn--light" href="/wrc">
+                          Full details
+                        </Link>{" "}
+                        <Link
+                          className="btn btn--ghost"
+                          href="/wrc#support"
+                          style={{ marginLeft: 10, color: "#fff", borderColor: "rgba(255,255,255,.5)" }}
+                        >
+                          Sponsor or partner
+                        </Link>
+                      </>
                     ) : (
                       <Link className="btn btn--light" href="/contact">
                         Register interest

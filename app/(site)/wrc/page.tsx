@@ -1,0 +1,190 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import PageHero from "@/components/site/PageHero";
+import DeptEmail from "@/components/site/DeptEmail";
+import { getSettings, getPageImages } from "@/lib/content";
+import { SITE_URL } from "@/lib/site";
+
+const TITLE = "WRC Edition II — World Robotics Competition Nairobi 2027";
+const DESCRIPTION =
+  "Engineering Sustainable Cities Through Robotics and AI. 1,000 learners, from primary to university, build robots that tackle real city problems. Saturday 13 March 2027, Nairobi. Sponsors and a venue partner wanted.";
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: "/wrc" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/wrc" },
+};
+
+const CATEGORIES = [
+  { icon: "🎈", name: "Eco Balloon Combat" },
+  { icon: "🧭", name: "Robo Missions" },
+  { icon: "⚽", name: "Soccer Bots" },
+  { icon: "🥋", name: "Sumo Bots" },
+  { icon: "🌱", name: "Eco Challenge", isNew: true },
+];
+
+const EXPECT = [
+  { icon: "🏆", title: "Five competition categories", body: "Learners build, program and battle robots across five categories, from Sumo Bots to the new Eco Challenge." },
+  { icon: "🏙️", title: "Robots for real city problems", body: "Teams design robots that tackle the challenges our cities face every day, like waste and floods." },
+  { icon: "🧪", title: "Exhibitions", body: "Projects, prototypes and builds from schools, universities and makers on display." },
+  { icon: "🎓", title: "A live robotics class", body: "A hands-on session on the day, open to learners who are just getting started." },
+  { icon: "🎤", title: "Nina co-hosting on stage", body: "Nina joins us to co-host the day's competitions and showcases." },
+];
+
+const ASKS = [
+  { icon: "🤝", title: "Sponsors", body: "Back 1,000 young innovators. Sponsorship covers kits, materials, prizes and getting learners to the competition." },
+  { icon: "🏫", title: "A venue partner", body: "A school, university or event space in Nairobi to host the competition on Saturday 13 March 2027." },
+  { icon: "🌍", title: "Partners", body: "Organisations and individuals who believe every child deserves a chance to build with STEM." },
+];
+
+export default async function WrcPage() {
+  const [settings, pageImages] = await Promise.all([getSettings(), getPageImages()]);
+  const phoneDigits = settings.phone.replace(/\D/g, "").replace(/^0/, "254");
+  const waText = encodeURIComponent(
+    "Hello William, I'd like to support WRC Edition II (World Robotics Competition Nairobi, 13 March 2027).",
+  );
+  const wa = `https://wa.me/${phoneDigits}?text=${waText}`;
+
+  const eventJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: "WRC Edition II — World Robotics Competition Nairobi",
+    description: DESCRIPTION,
+    startDate: "2027-03-13",
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    location: {
+      "@type": "Place",
+      name: "Nairobi (venue to be announced)",
+      address: { "@type": "PostalAddress", addressLocality: "Nairobi", addressCountry: "KE" },
+    },
+    organizer: { "@type": "Organization", name: "Willary STEM Robotics", url: SITE_URL },
+    url: `${SITE_URL}/wrc`,
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd) }}
+      />
+      <PageHero bg={pageImages["wrc_hero"]?.url || null}>
+        <p className="breadcrumb">
+          <Link href="/">Home</Link> » <Link href="/events">Events</Link> » WRC 2027
+        </p>
+        <span className="wrc-kicker">WRC Edition II · World Robotics Competition Nairobi</span>
+        <h1>Engineering Sustainable Cities Through Robotics and AI</h1>
+        <p>
+          Learners from primary school to university build robots that take on
+          the problems our cities face, like waste and floods, and compete to
+          show what they can do.
+        </p>
+        <ul className="wrc-facts">
+          <li><strong>Sat 13 March 2027</strong><span>Save the date</span></li>
+          <li><strong>Nairobi</strong><span>Venue to be announced</span></li>
+          <li><strong>Primary → University</strong><span>Learners of every level</span></li>
+        </ul>
+        <p className="wrc-hero-cta">
+          <a className="btn btn--primary" href="#support">Sponsor or partner</a>
+          <a className="btn wrc-ghost" href={wa} target="_blank" rel="noopener noreferrer">
+            WhatsApp William
+          </a>
+        </p>
+      </PageHero>
+
+      <section className="section">
+        <div className="container" style={{ maxWidth: 860 }}>
+          <span className="eyebrow">Why it matters</span>
+          <h2>Young people building the cities they want to live in</h2>
+          <p>
+            Every child who builds a robot learns that problems can be solved,
+            and that they can be the ones to solve them. WRC Edition II brings
+            1,000 learners together to design, build and test robots aimed at
+            real urban challenges, from managing waste to responding to floods.
+          </p>
+          <p>
+            Edition I brought student and hobbyist teams together to build and
+            compete. Edition II grows that into a day for learners across
+            Kenya, at every level.{" "}
+            <Link href="/events">See Edition I →</Link>
+          </p>
+        </div>
+      </section>
+
+      <section className="section section--alt">
+        <div className="container">
+          <div className="section-head">
+            <span className="eyebrow">Competition categories</span>
+            <h2>Five ways to compete</h2>
+          </div>
+          <ul className="wrc-cats">
+            {CATEGORIES.map((c) => (
+              <li key={c.name}>
+                <span className="wrc-cats__icon" aria-hidden>{c.icon}</span>
+                <span>{c.name}</span>
+                {c.isNew && <span className="badge is-new">New</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container">
+          <div className="section-head">
+            <span className="eyebrow">On the day</span>
+            <h2>What to expect</h2>
+          </div>
+          <div className="grid grid--3">
+            {EXPECT.map((x) => (
+              <article className="card" key={x.title}>
+                <div className="icon" aria-hidden>{x.icon}</div>
+                <h3>{x.title}</h3>
+                <p>{x.body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section section--tint" id="support">
+        <div className="container">
+          <div className="section-head">
+            <span className="eyebrow">Our call</span>
+            <h2>Help us put 1,000 young innovators on the stage</h2>
+            <p>We&apos;re looking for people and organisations to make Edition II happen.</p>
+          </div>
+          <div className="grid grid--3">
+            {ASKS.map((x) => (
+              <article className="card" key={x.title}>
+                <div className="icon" aria-hidden>{x.icon}</div>
+                <h3>{x.title}</h3>
+                <p>{x.body}</p>
+              </article>
+            ))}
+          </div>
+          <div className="newsletter" style={{ marginTop: 36 }}>
+            <p>
+              <strong>To join, call or WhatsApp William on {settings.phone}.</strong>
+            </p>
+            <p style={{ marginTop: 16 }}>
+              <a className="btn btn--primary" href={wa} target="_blank" rel="noopener noreferrer">
+                WhatsApp William
+              </a>{" "}
+              <a
+                className="btn btn--ghost"
+                href={`tel:+${phoneDigits}`}
+                style={{ marginLeft: 10 }}
+              >
+                Call {settings.phone}
+              </a>
+            </p>
+            <DeptEmail topic="sponsoring or partnering" email={settings.emailPartners} />
+            <DeptEmail topic="taking part" email={settings.emailEvents} style={{ marginTop: 4 }} />
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

@@ -13,6 +13,7 @@ export const PAGE_IMAGE_SLOTS: { slot: string; label: string; hint: string }[] =
   { slot: "programs_hero", label: "Programs — hero banner background", hint: "Wide shot of a class in session. Sits behind the dark page-hero banner (text stays white over a dark overlay)." },
   { slot: "programs_offer_bg", label: "Programs — 'what we offer' background", hint: "Wide workshop shot. Sits behind the programs grid." },
   { slot: "lab_hero", label: "Lab — hero banner background", hint: "Upload an image, or a short looping video/clip of a robot in motion — it autoplays muted behind the banner text." },
+  { slot: "wrc_hero", label: "WRC 2027 — hero banner background", hint: "A photo or short clip from WRC Edition I (robots competing) works best." },
   { slot: "events_hero", label: "Events — hero banner background", hint: "Wide event photo (Coffee & Solder, WRO). Sits behind the dark page-hero banner." },
   { slot: "impact_hero", label: "Impact — hero banner background", hint: "Wide photo from a community robot visit. Sits behind the dark page-hero banner." },
   { slot: "partner_hero", label: "Partner — hero banner background", hint: "Wide shot — a sponsor activation, a busy event floor. Sits behind the dark page-hero banner." },

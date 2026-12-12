@@ -1517,3 +1517,26 @@ table.data tbody tr:hover td { background: var(--blue-tint); }
   .mission.is-live .mission__seg { animation: none; }
   .mission.is-live :is(.mission__statement, .mission__why, .mission__latest, .mission__progress) { animation: none !important; }
 }
+
+/* ---------------------------------------------------------------------------
+   WRC 2027 page (app/(site)/wrc/page.tsx)
+   --------------------------------------------------------------------------- */
+.wrc-kicker {
+  display: inline-block; margin-bottom: 14px; padding: 6px 12px; border-radius: 999px;
+  background: rgba(255, 196, 0, 0.18); border: 1px solid rgba(255, 196, 0, 0.5);
+  color: #ffe27a; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.wrc-facts { display: flex; flex-wrap: wrap; gap: 14px 40px; margin: 28px 0 0; padding: 22px 0 0; list-style: none; border-top: 1px solid rgba(255, 255, 255, 0.2); }
+.wrc-facts li { display: flex; flex-direction: column; gap: 2px; }
+.wrc-facts strong { color: #fff; font-size: 1.15rem; }
+.wrc-facts span { color: rgba(255, 255, 255, 0.75); font-size: 0.85rem; }
+.wrc-hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.wrc-ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.6); }
+.wrc-ghost:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.wrc-cats { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.wrc-cats li {
+  display: inline-flex; align-items: center; gap: 12px; padding: 14px 22px; border-radius: 999px;
+  background: var(--white); border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+  font-weight: 700; color: var(--ink);
+}
+.wrc-cats__icon { font-size: 1.4rem; }
