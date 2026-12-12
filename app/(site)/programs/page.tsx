@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Testimonials from "@/components/site/Testimonials";
 import PageHero from "@/components/site/PageHero";
+import DeptEmail from "@/components/site/DeptEmail";
 import CohortBookingForm from "@/components/forms/CohortBookingForm";
 import {
   getSchools,
@@ -194,6 +195,11 @@ export default async function ProgramsPage() {
 
               <div style={{ maxWidth: 640, margin: "0 auto" }}>
                 <CohortBookingForm cohorts={upcoming} sitePhone={settings.phone} />
+                <DeptEmail
+                  topic="booking or payment"
+                  email={settings.emailClasses}
+                  style={{ textAlign: "center" }}
+                />
               </div>
             </>
           )}
@@ -251,6 +257,7 @@ export default async function ProgramsPage() {
               Partnership options
             </Link>
           </p>
+          <DeptEmail topic="classes or school programs" email={settings.emailClasses} />
         </div>
       </section>
     </>

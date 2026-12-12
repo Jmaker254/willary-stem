@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHero from "@/components/site/PageHero";
+import DeptEmail from "@/components/site/DeptEmail";
 import Media from "@/components/site/Media";
 import ProductCard from "@/components/shop/ProductCard";
 import {
   getProductCategories,
   getFeaturedProducts,
   getPageImages,
+  getSettings,
 } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -17,10 +19,11 @@ export const metadata: Metadata = {
 };
 
 export default async function ShopPage() {
-  const [categories, featured, pageImages] = await Promise.all([
+  const [categories, featured, pageImages, settings] = await Promise.all([
     getProductCategories(),
     getFeaturedProducts(6),
     getPageImages(),
+    getSettings(),
   ]);
 
   return (
@@ -93,6 +96,7 @@ export default async function ShopPage() {
               Get in touch
             </Link>
           </p>
+          <DeptEmail topic="an order or a part" email={settings.emailShop} />
         </div>
       </section>
     </>

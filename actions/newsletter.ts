@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import { prisma } from "@/lib/db";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { sendMail, sendNotification } from "@/lib/email";
+import { getSettings } from "@/lib/content";
 import { type FormState, ok, fail } from "@/lib/form";
 import { newsletterSchema, flattenFieldErrors } from "@/lib/validators";
 
@@ -41,6 +42,7 @@ export async function subscribeNewsletter(
       email,
       "Confirm your Willary STEM subscription",
       `Hi${name ? ` ${name}` : ""},\n\nConfirm your subscription:\n${base}/newsletter/confirm?token=${sub.token}\n\nIf this wasn't you, ignore this email.`,
+      (await getSettings()).email,
     );
     await sendNotification(
       "New newsletter subscriber (pending)",

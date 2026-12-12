@@ -20,7 +20,12 @@ const GROUPS: { title: string; fields: [string, string, string?][] }[] = [
     title: "Contact",
     fields: [
       ["phone", "Phone / WhatsApp"],
-      ["email", "Email"],
+      ["email", "General email (hello@) — footer, contact page, Google"],
+      ["emailClasses", "Classes email — bookings, payments, schedules"],
+      ["emailEvents", "Events email — BuildFest, meetups, competitions"],
+      ["emailShop", "Shop email — orders and delivery"],
+      ["emailProjects", "Projects email — custom robots, PCB & IoT builds"],
+      ["emailPartners", "Partners email — schools, sponsors, community visits"],
       ["location", "Location"],
     ],
   },

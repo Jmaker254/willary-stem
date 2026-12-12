@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import { prisma } from "@/lib/db";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { sendNotification, sendMail } from "@/lib/email";
+import { getSettings } from "@/lib/content";
 import type { FieldErrors } from "@/lib/form";
 import { orderRequestSchema, flattenFieldErrors } from "@/lib/validators";
 import { type OrderState } from "@/lib/shop-state";
@@ -130,6 +131,7 @@ export async function requestOrder(
         `This is an order request - we'll confirm stock and payment details by ` +
         `email or phone shortly. Nothing has been charged yet.\n\n` +
         `- Willary STEM`,
+      (await getSettings()).emailShop,
     );
 
     return { status: "done", ref, subtotalKes, email: d.email };

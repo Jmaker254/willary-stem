@@ -25,7 +25,12 @@ export const SETTINGS: SiteSettings = {
   siteName: "Willary STEM",
   tagline: "Building Problem-Solvers, Not Certificate Holders",
   phone: "0796 815 446",
-  email: "willarystemrobotics@gmail.com",
+  email: "hello@willarystem.com",
+  emailClasses: "classes@willarystem.com",
+  emailEvents: "events@willarystem.com",
+  emailShop: "shop@willarystem.com",
+  emailProjects: "projects@willarystem.com",
+  emailPartners: "partners@willarystem.com",
   location: "Nairobi, Kenya",
   regNo: "BN-J9S6M6VR",
   announceText:

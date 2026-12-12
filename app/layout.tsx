@@ -59,7 +59,7 @@ const orgJsonLd = {
   slogan: "Building Problem-Solvers, Not Certificate Holders",
   knowsAbout: ["Robotics", "Coding", "STEM education", "Arduino", "PCB design", "IoT"],
   areaServed: "KE",
-  email: "willarystemrobotics@gmail.com",
+  email: "hello@willarystem.com",
   telephone: "+254796815446",
   address: {
     "@type": "PostalAddress",

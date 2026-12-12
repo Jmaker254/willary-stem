@@ -190,7 +190,7 @@ export default async function PartnerPage() {
                 <div>
                   <h3>Email</h3>
                   <p>
-                    <a href={`mailto:${settings.email}`}>{settings.email}</a>
+                    <a href={`mailto:${settings.emailPartners}`}>{settings.emailPartners}</a>
                   </p>
                 </div>
               </li>

@@ -138,7 +138,7 @@ export default async function BookingStatusPage({
                 it out.
               </p>
               <p className="form-note">
-                {settings.phone} · {settings.email}
+                {settings.phone} · {settings.emailClasses}
               </p>
             </div>
           )}

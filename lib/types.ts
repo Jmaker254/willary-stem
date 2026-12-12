@@ -161,6 +161,11 @@ export interface SiteSettings {
   tagline: string;
   phone: string;
   email: string;
+  emailClasses: string;
+  emailEvents: string;
+  emailShop: string;
+  emailProjects: string;
+  emailPartners: string;
   location: string;
   regNo: string;
   announceText: string;

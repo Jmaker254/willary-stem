@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { sendMail } from "@/lib/email";
+import { getSettings } from "@/lib/content";
 import { guard, audit, ok, fail, type FormState } from "./helpers";
 import {
   SubmissionStatus,
@@ -76,7 +77,7 @@ export async function sendBookingEmail(
   const row = await prisma.cohortBooking.findUnique({ where: { id } });
   if (!row) return;
 
-  await sendMail(row.email, subject, message);
+  await sendMail(row.email, subject, message, (await getSettings()).emailClasses);
   await audit(u.id, "send-email", "CohortBooking", id);
   revalidatePath(`/admin/cohort-bookings/${id}`);
   redirect(`/admin/cohort-bookings/${id}?emailed=1`);
@@ -120,7 +121,8 @@ export async function confirmClassPayment(id: string): Promise<void> {
       `Status page: ${SITE_URL}/booking/${row.publicRef ?? ""}\n` +
       `${row.cohort.whatsappGroupUrl ? `\nJoin the class WhatsApp group: ${row.cohort.whatsappGroupUrl}\n` : ""}` +
       `\nWe'll send joining details before the start date.\n\n— Willary STEM`,
-  );
+      (await getSettings()).emailClasses,
+    );
 
   revalidateBooking(id, row.publicRef);
 }
@@ -143,7 +145,8 @@ export async function rejectClassPayment(id: string): Promise<void> {
       `to a payment on our statement.\n\n` +
       `Please reply to this email with your full M-Pesa confirmation message and ` +
       `your reference (${ref}) and we'll sort it out.\n\n— Willary STEM`,
-  );
+      (await getSettings()).emailClasses,
+    );
 
   revalidateBooking(id, row.publicRef);
 }

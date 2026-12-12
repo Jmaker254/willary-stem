@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import DeptEmail from "@/components/site/DeptEmail";
 import PhotoWall from "@/components/site/PhotoWall";
 import PageHero from "@/components/site/PageHero";
 import MissionBand from "@/components/site/MissionBand";
@@ -151,6 +152,7 @@ export default async function ImpactPage() {
               Contact
             </Link>
           </p>
+          <DeptEmail topic="sponsoring a visit" email={settings.emailPartners} />
         </div>
       </section>
     </>

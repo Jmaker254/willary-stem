@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import DeptEmail from "@/components/site/DeptEmail";
 import SlotImage from "@/components/site/SlotImage";
 import PhotoWall from "@/components/site/PhotoWall";
 import ComingSoonButton from "@/components/site/ComingSoonButton";
@@ -533,6 +534,7 @@ export default async function BuildFestPage() {
               Ask a question
             </Link>
           </p>
+          <DeptEmail topic="BuildFest" email={s.emailEvents} />
         </div>
       </section>
     </div>

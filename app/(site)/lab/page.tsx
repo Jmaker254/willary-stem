@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import DeptEmail from "@/components/site/DeptEmail";
 import Media from "@/components/site/Media";
 import PageHero from "@/components/site/PageHero";
-import { getProjects, getPageImages } from "@/lib/content";
+import { getProjects, getPageImages, getSettings } from "@/lib/content";
 import type { Project } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -20,9 +21,10 @@ const SECTIONS: { key: Project["category"]; eyebrow: string; heading: string }[]
   ];
 
 export default async function LabPage() {
-  const [projects, pageImages] = await Promise.all([
+  const [projects, pageImages, settings] = await Promise.all([
     getProjects(),
     getPageImages(),
+    getSettings(),
   ]);
   const heroBg = pageImages["lab_hero"]?.url || null;
 
@@ -111,6 +113,7 @@ export default async function LabPage() {
               Partner With Us
             </Link>
           </p>
+          <DeptEmail topic="a custom build" email={settings.emailProjects} />
         </div>
       </section>
     </>

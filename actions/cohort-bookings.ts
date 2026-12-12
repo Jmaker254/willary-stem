@@ -120,7 +120,8 @@ export async function bookCohort(
           `Thanks for your interest in "${cohort.title}". It's full right now, so ` +
           `you're on the waitlist (reference ${ref}). We'll email you the moment a ` +
           `place opens up.\n\n— ${settings.siteName}`,
-      );
+      (await getSettings()).emailClasses,
+    );
       return {
         status: "waitlisted",
         message:
@@ -139,7 +140,8 @@ export async function bookCohort(
           `${cohort.location ? `  ${cohort.location}\n` : ""}` +
           `\nWe'll be in touch with any next steps. Check your booking any time: ` +
           `${SITE_URL}/booking/${publicRef}\n\n— ${settings.siteName}`,
-      );
+      (await getSettings()).emailClasses,
+    );
       return {
         status: "booked_free",
         message:
@@ -158,6 +160,7 @@ export async function bookCohort(
         `${settings.classPayInfo}\n\n` +
         `Once you've paid, submit your M-Pesa code here: ${SITE_URL}/booking/${publicRef}\n\n` +
         `— ${settings.siteName}`,
+      (await getSettings()).emailClasses,
     );
     return {
       status: "pay",

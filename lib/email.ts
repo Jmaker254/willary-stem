@@ -26,10 +26,16 @@ export async function sendNotification(subject: string, body: string): Promise<v
   }
 }
 
+/**
+ * Email a customer. `replyTo` is the department inbox their reply should reach
+ * (e.g. settings.emailClasses) — the From address is a sending address, so
+ * without it replies would go nowhere useful.
+ */
 export async function sendMail(
   to: string,
   subject: string,
   body: string,
+  replyTo?: string,
 ): Promise<void> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM ?? "Willary STEM <onboarding@resend.dev>";
@@ -40,7 +46,13 @@ export async function sendMail(
   try {
     const { Resend } = await import("resend");
     const resend = new Resend(key);
-    await resend.emails.send({ from, to, subject, text: body });
+    await resend.emails.send({
+      from,
+      to,
+      subject,
+      text: body,
+      ...(replyTo ? { replyTo } : {}),
+    });
   } catch (err) {
     console.error("[email:error]", err);
   }

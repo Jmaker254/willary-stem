@@ -5,6 +5,7 @@ import Slideshow from "@/components/site/Slideshow";
 import Testimonials from "@/components/site/Testimonials";
 import ComingSoonButton from "@/components/site/ComingSoonButton";
 import PageHero from "@/components/site/PageHero";
+import DeptEmail from "@/components/site/DeptEmail";
 import { ticketsLive } from "@/lib/flags";
 import { embedUrl, isVideoUrl } from "@/lib/media";
 import {
@@ -247,6 +248,7 @@ export default async function EventsPage() {
               Contact
             </Link>
           </p>
+          <DeptEmail topic="events" email={settings.emailEvents} />
         </div>
       </section>
     </>
