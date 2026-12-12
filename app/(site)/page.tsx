@@ -18,12 +18,12 @@ import {
 } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Willary STEM — Robotics, Coding & Clean-Tech in Nairobi",
+  title: { absolute: "Willary STEM — Robotics, Coding & IoT in Nairobi" },
   description:
     "Willary STEM teaches coding & robotics to children, teens and adults, builds real robots and IoT hardware, takes robots into Nairobi communities, and hosts the World Robotics Competition (WRC 2027).",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Willary STEM — Robotics, Coding & Clean-Tech in Nairobi",
+    title: "Willary STEM — Robotics, Coding & IoT in Nairobi",
     description:
       "Coding & robotics classes, robot & IoT builds, community robot visits, and WRC 2027.",
     url: "/",
