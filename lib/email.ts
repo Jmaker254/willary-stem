@@ -1,10 +1,20 @@
 import "server-only";
+import { SITE_URL } from "@/lib/site";
 
 /**
  * Best-effort transactional email via Resend. When RESEND_API_KEY is unset this
  * is a no-op so form submissions never fail just because email isn't configured.
  */
-export async function sendNotification(subject: string, body: string): Promise<void> {
+/**
+ * Alert staff (NOTIFY_EMAIL_TO). Pass `replyTo` = the customer's email so
+ * hitting Reply in Gmail answers them directly. "/admin/..." paths in the body
+ * are made absolute so they're clickable in the email.
+ */
+export async function sendNotification(
+  subject: string,
+  body: string,
+  replyTo?: string,
+): Promise<void> {
   const key = process.env.RESEND_API_KEY;
   const to = process.env.NOTIFY_EMAIL_TO;
   const from = process.env.EMAIL_FROM ?? "Willary STEM <onboarding@resend.dev>";
@@ -19,7 +29,8 @@ export async function sendNotification(subject: string, body: string): Promise<v
       from,
       to,
       subject,
-      text: body,
+      text: body.replace(/(^|\s)(\/admin\/?\S*)/g, `$1${SITE_URL}$2`),
+      ...(replyTo ? { replyTo } : {}),
     });
   } catch (err) {
     console.error("[email:error]", err);

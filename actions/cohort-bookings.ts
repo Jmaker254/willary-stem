@@ -110,6 +110,7 @@ export async function bookCohort(
         (isPaid ? ` — awaiting M-Pesa payment of KES ${cohort.priceAmountKes}` : "") +
         `\n${row.notes ? `\n${row.notes}\n` : ""}` +
         `\nOpen in admin: /admin/cohort-bookings/${row.id}`,
+      row.email,
     );
 
     if (waitlist) {
@@ -273,6 +274,7 @@ export async function submitClassPayment(
         `Amount claimed: KES ${amountKes}${expected && amountKes !== expected ? ` (expected KES ${expected})` : ""}\n` +
         `Applied → paid on M-Pesa: ${appliedToPaidMin} min apart\n` +
         `\nConfirm in admin: /admin/cohort-bookings/${booking.id}`,
+      booking.email,
     );
 
     return {

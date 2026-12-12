@@ -137,6 +137,7 @@ export async function registerForBuildFest(
       await sendNotification(
         `BuildFest waitlist — ${row.name}`,
         `${row.name} <${row.email}> — ${row.ticketType}, qty ${qty}. Not charged.`,
+        row.email,
       );
       return {
         status: "waitlisted",
@@ -176,6 +177,7 @@ export async function registerForBuildFest(
       await sendNotification(
         `BuildFest registration — payment pending (M-Pesa not configured) — ${row.name}`,
         `${row.name} <${row.email}> — KES ${amount}. Set the Daraja env vars, then follow up for payment.`,
+        row.email,
       );
       return {
         status: "error",
@@ -197,6 +199,7 @@ export async function registerForBuildFest(
       await sendNotification(
         `BuildFest registration — M-Pesa prompt sent — ${row.name}`,
         `${row.name} <${row.email}> — ${row.ticketType}, qty ${qty}, KES ${amount}\nPhone ${phone}\nOpen in admin: /admin/registrations`,
+        row.email,
       );
       return {
         status: "prompt",

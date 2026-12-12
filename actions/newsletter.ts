@@ -47,6 +47,7 @@ export async function subscribeNewsletter(
     await sendNotification(
       "New newsletter subscriber (pending)",
       `${email}${source ? ` — via ${source}` : ""}`,
+      email,
     );
   } catch (err) {
     console.error("[newsletter:error]", err);

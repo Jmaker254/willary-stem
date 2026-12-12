@@ -58,7 +58,11 @@ async function handle<T extends z.ZodTypeAny>(
       "",
       `Open in admin: /admin/submissions/${row.id}`,
     ].filter((l) => l !== null);
-    await sendNotification(`New ${type} submission — ${row.name}`, lines.join("\n"));
+    await sendNotification(
+      `New ${type} submission — ${row.name}`,
+      lines.join("\n"),
+      row.email,
+    );
   } catch (err) {
     console.error("[submission:error]", err);
     return fail("Something went wrong saving your message. Please try again.");

@@ -119,6 +119,7 @@ export async function requestOrder(
         `\n${itemLines}\n\nSubtotal: ${ksh(subtotalKes)}\n` +
         `${d.notes ? `\nNote: ${d.notes}\n` : ""}` +
         `\nOpen in admin: /admin/shop-orders/${order.id}`,
+      d.email,
     );
 
     await sendMail(
