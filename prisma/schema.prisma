@@ -24,14 +24,25 @@ enum Role {
 }
 
 model User {
-  id           String     @id @default(cuid())
-  email        String     @unique
-  name         String
-  passwordHash String
-  role         Role       @default(VIEWER)
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-  auditLogs    AuditLog[]
+  id             String     @id @default(cuid())
+  email          String     @unique
+  name           String
+  passwordHash   String
+  role           Role       @default(VIEWER)
+  /// Bumped to sign the user out everywhere (password / 2FA changes).
+  sessionVersion Int        @default(0)
+  /// Encrypted TOTP secret (AES-GCM, key derived from AUTH_SECRET). Null = 2FA off.
+  totpSecret     String?
+  totpEnabledAt  DateTime?
+  /// Last accepted TOTP time-step, so a code cannot be replayed.
+  totpLastStep   Int?
+  /// sha256 of single-use recovery codes.
+  recoveryCodes  String[]   @default([])
+  failedLogins   Int        @default(0)
+  lockedUntil    DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  auditLogs      AuditLog[]
 }
 
 model AuditLog {
@@ -1001,4 +1012,13 @@ model ReadingHourly {
   max      Float
 
   @@id([metricId, hour])
+}
+
+/// Fixed-window rate-limit counters shared by every server instance.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
 }

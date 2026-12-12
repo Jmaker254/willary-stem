@@ -1,5 +1,6 @@
 "use client";
 
+import HumanCheck from "./HumanCheck";
 import { startTransition, useActionState, useState } from "react";
 import { requestCall } from "@/actions/calls";
 import { IDLE } from "@/lib/form";
@@ -163,6 +164,7 @@ export default function CallBookingForm({
         </div>
       </fieldset>
 
+      <HumanCheck resetOn={state} />
       <button type="submit" className="btn btn--primary btn--block btn--lg" disabled={pending}>
         {pending ? "Sending…" : "Book my free call"}
       </button>

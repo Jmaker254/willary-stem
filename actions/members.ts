@@ -1,5 +1,6 @@
 "use server";
 
+import { verifyHuman, HUMAN_FAIL } from "@/lib/turnstile";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -41,12 +42,13 @@ function fieldErrors(err: z.ZodError): Record<string, string> {
 
 async function limited(kind: string, limit = 8): Promise<boolean> {
   const ip = await clientIp();
-  return !rateLimit(`${kind}:${ip}`, { limit, windowMs: 10 * 60_000 }).ok;
+  return !(await rateLimit(`${kind}:${ip}`, { limit, windowMs: 10 * 60_000 })).ok;
 }
 
 // --- sign up / in / out ------------------------------------------------------
 
 export async function signUp(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (!(await verifyHuman(fd))) return fail(HUMAN_FAIL);
   if ((fd.get("hp_token") as string)?.trim()) return ok("Account created.");
   if (await limited("signup", 5)) return fail("Too many attempts. Please wait a few minutes.");
 
@@ -102,6 +104,7 @@ export async function signOut(): Promise<void> {
 // --- password reset ----------------------------------------------------------
 
 export async function requestPasswordReset(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (!(await verifyHuman(fd))) return fail(HUMAN_FAIL);
   const done = ok("If that email has an account, we've sent a link to reset the password. Check your inbox (and spam).");
   if (await limited("reset", 5)) return fail("Too many attempts. Please wait a few minutes.");
   const parsed = email.safeParse(fd.get("email"));

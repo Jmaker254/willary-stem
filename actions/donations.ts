@@ -1,5 +1,6 @@
 "use server";
 
+import { verifyHuman, HUMAN_FAIL } from "@/lib/turnstile";
 import crypto from "node:crypto";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
@@ -37,9 +38,10 @@ function fieldErrors(err: z.ZodError): Record<string, string> {
 }
 
 export async function submitDonation(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (!(await verifyHuman(fd))) return fail(HUMAN_FAIL);
   if ((fd.get("hp_token") as string)?.trim()) return ok("Thank you!");
   const ip = await clientIp();
-  if (!rateLimit(`donate:${ip}`, { limit: 6, windowMs: 10 * 60_000 }).ok)
+  if (!(await rateLimit(`donate:${ip}`, { limit: 6, windowMs: 10 * 60_000 })).ok)
     return fail("Too many attempts. Please wait a few minutes and try again.");
 
   const parsed = base.safeParse({

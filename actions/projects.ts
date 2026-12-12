@@ -1,5 +1,6 @@
 "use server";
 
+import { verifyHuman, HUMAN_FAIL } from "@/lib/turnstile";
 import { z } from "zod";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/db";
@@ -37,9 +38,10 @@ function fieldErrors(err: z.ZodError): Record<string, string> {
 const pick = (list: readonly string[], v: string) => (list.includes(v) ? v : "");
 
 export async function requestProject(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (!(await verifyHuman(fd))) return fail(HUMAN_FAIL);
   if ((fd.get("hp_token") as string)?.trim()) return ok("Thank you!");
   const ip = await clientIp();
-  if (!rateLimit(`project:${ip}`, { limit: 5, windowMs: 10 * 60_000 }).ok)
+  if (!(await rateLimit(`project:${ip}`, { limit: 5, windowMs: 10 * 60_000 })).ok)
     return fail("Too many attempts. Please wait a few minutes and try again.");
 
   const parsed = schema.safeParse(Object.fromEntries(fd));

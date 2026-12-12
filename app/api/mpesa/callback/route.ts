@@ -1,6 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { sendNotification } from "@/lib/email";
+import crypto from "node:crypto";
+
+const same = (a: string, b: string) =>
+  crypto.timingSafeEqual(
+    crypto.createHash("sha256").update(a).digest(),
+    crypto.createHash("sha256").update(b).digest(),
+  );
 
 export const dynamic = "force-dynamic";
 
@@ -13,8 +20,11 @@ interface MetaItem {
 }
 
 export async function POST(req: NextRequest) {
+  // Fail closed: in production a callback must carry ?token=<MPESA_CALLBACK_SECRET>
+  // (put the same token in MPESA_CALLBACK_URL), or anyone could mark payments paid.
   const secret = process.env.MPESA_CALLBACK_SECRET;
-  if (secret && req.nextUrl.searchParams.get("token") !== secret) {
+  const token = req.nextUrl.searchParams.get("token") ?? "";
+  if (secret ? !same(token, secret) : process.env.NODE_ENV === "production") {
     return NextResponse.json({ ResultCode: 1, ResultDesc: "Rejected" }, { status: 403 });
   }
 

@@ -1,3 +1,4 @@
+import { jsonLd } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import DeptEmail from "@/components/site/DeptEmail";
@@ -129,7 +130,7 @@ export default async function BuildFestPage() {
     <div className={poster ? "bf-page has-poster" : "bf-page"}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(eventJsonLd) }}
       />
       {poster && (
         <>

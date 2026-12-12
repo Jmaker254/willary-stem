@@ -1,5 +1,6 @@
 "use server";
 
+import { verifyHuman, HUMAN_FAIL } from "@/lib/turnstile";
 import { prisma } from "@/lib/db";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { sendNotification } from "@/lib/email";
@@ -21,11 +22,12 @@ async function handle<T extends z.ZodTypeAny>(
   type: SubmissionType,
   formData: FormData,
 ): Promise<FormState> {
+  if (!(await verifyHuman(formData))) return fail(HUMAN_FAIL);
   // Honeypot: real users never fill this.
   if ((formData.get("hp_token") as string)?.trim()) return ok(THANKS);
 
   const ip = await clientIp();
-  const rl = rateLimit(`submit:${ip}`, { limit: 6, windowMs: 60_000 });
+  const rl = (await rateLimit(`submit:${ip}`, { limit: 6, windowMs: 60_000 }));
   if (!rl.ok) return fail(`Too many messages. Try again in ${rl.retryAfter}s.`);
 
   const parsed = schema.safeParse(Object.fromEntries(formData));

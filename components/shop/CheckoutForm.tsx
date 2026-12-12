@@ -1,5 +1,6 @@
 "use client";
 
+import HumanCheck from "@/components/forms/HumanCheck";
 import { useActionState, useEffect } from "react";
 import Link from "next/link";
 import { requestOrder } from "@/actions/shop";
@@ -98,6 +99,7 @@ export default function CheckoutForm() {
           <textarea id="co-notes" name="notes" rows={3} />
         </div>
 
+        <HumanCheck resetOn={state} />
         <SubmitButton className="btn btn--primary btn--block" pendingText="Placing order…">
           Place order request
         </SubmitButton>

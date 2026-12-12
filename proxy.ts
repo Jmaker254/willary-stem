@@ -6,7 +6,7 @@ import { jwtVerify } from "jose";
  * checks happen in server components/actions where the DB is available.
  * (Next 16 renamed the "middleware" convention to "proxy".)
  */
-const PUBLIC_ADMIN_PATHS = ["/admin/login"];
+const PUBLIC_ADMIN_PATHS = ["/admin/login"]; // includes /admin/login/verify
 
 // Routes that authenticate themselves in the handler. Kept out of the proxy so
 // large request bodies (video uploads) aren't buffered/truncated at the edge.
@@ -25,7 +25,9 @@ export async function proxy(req: NextRequest) {
   const secret = process.env.AUTH_SECRET;
   if (token && secret) {
     try {
-      await jwtVerify(token, new TextEncoder().encode(secret));
+      // Only staff tokens (audience "admin") — a student/member token is signed
+      // with the same secret but must never open /admin.
+      await jwtVerify(token, new TextEncoder().encode(secret), { audience: "admin" });
       return NextResponse.next();
     } catch {
       // fall through to redirect

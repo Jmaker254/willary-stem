@@ -1,5 +1,6 @@
 "use client";
 
+import HumanCheck from "./HumanCheck";
 import { useActionState } from "react";
 import { subscribeNewsletter } from "@/actions/newsletter";
 import { IDLE } from "@/lib/form";
@@ -42,6 +43,7 @@ export default function NewsletterForm({
         />
         <SubmitButton pendingText="Subscribing…">Subscribe</SubmitButton>
       </div>
+      <HumanCheck resetOn={state} />
       <FormMessage state={state} />
     </form>
   );

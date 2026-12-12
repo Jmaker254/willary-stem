@@ -1,6 +1,6 @@
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { setUserRole, deleteUser } from "@/actions/admin/users";
+import { setUserRole, deleteUser, resetUserTwoFactor } from "@/actions/admin/users";
 import { CreateUserForm, ResetPasswordForm } from "@/components/admin/UserAdmin";
 import ConfirmButton from "@/components/admin/ConfirmButton";
 import { Role } from "@prisma/client";
@@ -28,6 +28,7 @@ export default async function UsersPage() {
               <th>Name</th>
               <th>Email</th>
               <th>Role</th>
+              <th>2-step login</th>
               <th>Password</th>
               <th />
             </tr>
@@ -55,6 +56,24 @@ export default async function UsersPage() {
                       </form>
                     ))}
                   </span>
+                </td>
+                <td>
+                  {u.totpEnabledAt ? (
+                    <span className="inline-actions">
+                      <span className="badge is-ok">On</span>
+                      {u.id !== me.id && (
+                        <form action={resetUserTwoFactor.bind(null, u.id)}>
+                          <ConfirmButton className="btn-link" message={`Turn off 2-step login for ${u.email}? Use this if they lost their phone. They will be signed out.`}>
+                            reset
+                          </ConfirmButton>
+                        </form>
+                      )}
+                    </span>
+                  ) : u.lockedUntil && u.lockedUntil > new Date() ? (
+                    <span className="badge is-cancelled">Locked</span>
+                  ) : (
+                    <span className="badge is-archived">Off</span>
+                  )}
                 </td>
                 <td>
                   <ResetPasswordForm id={u.id} />

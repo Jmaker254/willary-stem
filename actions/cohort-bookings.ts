@@ -1,5 +1,6 @@
 "use server";
 
+import { verifyHuman, HUMAN_FAIL } from "@/lib/turnstile";
 import crypto from "node:crypto";
 import { prisma } from "@/lib/db";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
@@ -30,6 +31,7 @@ export async function bookCohort(
   _prev: BookingFlowState,
   formData: FormData,
 ): Promise<BookingFlowState> {
+  if (!(await verifyHuman(formData))) return err(HUMAN_FAIL);
   // Honeypot — pretend it worked.
   if ((formData.get("hp_token") as string)?.trim())
     return {
@@ -38,7 +40,7 @@ export async function bookCohort(
     };
 
   const ip = await clientIp();
-  const rl = rateLimit(`cohort:${ip}`, { limit: 5, windowMs: 60_000 });
+  const rl = (await rateLimit(`cohort:${ip}`, { limit: 5, windowMs: 60_000 }));
   if (!rl.ok) return err(`Too many attempts. Try again in ${rl.retryAfter}s.`);
 
   const parsed = cohortBookingSchema.safeParse(Object.fromEntries(formData));
@@ -183,7 +185,7 @@ export async function submitClassPayment(
   formData: FormData,
 ): Promise<BookingFlowState> {
   const ip = await clientIp();
-  const rl = rateLimit(`classpay:${ip}`, { limit: 6, windowMs: 60_000 });
+  const rl = (await rateLimit(`classpay:${ip}`, { limit: 6, windowMs: 60_000 }));
   if (!rl.ok) return err(`Too many attempts. Try again in ${rl.retryAfter}s.`);
 
   const parsed = classPaymentSchema.safeParse(Object.fromEntries(formData));

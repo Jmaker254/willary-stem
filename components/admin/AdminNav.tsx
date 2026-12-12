@@ -71,17 +71,23 @@ export default function AdminNav({ role }: { role: Role }) {
         </div>
       ))}
 
-      {role === "ADMIN" && (
-        <div>
-          <div className="group-label">Admin</div>
+      <div>
+        <div className="group-label">Account</div>
+        <Link
+          href="/admin/security"
+          aria-current={current("/admin/security") ? "page" : undefined}
+        >
+          Security
+        </Link>
+        {role === "ADMIN" && (
           <Link
             href="/admin/users"
             aria-current={current("/admin/users") ? "page" : undefined}
           >
             Staff &amp; roles
           </Link>
-        </div>
-      )}
+        )}
+      </div>
 
       <div className="spacer" />
       <Link href="/" target="_blank">

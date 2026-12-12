@@ -1,5 +1,6 @@
 "use client";
 
+import HumanCheck from "./HumanCheck";
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { bookCohort } from "@/actions/cohort-bookings";
@@ -252,6 +253,7 @@ export default function CohortBookingForm({
         <textarea id="b-notes" name="notes" />
       </div>
 
+      <HumanCheck resetOn={state} />
       <SubmitButton className="btn btn--primary btn--block" pendingText="Sending…">
         Request a place
       </SubmitButton>

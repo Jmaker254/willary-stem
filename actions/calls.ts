@@ -1,5 +1,6 @@
 "use server";
 
+import { verifyHuman, HUMAN_FAIL } from "@/lib/turnstile";
 import crypto from "node:crypto";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
@@ -40,9 +41,10 @@ function parseDay(v: string): Date | null {
 }
 
 export async function requestCall(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (!(await verifyHuman(fd))) return fail(HUMAN_FAIL);
   if ((fd.get("hp_token") as string)?.trim()) return ok("Thank you!");
   const ip = await clientIp();
-  if (!rateLimit(`call:${ip}`, { limit: 5, windowMs: 10 * 60_000 }).ok)
+  if (!(await rateLimit(`call:${ip}`, { limit: 5, windowMs: 10 * 60_000 })).ok)
     return fail("Too many attempts. Please wait a few minutes and try again.");
 
   const parsed = schema.safeParse(Object.fromEntries(fd));

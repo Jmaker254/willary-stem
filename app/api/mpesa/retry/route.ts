@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   const ip = await clientIp();
-  const rl = rateLimit(`retry:${ip}`, { limit: 6, windowMs: 60_000 });
+  const rl = (await rateLimit(`retry:${ip}`, { limit: 6, windowMs: 60_000 }));
   if (!rl.ok) return NextResponse.json({ error: "Slow down and try again shortly." }, { status: 429 });
 
   let ref = "";

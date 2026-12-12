@@ -51,7 +51,12 @@ export async function resetUserPassword(
   if (password.length < 10) return fail("Password must be at least 10 characters.");
   await prisma.user.update({
     where: { id },
-    data: { passwordHash: await hashPassword(password) },
+    data: {
+      passwordHash: await hashPassword(password),
+      sessionVersion: { increment: 1 },
+      failedLogins: 0,
+      lockedUntil: null,
+    },
   });
   await audit(admin.id, "password-reset", "User", id);
   revalidatePath("/admin/users");
@@ -63,5 +68,23 @@ export async function deleteUser(id: string): Promise<void> {
   if (id === admin.id) return;
   await prisma.user.delete({ where: { id } });
   await audit(admin.id, "delete", "User", id);
+  revalidatePath("/admin/users");
+}
+
+/** Turn off someone else's 2-step login (lost phone). Signs them out everywhere. */
+export async function resetUserTwoFactor(id: string): Promise<void> {
+  const admin = await guard("ADMIN");
+  if (id === admin.id) return; // use /admin/security for your own account
+  await prisma.user.update({
+    where: { id },
+    data: {
+      totpSecret: null,
+      totpEnabledAt: null,
+      totpLastStep: null,
+      recoveryCodes: [],
+      sessionVersion: { increment: 1 },
+    },
+  });
+  await audit(admin.id, "2fa-reset", "User", id);
   revalidatePath("/admin/users");
 }

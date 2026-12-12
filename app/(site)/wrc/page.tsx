@@ -1,3 +1,4 @@
+import { jsonLd } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHero from "@/components/site/PageHero";
@@ -67,7 +68,7 @@ export default async function WrcPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(eventJsonLd) }}
       />
       <PageHero bg={pageImages["wrc_hero"]?.url || null}>
         <p className="breadcrumb">

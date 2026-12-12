@@ -1,5 +1,6 @@
 "use server";
 
+import { verifyHuman, HUMAN_FAIL } from "@/lib/turnstile";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -22,7 +23,7 @@ import { memberCanSeeDevice, stateFor } from "@/lib/iot-portal";
 
 async function limited(kind: string, limit: number): Promise<boolean> {
   const ip = await clientIp();
-  return !rateLimit(`${kind}:${ip}`, { limit, windowMs: 10 * 60_000 }).ok;
+  return !(await rateLimit(`${kind}:${ip}`, { limit, windowMs: 10 * 60_000 })).ok;
 }
 
 export async function portalSignIn(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -39,6 +40,7 @@ export async function portalSignOut(): Promise<void> {
 }
 
 export async function portalForgot(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (!(await verifyHuman(fd))) return fail(HUMAN_FAIL);
   const done = ok("If that email has a dashboard account, we've sent a link to set a new password. Check your inbox (and spam).");
   if (await limited("iot-reset", 5)) return fail("Too many attempts. Please wait a few minutes.");
   const parsed = z.string().trim().toLowerCase().email().safeParse(fd.get("email"));

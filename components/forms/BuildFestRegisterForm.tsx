@@ -1,5 +1,6 @@
 "use client";
 
+import HumanCheck from "./HumanCheck";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { registerForBuildFest } from "@/actions/registrations";
 import { REGISTER_IDLE } from "@/lib/register-state";
@@ -193,6 +194,7 @@ export default function BuildFestRegisterForm({
         <textarea id="r-notes" name="notes" />
       </div>
 
+      <HumanCheck resetOn={state} />
       <SubmitButton
         className="btn btn--primary btn--block"
         pendingText="Sending M-Pesa prompt…"

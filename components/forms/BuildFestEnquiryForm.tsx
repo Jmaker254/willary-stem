@@ -1,5 +1,6 @@
 "use client";
 
+import HumanCheck from "./HumanCheck";
 import { useActionState } from "react";
 import { submitBuildFestEnquiry } from "@/actions/submissions";
 import { IDLE } from "@/lib/form";
@@ -51,6 +52,7 @@ export default function BuildFestEnquiryForm() {
         {fe.message && <p className="field-error">{fe.message}</p>}
       </div>
 
+      <HumanCheck resetOn={state} />
       <SubmitButton className="btn btn--primary btn--block">
         Send enquiry
       </SubmitButton>

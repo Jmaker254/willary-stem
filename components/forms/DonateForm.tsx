@@ -1,5 +1,6 @@
 "use client";
 
+import HumanCheck from "./HumanCheck";
 import { useActionState, useState } from "react";
 import { submitDonation } from "@/actions/donations";
 import { IDLE } from "@/lib/form";
@@ -262,6 +263,7 @@ export default function DonateForm(p: DonateFormProps) {
             the supporters wall
           </label>
 
+          <HumanCheck resetOn={state} />
           <SubmitButton className="btn btn--primary btn--block" pendingText="Sending…">
             {method === "MPESA" ? "I've sent it — confirm my gift" : "I've paid — let Willary STEM know"}
           </SubmitButton>

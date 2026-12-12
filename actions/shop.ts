@@ -1,5 +1,6 @@
 "use server";
 
+import { verifyHuman, HUMAN_FAIL } from "@/lib/turnstile";
 import crypto from "node:crypto";
 import { prisma } from "@/lib/db";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
@@ -26,6 +27,7 @@ export async function requestOrder(
   _prev: OrderState,
   formData: FormData,
 ): Promise<OrderState> {
+  if (!(await verifyHuman(formData))) return err(HUMAN_FAIL);
   // Honeypot — pretend it worked.
   if ((formData.get("hp_token") as string)?.trim()) {
     return {
@@ -37,7 +39,7 @@ export async function requestOrder(
   }
 
   const ip = await clientIp();
-  const rl = rateLimit(`order:${ip}`, { limit: 5, windowMs: 60_000 });
+  const rl = (await rateLimit(`order:${ip}`, { limit: 5, windowMs: 60_000 }));
   if (!rl.ok) return err(`Too many attempts. Try again in ${rl.retryAfter}s.`);
 
   const parsed = orderRequestSchema.safeParse(Object.fromEntries(formData));

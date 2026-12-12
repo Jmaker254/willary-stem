@@ -1,3 +1,4 @@
+import { jsonLd } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Testimonials from "@/components/site/Testimonials";
@@ -306,7 +307,7 @@ export default async function AcademyHome() {
             </div>
           </div>
           {faqJsonLd && (
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd) }} />
           )}
         </section>
       )}

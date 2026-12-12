@@ -1,5 +1,6 @@
 "use client";
 
+import HumanCheck from "./HumanCheck";
 import { useActionState } from "react";
 import { submitContact } from "@/actions/submissions";
 import { IDLE } from "@/lib/form";
@@ -45,6 +46,7 @@ export default function ContactForm() {
         {fe.message && <p className="field-error">{fe.message}</p>}
       </div>
 
+      <HumanCheck resetOn={state} />
       <SubmitButton className="btn btn--primary btn--block">Submit</SubmitButton>
       <FormMessage state={state} />
     </form>

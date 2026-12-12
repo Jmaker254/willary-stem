@@ -1,5 +1,6 @@
 "use client";
 
+import HumanCheck from "@/components/forms/HumanCheck";
 import { startTransition, useActionState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -58,6 +59,7 @@ export function PortalForgotForm() {
         <input id="pf-email" name="email" type="email" required autoComplete="email" />
         {err(state, "email") && <p className="field-error">{err(state, "email")}</p>}
       </div>
+      <HumanCheck resetOn={state} />
       <button className="btn btn--primary btn--block" disabled={pending}>
         {pending ? "Sending…" : "Send link"}
       </button>

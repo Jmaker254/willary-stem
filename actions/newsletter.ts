@@ -1,5 +1,6 @@
 "use server";
 
+import { verifyHuman, HUMAN_FAIL } from "@/lib/turnstile";
 import crypto from "node:crypto";
 import { prisma } from "@/lib/db";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
@@ -12,11 +13,12 @@ export async function subscribeNewsletter(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  if (!(await verifyHuman(formData))) return fail(HUMAN_FAIL);
   if ((formData.get("hp_token") as string)?.trim())
     return ok("Thanks for subscribing!");
 
   const ip = await clientIp();
-  const rl = rateLimit(`news:${ip}`, { limit: 5, windowMs: 60_000 });
+  const rl = (await rateLimit(`news:${ip}`, { limit: 5, windowMs: 60_000 }));
   if (!rl.ok) return fail(`Please wait ${rl.retryAfter}s and try again.`);
 
   const parsed = newsletterSchema.safeParse(Object.fromEntries(formData));

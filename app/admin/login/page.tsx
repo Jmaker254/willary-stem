@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
+import { getSession, safeAdminNext } from "@/lib/auth";
 import LoginForm from "@/components/forms/LoginForm";
 
 export const metadata = { title: "Admin sign in" };
+export const dynamic = "force-dynamic";
 
 export default async function LoginPage({
   searchParams,
@@ -11,7 +12,7 @@ export default async function LoginPage({
 }) {
   const { next } = await searchParams;
   const user = await getSession();
-  if (user) redirect(next && next.startsWith("/admin") ? next : "/admin");
+  if (user) redirect(safeAdminNext(next));
 
   return (
     <div className="login-wrap">

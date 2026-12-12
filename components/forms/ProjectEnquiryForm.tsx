@@ -1,5 +1,6 @@
 "use client";
 
+import HumanCheck from "./HumanCheck";
 import { startTransition, useActionState } from "react";
 import { requestProject } from "@/actions/projects";
 import { IDLE } from "@/lib/form";
@@ -125,6 +126,7 @@ export default function ProjectEnquiryForm({ defaultKind = "" }: { defaultKind?:
         </div>
       </fieldset>
 
+      <HumanCheck resetOn={state} />
       <button type="submit" className="btn btn--primary btn--block btn--lg" disabled={pending}>
         {pending ? "Sending…" : "Send my enquiry"}
       </button>

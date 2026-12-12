@@ -1,5 +1,6 @@
 "use server";
 
+import { verifyHuman, HUMAN_FAIL } from "@/lib/turnstile";
 import crypto from "node:crypto";
 import { prisma } from "@/lib/db";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
@@ -35,11 +36,13 @@ export async function registerForBuildFest(
   _prev: RegisterState,
   formData: FormData,
 ): Promise<RegisterState> {
+  if (!(await verifyHuman(formData)))
+    return { status: "error", message: HUMAN_FAIL };
   if ((formData.get("hp_token") as string)?.trim())
     return { status: "waitlisted", message: "Thanks — your registration has been received." };
 
   const ip = await clientIp();
-  const rl = rateLimit(`reg:${ip}`, { limit: 6, windowMs: 60_000 });
+  const rl = (await rateLimit(`reg:${ip}`, { limit: 6, windowMs: 60_000 }));
   if (!rl.ok)
     return { status: "error", message: `Too many attempts. Try again in ${rl.retryAfter}s.` };
 

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { requireUser } from "@/lib/auth";
 import AdminNav from "@/components/admin/AdminNav";
 import LogoutButton from "@/components/admin/LogoutButton";
+import Link from "next/link";
 
 export const metadata = { title: "Admin" };
 export const dynamic = "force-dynamic";
@@ -23,6 +24,14 @@ export default async function DashLayout({
           </div>
           <LogoutButton />
         </div>
+        {!user.totpEnabled && (
+          <div className="security-nudge" role="note">
+            <span>
+              <strong>Protect your account:</strong> turn on 2-step login so a stolen password alone can&apos;t get in.
+            </span>
+            <Link className="btn btn--sm btn--primary" href="/admin/security">Set it up (2 min)</Link>
+          </div>
+        )}
         {children}
       </div>
     </div>

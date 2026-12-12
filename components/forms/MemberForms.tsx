@@ -1,5 +1,6 @@
 "use client";
 
+import HumanCheck from "./HumanCheck";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import {
@@ -88,6 +89,7 @@ export function SignUpForm({ next }: { next?: string }) {
         hint="At least 8 characters."
         error={fe.password}
       />
+      <HumanCheck resetOn={state} />
       <SubmitButton className="btn btn--primary btn--block" pendingText="Creating account…">
         Create account
       </SubmitButton>
@@ -131,6 +133,7 @@ export function ForgotForm() {
       <h1>Reset your password</h1>
       <p className="form-note">Enter your account email and we&apos;ll send you a link to choose a new password.</p>
       <Field id="fp-email" name="email" defaultValue={keep.vals.email} type="email" label="Email" required autoComplete="email" error={errs(state).email} />
+      <HumanCheck resetOn={state} />
       <SubmitButton className="btn btn--primary btn--block">Send reset link</SubmitButton>
       <FormMessage state={state} />
       <p className="account-alt">
