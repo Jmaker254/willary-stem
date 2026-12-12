@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import { REGISTRY, prefill, type ContentKey } from "@/lib/admin-registry";
 import ContentForm, { type Field } from "@/components/admin/ContentForm";
@@ -19,6 +20,9 @@ export default async function ContentEdit({
 }: {
   params: Promise<{ type: string; id: string }>;
 }) {
+  // Checked here, not only in the layout: Next renders pages alongside their
+  // layout, so a layout-only check would still send this page's data.
+  await requireUser();
   const { type, id } = await params;
   if (!(type in REGISTRY)) notFound();
   const entry = REGISTRY[type as ContentKey];

@@ -18,7 +18,7 @@ const fmt = (d: Date) =>
   d.toLocaleString("en-GB", { timeZone: "Africa/Nairobi", dateStyle: "medium", timeStyle: "short" });
 
 export default async function SecurityPage() {
-  const me = await requireUser();
+  const me = await requireUser("VIEWER", { setup: true });
   const user = await prisma.user.findUniqueOrThrow({
     where: { id: me.id },
     select: { email: true, totpEnabledAt: true, recoveryCodes: true },
@@ -67,7 +67,7 @@ export default async function SecurityPage() {
               <RegenerateCodesForm />
             </details>
             <details className="security-more">
-              <summary>Turn off 2-step login</summary>
+              <summary>Moving to a new phone? Turn 2-step login off, then set it up again</summary>
               <DisableTwoFactorForm />
             </details>
           </>
@@ -76,7 +76,7 @@ export default async function SecurityPage() {
             <>
               <p>
                 With 2-step login, someone who steals or guesses your password still can&apos;t get
-                in without your phone. <strong>Strongly recommended for every admin.</strong>
+                in without your phone. <strong>Required for every staff account.</strong>
               </p>
               <ol className="security-steps">
                 <li>

@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/auth";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import Badge from "@/components/admin/Badge";
@@ -14,6 +15,9 @@ export default async function CohortBookingsPage({
 }: {
   searchParams: Promise<{ status?: string }>;
 }) {
+  // Checked here, not only in the layout: Next renders pages alongside their
+  // layout, so a layout-only check would still send this page's data.
+  await requireUser();
   const sp = await searchParams;
   const status = STATUSES.includes(sp.status ?? "") ? sp.status! : "ALL";
   const where: Prisma.CohortBookingWhereInput =

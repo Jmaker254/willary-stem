@@ -28,7 +28,11 @@ export async function proxy(req: NextRequest) {
       // Only staff tokens (audience "admin") — a student/member token is signed
       // with the same secret but must never open /admin.
       await jwtVerify(token, new TextEncoder().encode(secret), { audience: "admin" });
-      return NextResponse.next();
+      // Tell the admin layout which page this is (always overwritten here, so a
+      // client can't fake it) — it uses this to hold staff on the 2-step setup page.
+      const headers = new Headers(req.headers);
+      headers.set("x-admin-path", pathname);
+      return NextResponse.next({ request: { headers } });
     } catch {
       // fall through to redirect
     }

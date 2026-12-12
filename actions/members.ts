@@ -17,6 +17,7 @@ import {
   verifyPassword,
   getMember,
   hashToken,
+  lockedMessage,
   newToken,
   safeNext,
   slugify,
@@ -90,9 +91,9 @@ export async function signIn(_prev: FormState, fd: FormData): Promise<FormState>
   if (await limited("signin", 10)) return fail("Too many attempts. Please wait a few minutes.");
   const e = String(fd.get("email") ?? "");
   const p = String(fd.get("password") ?? "");
-  const id = await authenticateMember(e, p);
-  if (!id) return fail("Email or password is incorrect.");
-  await createMemberSession(id);
+  const res = await authenticateMember(e, p);
+  if (!res.ok) return fail(res.lockedMinutes ? lockedMessage(res.lockedMinutes) : "Email or password is incorrect.");
+  await createMemberSession(res.id);
   redirect(safeNext(fd.get("next") as string));
 }
 
@@ -137,9 +138,11 @@ export async function resetPassword(_prev: FormState, fd: FormData): Promise<For
   await prisma.$transaction([
     prisma.member.update({
       where: { id: row.memberId },
-      data: { passwordHash: await hashPassword(pw.data) },
+      // New version signs out every other device (e.g. someone who knew the old password).
+      data: { passwordHash: await hashPassword(pw.data), sessionVersion: { increment: 1 } },
     }),
-    prisma.passwordReset.update({ where: { id: row.id }, data: { usedAt: new Date() } }),
+    // Use this link and void any other outstanding reset links for the account.
+    prisma.passwordReset.updateMany({ where: { memberId: row.memberId, usedAt: null }, data: { usedAt: new Date() } }),
   ]);
   await createMemberSession(row.memberId);
   redirect("/account?reset=1");

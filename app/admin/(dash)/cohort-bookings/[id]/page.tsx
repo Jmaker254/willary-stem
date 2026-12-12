@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -23,6 +24,9 @@ export default async function CohortBookingDetail({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ emailed?: string }>;
 }) {
+  // Checked here, not only in the layout: Next renders pages alongside their
+  // layout, so a layout-only check would still send this page's data.
+  await requireUser();
   const { id } = await params;
   const { emailed } = await searchParams;
   const b = await prisma.cohortBooking.findUnique({

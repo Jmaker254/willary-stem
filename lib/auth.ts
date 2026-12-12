@@ -104,15 +104,36 @@ export const getSession = cache(async (): Promise<SessionUser | null> => {
 
 const RANK: Record<Role, number> = { VIEWER: 1, EDITOR: 2, ADMIN: 3 };
 
-export function hasRole(user: SessionUser | null, min: Role): boolean {
-  return !!user && !!RANK[user.role] && RANK[user.role] >= RANK[min];
+/**
+ * 2-step login is compulsory for staff. Someone signed in without it can only
+ * reach /admin/security (to set it up) until they do. ADMIN_2FA_OPTIONAL=1 is
+ * an escape hatch for local development only.
+ */
+export const SETUP_PATH = "/admin/security";
+
+export function twoFactorRequired(): boolean {
+  return !(process.env.ADMIN_2FA_OPTIONAL === "1" && process.env.NODE_ENV !== "production");
 }
 
-/** For use in server components / actions. Redirects if not permitted. */
-export async function requireUser(min: Role = "VIEWER"): Promise<SessionUser> {
+export function needsTwoFactor(user: SessionUser | null): boolean {
+  return !!user && !user.totpEnabled && twoFactorRequired();
+}
+
+/** Role check for routes and actions. False until the user has 2-step login. */
+export function hasRole(user: SessionUser | null, min: Role): boolean {
+  return !!user && !needsTwoFactor(user) && !!RANK[user.role] && RANK[user.role] >= RANK[min];
+}
+
+/**
+ * For use in server components / actions. Redirects if not permitted.
+ * `setup: true` only for the security page and its actions, which must work
+ * before 2-step login is on.
+ */
+export async function requireUser(min: Role = "VIEWER", opts: { setup?: boolean } = {}): Promise<SessionUser> {
   const user = await getSession();
   if (!user) redirect("/admin/login");
-  if (!hasRole(user, min)) redirect("/admin?denied=1");
+  if (needsTwoFactor(user) && !opts.setup) redirect(`${SETUP_PATH}?required=1`);
+  if (!RANK[user.role] || RANK[user.role] < RANK[min]) redirect("/admin?denied=1");
   return user;
 }
 

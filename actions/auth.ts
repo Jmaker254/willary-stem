@@ -8,11 +8,14 @@ import {
   createSession,
   destroySession,
   getPendingLogin,
+  twoFactorRequired,
   safeAdminNext,
+  SETUP_PATH,
   startPendingLogin,
 } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { audit } from "@/lib/audit";
+import { noteStaffSignIn } from "@/lib/login-alert";
 import { loginSchema } from "@/lib/validators";
 import { hashRecoveryCode, openSecret, verifyTotp } from "@/lib/totp";
 import { type FormState, fail } from "@/lib/form";
@@ -43,7 +46,9 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
 
   await createSession(res.user);
   await audit(res.user.id, "login", "User", res.user.id);
-  redirect(next);
+  await noteStaffSignIn(res.user.id);
+  // Staff without 2-step login must set it up before anything else.
+  redirect(twoFactorRequired() ? `${SETUP_PATH}?required=1` : next);
 }
 
 /** Second step: a 6-digit code from the authenticator app, or a recovery code. */
@@ -97,6 +102,7 @@ export async function verifyLoginCode(_prev: FormState, formData: FormData): Pro
 
   await createSession(user);
   await audit(user.id, "login", "User", user.id);
+  await noteStaffSignIn(user.id);
   redirect(pending.next);
 }
 

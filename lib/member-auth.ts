@@ -6,6 +6,7 @@ import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import { prisma } from "./db";
 import { hashPassword, verifyPassword } from "./auth";
+import { rateLimit, resetRateLimit } from "./rate-limit";
 
 /**
  * Student / tutor accounts ("members"). Deliberately separate from staff auth
@@ -35,7 +36,8 @@ function secret(): Uint8Array {
 export { hashPassword, verifyPassword };
 
 export async function createMemberSession(memberId: string): Promise<void> {
-  const token = await new SignJWT({})
+  const m = await prisma.member.findUniqueOrThrow({ where: { id: memberId }, select: { sessionVersion: true } });
+  const token = await new SignJWT({ sv: m.sessionVersion })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(memberId)
     .setAudience(AUDIENCE)
@@ -70,9 +72,10 @@ export async function getMember(): Promise<MemberSession | null> {
     if (!payload.sub) return null;
     const m = await prisma.member.findUnique({
       where: { id: payload.sub },
-      select: { id: true, email: true, name: true, tutor: { select: { id: true, active: true } } },
+      select: { id: true, email: true, name: true, sessionVersion: true, tutor: { select: { id: true, active: true } } },
     });
-    if (!m) return null;
+    // Tokens from before session versions existed carry no "sv" and count as 0.
+    if (!m || m.sessionVersion !== (typeof payload.sv === "number" ? payload.sv : 0)) return null;
     return {
       id: m.id,
       email: m.email,
@@ -104,19 +107,38 @@ export async function requireTutor(): Promise<MemberSession & { tutorId: string 
   return m as MemberSession & { tutorId: string };
 }
 
-export async function authenticateMember(
-  email: string,
-  password: string,
-): Promise<string | null> {
+/** Sign-in attempts allowed per email address in LOGIN_WINDOW_MS, from any network. */
+const LOGIN_LIMIT = 8;
+const LOGIN_WINDOW_MS = 15 * 60_000;
+
+export type MemberAuthResult = { ok: true; id: string } | { ok: false; lockedMinutes?: number };
+
+/**
+ * Password check for member sign-in. Besides the per-IP limit in the actions,
+ * each email gets LOGIN_LIMIT tries per window, so a password can't be guessed
+ * by spreading attempts over many networks. A correct sign-in clears the count.
+ */
+export async function authenticateMember(email: string, password: string): Promise<MemberAuthResult> {
+  const addr = email.trim().toLowerCase();
+  const key = `member-login:${addr}`;
+  const rl = await rateLimit(key, { limit: LOGIN_LIMIT, windowMs: LOGIN_WINDOW_MS });
+  if (!rl.ok) return { ok: false, lockedMinutes: Math.max(1, Math.ceil(rl.retryAfter / 60)) };
   const m = await prisma.member.findUnique({
-    where: { email: email.trim().toLowerCase() },
+    where: { email: addr },
     select: { id: true, passwordHash: true },
   });
   if (!m) {
     await bcrypt.compare(password, "$2a$12$0000000000000000000000000000000000000000000000000000a");
-    return null;
+    return { ok: false };
   }
-  return (await verifyPassword(password, m.passwordHash)) ? m.id : null;
+  if (!(await verifyPassword(password, m.passwordHash))) return { ok: false };
+  await resetRateLimit(key);
+  return { ok: true, id: m.id };
+}
+
+/** Hint shown when an account has had too many wrong passwords. */
+export function lockedMessage(minutes: number): string {
+  return `Too many wrong passwords for this account. Try again in ${minutes} min, or reset your password.`;
 }
 
 // --- one-time tokens (password reset, tutor invites) -------------------------

@@ -564,6 +564,8 @@ model Member {
   name            String
   phone           String?
   passwordHash    String
+  /// Bumped on password change so every other signed-in device is signed out.
+  sessionVersion  Int             @default(0)
   emailVerifiedAt DateTime?
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt

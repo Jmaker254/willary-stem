@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/auth";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import Badge from "@/components/admin/Badge";
@@ -7,6 +8,9 @@ export default async function Dashboard({
 }: {
   searchParams: Promise<{ denied?: string }>;
 }) {
+  // Checked here, not only in the layout: Next renders pages alongside their
+  // layout, so a layout-only check would still send this page's data.
+  await requireUser();
   const { denied } = await searchParams;
 
   const [newSubs, pendingRegs, activeSubscribers, recent, newCalls] = await Promise.all([

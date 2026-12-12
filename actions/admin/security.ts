@@ -34,7 +34,7 @@ async function passwordMatches(userId: string, password: string): Promise<boolea
  * save it once the user proves their app shows the right code.
  */
 export async function enableTwoFactor(_prev: SecurityState, fd: FormData): Promise<SecurityState> {
-  const me = await requireUser();
+  const me = await requireUser("VIEWER", { setup: true });
   if (await tooMany(me.id)) return fail("Too many tries. Wait a few minutes.");
   if (me.totpEnabled) return fail("2-step login is already on.");
 
@@ -64,7 +64,7 @@ export async function enableTwoFactor(_prev: SecurityState, fd: FormData): Promi
 }
 
 export async function disableTwoFactor(_prev: SecurityState, fd: FormData): Promise<SecurityState> {
-  const me = await requireUser();
+  const me = await requireUser("VIEWER", { setup: true });
   if (await tooMany(me.id)) return fail("Too many tries. Wait a few minutes.");
   if (!(await passwordMatches(me.id, String(fd.get("password") ?? "")))) return fail("Wrong password.");
   const user = await prisma.user.update({
@@ -78,7 +78,7 @@ export async function disableTwoFactor(_prev: SecurityState, fd: FormData): Prom
 }
 
 export async function regenerateRecoveryCodes(_prev: SecurityState, fd: FormData): Promise<SecurityState> {
-  const me = await requireUser();
+  const me = await requireUser("VIEWER", { setup: true });
   if (await tooMany(me.id)) return fail("Too many tries. Wait a few minutes.");
   const u = await prisma.user.findUnique({ where: { id: me.id } });
   if (!u?.totpSecret) return fail("Turn on 2-step login first.");
@@ -94,7 +94,7 @@ export async function regenerateRecoveryCodes(_prev: SecurityState, fd: FormData
 }
 
 export async function changeOwnPassword(_prev: SecurityState, fd: FormData): Promise<SecurityState> {
-  const me = await requireUser();
+  const me = await requireUser("VIEWER", { setup: true });
   if (await tooMany(me.id)) return fail("Too many tries. Wait a few minutes.");
   const current = String(fd.get("current") ?? "");
   const next = String(fd.get("password") ?? "");
@@ -114,7 +114,7 @@ export async function changeOwnPassword(_prev: SecurityState, fd: FormData): Pro
 }
 
 export async function signOutOtherDevices(): Promise<void> {
-  const me = await requireUser();
+  const me = await requireUser("VIEWER", { setup: true });
   const user = await prisma.user.update({
     where: { id: me.id },
     data: { sessionVersion: { increment: 1 } },

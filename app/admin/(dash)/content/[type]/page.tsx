@@ -1,3 +1,4 @@
+import { requireUser } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { REGISTRY, type ContentKey } from "@/lib/admin-registry";
@@ -17,6 +18,9 @@ export default async function ContentList({
   params: Promise<{ type: string }>;
   searchParams: Promise<{ saved?: string }>;
 }) {
+  // Checked here, not only in the layout: Next renders pages alongside their
+  // layout, so a layout-only check would still send this page's data.
+  await requireUser();
   const { type } = await params;
   const { saved } = await searchParams;
   if (!(type in REGISTRY)) notFound();

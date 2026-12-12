@@ -16,6 +16,7 @@ import {
   getMember,
   hashPassword,
   hashToken,
+  lockedMessage,
   newToken,
   safeNext,
 } from "@/lib/member-auth";
@@ -28,9 +29,9 @@ async function limited(kind: string, limit: number): Promise<boolean> {
 
 export async function portalSignIn(_prev: FormState, fd: FormData): Promise<FormState> {
   if (await limited("iot-signin", 10)) return fail("Too many attempts. Please wait a few minutes.");
-  const id = await authenticateMember(String(fd.get("email") ?? ""), String(fd.get("password") ?? ""));
-  if (!id) return fail("Email or password is incorrect.");
-  await createMemberSession(id);
+  const res = await authenticateMember(String(fd.get("email") ?? ""), String(fd.get("password") ?? ""));
+  if (!res.ok) return fail(res.lockedMinutes ? lockedMessage(res.lockedMinutes) : "Email or password is incorrect.");
+  await createMemberSession(res.id);
   redirect(safeNext(fd.get("next") as string, "/dashboard"));
 }
 
@@ -68,8 +69,9 @@ export async function portalSetPassword(_prev: FormState, fd: FormData): Promise
   if (!row || row.usedAt || row.expiresAt < new Date())
     return fail("This link has expired or was already used. Use “Forgot password” to get a new one.");
   await prisma.$transaction([
-    prisma.member.update({ where: { id: row.memberId }, data: { passwordHash: await hashPassword(pw.data), emailVerifiedAt: new Date() } }),
-    prisma.passwordReset.update({ where: { id: row.id }, data: { usedAt: new Date() } }),
+    prisma.member.update({ where: { id: row.memberId }, data: { passwordHash: await hashPassword(pw.data), emailVerifiedAt: new Date(), sessionVersion: { increment: 1 } } }),
+    // Use this link and void any other outstanding reset links for the account.
+    prisma.passwordReset.updateMany({ where: { memberId: row.memberId, usedAt: null }, data: { usedAt: new Date() } }),
   ]);
   await createMemberSession(row.memberId);
   redirect("/dashboard?welcome=1");
