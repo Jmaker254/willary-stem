@@ -145,6 +145,9 @@ export interface Product {
   body?: string | null;
   priceKes: number;
   compareKes?: number | null;
+  noSale?: boolean;
+  brand?: string | null;
+  specs?: string | null;
   sku?: string | null;
   stockQty?: number | null;
   status: ProductStatus;
@@ -184,6 +187,10 @@ export interface SiteSettings {
   donateBankDetails: string;
   /** Academy FAQ, one "Question | Answer" per line. */
   academyFaq: string;
+  /** Shop-wide sale: percent off (0 = off), banner label, optional last day (YYYY-MM-DD). */
+  shopSalePercent: string;
+  shopSaleLabel: string;
+  shopSaleEnds: string;
   /** Standard class fee for families in Kenya (KES, digits only). */
   classFeeKes: string;
   /** Standard class fee for families outside Kenya (USD, digits only). */

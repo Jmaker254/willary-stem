@@ -77,6 +77,14 @@ const GROUPS: { title: string; fields: [string, string, string?][] }[] = [
     ],
   },
   {
+    title: "Shop sale",
+    fields: [
+      ["shopSalePercent", "Sale: percent off every product (e.g. 10). Use 0 to switch the sale off."],
+      ["shopSaleLabel", "Sale name shown in the shop banner (e.g. Launch sale)"],
+      ["shopSaleEnds", "Last day of the sale, YYYY-MM-DD (optional: it switches off by itself after this day)"],
+    ],
+  },
+  {
     title: "Academy (FAQ, class fees, call hours)",
     fields: [
       ["academyFaq", "Questions parents ask — one per line: Question | Answer", "textarea"],

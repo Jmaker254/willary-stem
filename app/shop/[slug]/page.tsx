@@ -2,22 +2,22 @@ import { jsonLd as ldJson } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Media from "@/components/site/Media";
-import Gallery from "@/components/site/Gallery";
 import AddToCartButton from "@/components/shop/AddToCartButton";
-import { getProduct } from "@/lib/content";
+import ProductGallery from "@/components/shop/ProductGallery";
+import ProductCard from "@/components/shop/ProductCard";
+import PriceTag from "@/components/shop/PriceTag";
+import InfoTabs from "@/components/shop/InfoTabs";
+import { getSettings } from "@/lib/content";
+import { getShopProduct, parseSpecs, relatedProducts } from "@/lib/shop";
 import { renderMarkdown } from "@/lib/markdown";
 import { formatKes } from "@/lib/money";
 import { DEFAULT_OG_IMAGE } from "@/lib/site";
 import { shopHref, shopAbsolute } from "@/lib/sites";
+import { waHref } from "@/lib/whatsapp";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const product = await getProduct(slug);
+  const product = await getShopProduct(slug);
   if (!product) return { title: "Not found" };
   return {
     title: product.name,
@@ -33,24 +33,29 @@ export async function generateMetadata({
   };
 }
 
-const STATUS_LABEL: Record<string, string> = {
-  SOLD_OUT: "Sold out",
-  COMING_SOON: "Coming soon",
-};
-
-export default async function ProductPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = await getProduct(slug);
+  const product = await getShopProduct(slug);
   if (!product) notFound();
+  const [related, settings] = await Promise.all([relatedProducts(product), getSettings()]);
 
   const gallery = [product.imageUrl, ...product.images].filter(
     (v, i, a): v is string => Boolean(v) && a.indexOf(v) === i,
   );
   const buyable = product.status === "AVAILABLE";
+  const specs = parseSpecs(product.specs);
+  const stockText = !buyable
+    ? product.status === "SOLD_OUT"
+      ? "Sold out"
+      : "Coming soon"
+    : product.stockQty == null
+      ? "In stock"
+      : product.stockQty <= 0
+        ? "Ask about availability"
+        : product.stockQty <= 3
+          ? `Only ${product.stockQty} left`
+          : "In stock";
+  const url = shopAbsolute(`/${product.slug}`);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -59,116 +64,141 @@ export default async function ProductPage({
     description: product.summary,
     image: gallery.length ? gallery : undefined,
     sku: product.sku ?? undefined,
+    brand: product.brand ? { "@type": "Brand", name: product.brand } : undefined,
     category: product.categoryName ?? undefined,
     offers: {
       "@type": "Offer",
       priceCurrency: "KES",
-      price: product.priceKes,
-      availability: buyable
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
-      url: shopAbsolute(`/${product.slug}`),
+      price: product.price.now,
+      availability: buyable ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      url,
     },
   };
 
+  const tabs = [
+    product.body && {
+      key: "desc",
+      label: "Description",
+      content: <article className="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(product.body) }} />,
+    },
+    specs.length > 0 && {
+      key: "specs",
+      label: "Specifications",
+      content: (
+        <table className="pspecs">
+          <tbody>
+            {specs.map((s) => (
+              <tr key={s.name}>
+                <th>{s.name}</th>
+                <td>{s.value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ),
+    },
+    {
+      key: "delivery",
+      label: "Delivery & payment",
+      content: (
+        <ul className="pinfo">
+          <li>Checkout sends us an order request. Nothing is charged online.</li>
+          <li>We confirm stock, delivery and the total by email or phone, then you pay by M-Pesa.</li>
+          <li>Delivery across Kenya, or pick up in Nairobi.</li>
+          <li>Not sure this is the right part? Ask us on WhatsApp before you order.</li>
+        </ul>
+      ),
+    },
+  ].filter(Boolean) as { key: string; label: string; content: React.ReactNode }[];
+
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
 
-      <section className="page-hero">
+      <section className="section section--tight">
         <div className="container">
-          <p className="breadcrumb">
+          <p className="breadcrumb scrumb">
             <Link href={shopHref("/")}>Shop</Link>
             {product.categorySlug && product.categoryName && (
               <>
                 {" "}
-                » <Link href={shopHref(`/c/${product.categorySlug}`)}>{product.categoryName}</Link>
+                › <Link href={shopHref(`/c/${product.categorySlug}`)}>{product.categoryName}</Link>
               </>
             )}{" "}
-            » {product.name}
+            › <span>{product.name}</span>
           </p>
-          <h1>{product.name}</h1>
-          <p>{product.summary}</p>
-        </div>
-      </section>
 
-      <section className="section">
-        <div className="container">
-          <div className="product-detail">
-            <div className="product-detail-media">
-              {gallery.length > 1 ? (
-                <Gallery media={gallery} label={product.name} limit={6} />
-              ) : (
-                <Media
-                  src={product.imageUrl}
-                  label={product.name}
-                  variant="wide"
-                  priority
-                />
-              )}
-            </div>
+          <div className="pdp">
+            <ProductGallery
+              images={gallery}
+              name={product.name}
+              badge={product.price.percentOff > 0 && buyable ? `−${product.price.percentOff}%` : undefined}
+            />
 
-            <div className="product-detail-buy">
-              {product.categoryName && (
-                <ul className="chips">
-                  <li>{product.categoryName}</li>
-                </ul>
+            <div className="pdp__buy">
+              {product.brand && (
+                <Link className="pdp__brand" href={shopHref(`/search?brand=${encodeURIComponent(product.brand)}`)}>
+                  {product.brand}
+                </Link>
               )}
-              <p className="product-price product-price--lg">
-                {formatKes(product.priceKes)}
-                {product.compareKes && product.compareKes > product.priceKes && (
-                  <span className="product-was">
-                    {formatKes(product.compareKes)}
-                  </span>
-                )}
+              <h1 className="pdp__name">{product.name}</h1>
+              {product.sku && <p className="pdp__sku">SKU: {product.sku}</p>}
+              <PriceTag price={product.price} size="lg" />
+              {product.price.onSale && (
+                <p className="pdp__salenote">Sale price applied. You pay {formatKes(product.price.now)} each.</p>
+              )}
+              <p className={`pdp__stock ${buyable ? "is-in" : "is-out"}`}>
+                <span aria-hidden>{buyable ? "●" : "○"}</span> {stockText}
               </p>
+              <p className="pdp__summary">{product.summary}</p>
 
-              {!buyable && (
-                <p className="product-flag" style={{ display: "inline-block" }}>
-                  {STATUS_LABEL[product.status] ?? "Unavailable"}
-                </p>
-              )}
-
-              {buyable && !!product.stockQty && product.stockQty > 0 && (
-                <p className="form-note">{product.stockQty} in stock</p>
-              )}
-
-              <div style={{ marginTop: 18 }}>
+              <div className="pdp__cta">
                 <AddToCartButton
                   product={{
                     productId: product.id,
                     slug: product.slug,
                     name: product.name,
-                    priceKes: product.priceKes,
+                    priceKes: product.price.now,
                     imageUrl: product.imageUrl,
                   }}
+                  className="btn btn--primary btn--lg"
                   disabled={!buyable}
                 />
               </div>
-
-              <p className="form-note" style={{ marginTop: 14 }}>
-                Checkout places an order request — we confirm stock and payment
-                by email or phone.
-              </p>
+              {settings.phone && (
+                <a
+                  className="btn btn--ghost btn--block pdp__wa"
+                  href={waHref(
+                    settings.phone,
+                    `Hi Willary STEM! I'd like to order: ${product.name} (${formatKes(product.price.now)}). ${url}`,
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  💬 Order or ask on WhatsApp
+                </a>
+              )}
+              <ul className="pdp__trust">
+                <li>📱 Pay with M-Pesa after we confirm</li>
+                <li>🚚 Delivery across Kenya</li>
+              </ul>
             </div>
           </div>
 
-          {product.body && (
-            <article
-              className="prose"
-              style={{ marginTop: 48 }}
-              dangerouslySetInnerHTML={{ __html: renderMarkdown(product.body) }}
-            />
-          )}
+          <InfoTabs tabs={tabs} />
 
-          <p style={{ marginTop: 40 }}>
-            <Link className="btn btn--ghost" href={shopHref("/")}>
-              ← Back to the shop
-            </Link>
-          </p>
+          {related.length > 0 && (
+            <div className="prelated">
+              <div className="shead">
+                <h2>You may also like</h2>
+              </div>
+              <div className="pgrid pgrid--row">
+                {related.map((p) => (
+                  <ProductCard key={p.id} product={p} />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
     </>

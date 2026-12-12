@@ -493,6 +493,11 @@ model Product {
   body       String?
   priceKes   Int              @default(0)
   compareKes Int? // optional strike-through "was" price
+  /// Leave this product out of the shop-wide sale (e.g. thin-margin items).
+  noSale     Boolean          @default(false)
+  brand      String?
+  /// Specifications, one "Name | Value" per line (shown as a table).
+  specs      String?
   sku        String?
   stockQty   Int? // null = stock not tracked
   status     ProductStatus    @default(AVAILABLE)

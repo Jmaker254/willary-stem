@@ -56,6 +56,9 @@ Can I talk to someone first? | Of course. Book a free call (Zoom, phone or Whats
 Do you run programs for schools? | Yes: term-time programs, holiday bootcamps and competition coaching. Book a call or contact us with your year groups and timetable.`,
   classPayInfo:
     "Lipa na M-Pesa → Send Money → enter the M-Pesa number above → enter the exact amount shown → confirm with your PIN. Once M-Pesa sends you the confirmation SMS, paste the whole message below.",
+  shopSalePercent: "10",
+  shopSaleLabel: "Launch sale",
+  shopSaleEnds: "",
   classFeeKes: "7000",
   classFeeUsd: "100",
   callHours: "Mon-Fri 18:00-21:00\nSat 09:00-13:00",

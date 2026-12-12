@@ -9,6 +9,7 @@ import { getSettings } from "@/lib/content";
 import type { FieldErrors } from "@/lib/form";
 import { orderRequestSchema, flattenFieldErrors } from "@/lib/validators";
 import { type OrderState } from "@/lib/shop-state";
+import { currentSale, priceFor } from "@/lib/shop-pricing";
 
 interface CartLineInput {
   productId?: unknown;
@@ -74,12 +75,14 @@ export async function requestOrder(
       where: { id: { in: [...wanted.keys()] }, published: true },
     });
 
+    // Charge exactly what the shop shows, including the shop-wide sale.
+    const sale = currentSale(await getSettings());
     const lines = products
-      .filter((p) => p.status !== "COMING_SOON")
+      .filter((p) => p.status === "AVAILABLE")
       .map((p) => ({
         productId: p.id,
         name: p.name,
-        priceKes: p.priceKes,
+        priceKes: priceFor(p, sale).now,
         quantity: wanted.get(p.id) ?? 1,
       }));
 

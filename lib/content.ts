@@ -52,6 +52,9 @@ export const SETTING_KEYS = [
   "donateBankDetails",
   "academyFaq",
   "classFeeKes",
+  "shopSalePercent",
+  "shopSaleLabel",
+  "shopSaleEnds",
   "classFeeUsd",
   "callHours",
   "logoUrl",
@@ -101,6 +104,9 @@ export async function getSettings(): Promise<SiteSettings> {
       donateBankDetails: get("donateBankDetails", base.donateBankDetails),
       academyFaq: get("academyFaq", base.academyFaq),
       classFeeKes: get("classFeeKes", base.classFeeKes),
+      shopSalePercent: get("shopSalePercent", base.shopSalePercent),
+      shopSaleLabel: get("shopSaleLabel", base.shopSaleLabel),
+      shopSaleEnds: get("shopSaleEnds", base.shopSaleEnds),
       classFeeUsd: get("classFeeUsd", base.classFeeUsd),
       callHours: get("callHours", base.callHours),
       logoUrl: get("logoUrl", base.logoUrl),
@@ -530,6 +536,9 @@ type ProductRow = {
   body: string | null;
   priceKes: number;
   compareKes: number | null;
+  noSale?: boolean;
+  brand?: string | null;
+  specs?: string | null;
   sku: string | null;
   stockQty: number | null;
   status: "AVAILABLE" | "SOLD_OUT" | "COMING_SOON";
@@ -549,6 +558,9 @@ function mapProduct(r: ProductRow): Product {
     body: r.body,
     priceKes: r.priceKes,
     compareKes: r.compareKes,
+    noSale: r.noSale ?? false,
+    brand: r.brand ?? null,
+    specs: r.specs ?? null,
     sku: r.sku,
     stockQty: r.stockQty,
     status: r.status,
