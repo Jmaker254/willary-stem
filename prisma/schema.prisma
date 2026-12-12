@@ -555,6 +555,7 @@ model Member {
   enrollments     Enrollment[]
   reviews         Review[]
   resetTokens     PasswordReset[]
+  iotAccess       IotAccess[]
 }
 
 /// Single-use password reset / set-password links (token stored hashed).
@@ -890,4 +891,114 @@ model CallRequest {
   updatedAt     DateTime   @updatedAt
 
   @@index([status, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// IoT client portal (iot.willarystem.com/dashboard)
+// Clients own devices; devices report metrics; members get access to clients.
+// Raw readings are kept ~7 days; ReadingHourly keeps hourly sums for history.
+// ---------------------------------------------------------------------------
+model IotClient {
+  id           String      @id @default(cuid())
+  name         String
+  contactName  String?
+  contactEmail String?
+  phone        String?
+  /// Extra addresses that get alert emails (users with access always do).
+  alertEmails  String[]    @default([])
+  notes        String?
+  active       Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  devices      Device[]
+  access       IotAccess[]
+}
+
+model IotAccess {
+  id        String    @id @default(cuid())
+  clientId  String
+  client    IotClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  memberId  String
+  member    Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  /// Gets alert emails for this client's devices.
+  alerts    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+
+  @@unique([clientId, memberId])
+  @@index([memberId])
+}
+
+model Device {
+  id             String         @id @default(cuid())
+  clientId       String
+  client         IotClient      @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  name           String
+  location       String?
+  /// Public id the firmware sends, e.g. "wsd_k3j9x2"
+  deviceKey      String         @unique
+  /// sha256 of the device secret (the secret itself is shown once)
+  secretHash     String
+  intervalSec    Int            @default(60)
+  active         Boolean        @default(true)
+  lastSeenAt     DateTime?
+  lastIp         String?
+  offlineAlerted Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  metrics        DeviceMetric[]
+
+  @@index([clientId])
+}
+
+enum MetricState {
+  OK
+  LOW
+  HIGH
+}
+
+model DeviceMetric {
+  id          Int             @id @default(autoincrement())
+  deviceId    String
+  device      Device          @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  /// Key in the device's JSON, e.g. "soil"
+  key         String
+  label       String
+  unit        String          @default("")
+  decimals    Int             @default(1)
+  /// Alert when below / above these (null = no limit)
+  alertMin    Float?
+  alertMax    Float?
+  state       MetricState     @default(OK)
+  lastAlertAt DateTime?
+  lastValue   Float?
+  lastAt      DateTime?
+  hidden      Boolean         @default(false)
+  order       Int             @default(0)
+  readings    Reading[]
+  hourly      ReadingHourly[]
+
+  @@unique([deviceId, key])
+}
+
+model Reading {
+  id       BigInt       @id @default(autoincrement())
+  metricId Int
+  metric   DeviceMetric @relation(fields: [metricId], references: [id], onDelete: Cascade)
+  ts       DateTime
+  value    Float
+
+  @@index([metricId, ts])
+  @@index([ts])
+}
+
+model ReadingHourly {
+  metricId Int
+  metric   DeviceMetric @relation(fields: [metricId], references: [id], onDelete: Cascade)
+  hour     DateTime
+  sum      Float
+  count    Int
+  min      Float
+  max      Float
+
+  @@id([metricId, hour])
 }

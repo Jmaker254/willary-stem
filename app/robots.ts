@@ -19,6 +19,8 @@ export default function robots(): MetadataRoute.Robots {
           "/booking",
           "/account",
           "/teach",
+          "/dashboard",
+          "/welcome",
         ],
       },
     ],

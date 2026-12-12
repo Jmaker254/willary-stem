@@ -18,6 +18,9 @@ const LINKS = [
     { href: "/admin/donations", label: "Donations" },
     { href: "/admin/content/campaigns", label: "Fundraising goals" },
   ]},
+  { group: "IoT portal", items: [
+    { href: "/admin/iot", label: "Clients & devices" },
+  ]},
   { group: "Courses", items: [
     { href: "/admin/tutors", label: "Tutors" },
   ]},

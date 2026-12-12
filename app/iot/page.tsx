@@ -261,21 +261,27 @@ export default async function IotHome() {
         <div className="container">
           <div className="iot-portal">
             <div>
-              <span className="eyebrow">Coming 2027</span>
+              <span className="eyebrow">For our clients</span>
               <h2>Your own client dashboard</h2>
               <p>
-                Clients will log in to see their own devices: live readings, history charts and
-                alerts — all in one place, on any phone or computer.
+                Every system we install comes with a private dashboard: live readings, history
+                charts, and an email the moment something goes outside its limits or a device goes
+                offline — on any phone or computer.
               </p>
-              <Link className="btn btn--primary" href={iotHref("/quote")}>
-                Ask about monitoring for your site
-              </Link>
+              <p style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                <Link className="btn btn--primary" href={iotHref("/dashboard")}>
+                  Client login
+                </Link>
+                <Link className="btn btn--ghost" href={iotHref("/quote")}>
+                  Ask about monitoring for your site
+                </Link>
+              </p>
             </div>
             <div className="iot-portal__login" aria-hidden>
               <p className="iot-portal__title">Client login</p>
               <span className="iot-portal__field">Email</span>
               <span className="iot-portal__field">Password</span>
-              <span className="iot-portal__btn">Coming 2027</span>
+              <span className="iot-portal__btn">Log in</span>
             </div>
           </div>
         </div>

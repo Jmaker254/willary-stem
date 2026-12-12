@@ -10,8 +10,9 @@ export default function IotHeader({ phone }: { phone?: string }) {
     { href: iotHref("/#build"), label: "What we build", icon: "🛠️" },
     { href: iotHref("/#work"), label: "Our work", icon: "📡", hint: "IoT systems, robots, PCBs" },
     { href: iotHref("/#process"), label: "How we work", icon: "🧭" },
-    { href: iotHref("/#portal"), label: "Client dashboard", icon: "📊", hint: "Coming 2027" },
+    { href: iotHref("/#portal"), label: "Client dashboard", icon: "📊", hint: "Live readings for our clients" },
     { href: iotHref("/quote"), label: "Request a quote", icon: "✉️", mobileOnly: true, featured: true },
+    { href: iotHref("/dashboard"), label: "Client login", icon: "🔐", hint: "See your devices", mobileOnly: true },
     { href: mainHref("/"), label: "Willary STEM home", icon: "🏠", hint: "Academy, shop, events, impact", mobileOnly: true },
   ];
 
@@ -31,8 +32,8 @@ export default function IotHeader({ phone }: { phone?: string }) {
       brandHref={iotHref("/")}
       links={links}
       actions={
-        <Link className="nav-home-link" href={mainHref("/")}>
-          ← willarystem.com
+        <Link className="nav-home-link" href={iotHref("/dashboard")}>
+          Client login
         </Link>
       }
       cta={{ href: iotHref("/quote"), label: "Request a quote" }}
