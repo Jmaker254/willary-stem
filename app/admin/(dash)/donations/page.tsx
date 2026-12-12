@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 const TABS = ["PENDING", "CONFIRMED", "REJECTED", "ALL"] as const;
 type Tab = (typeof TABS)[number];
-const METHOD: Record<string, string> = { MPESA: "M-Pesa", PAYPAL: "PayPal", BANK: "Bank", OTHER: "Other" };
+const METHOD: Record<string, string> = { MPESA: "M-Pesa", PAYPAL: "PayPal", BANK: "Bank", TRANSFER: "Transfer from abroad", OTHER: "Other" };
 
 export default async function DonationsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   await requireUser("VIEWER");

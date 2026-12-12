@@ -44,6 +44,11 @@ export interface CommunityVisit {
   photos: string[];
   albumUrl?: string | null;
   order: number;
+  /** URL slug for /impact/<slug>, derived from the place name. */
+  slug?: string;
+  address?: string | null;
+  mapsUrl?: string | null;
+  websiteUrl?: string | null;
 }
 
 export interface School {
@@ -185,6 +190,11 @@ export interface SiteSettings {
   donateMpesaName: string;
   donatePaypalUrl: string;
   donateBankDetails: string;
+  /** Crowdfunding page people already give through (e.g. M-Changa, GoFundMe). */
+  donateCrowdfundUrl: string;
+  donateCrowdfundLabel: string;
+  /** KES per 1 USD, for showing approximate dollar amounts. */
+  donateUsdRate: string;
   /** Academy FAQ, one "Question | Answer" per line. */
   academyFaq: string;
   /** Shop-wide sale: percent off (0 = off), banner label, optional last day (YYYY-MM-DD). */

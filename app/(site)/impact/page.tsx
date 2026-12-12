@@ -4,6 +4,8 @@ import DeptEmail from "@/components/site/DeptEmail";
 import PhotoWall from "@/components/site/PhotoWall";
 import PageHero from "@/components/site/PageHero";
 import MissionBand from "@/components/site/MissionBand";
+import PlaceCards from "@/components/site/PlaceCards";
+import { isVideoUrl } from "@/lib/media";
 import {
   CHILDREN_GOAL,
   getCommunityVisits,
@@ -45,21 +47,63 @@ export default async function ImpactPage() {
     childrenCount: v.childrenCount ?? 0,
   }));
   const fmt = (n: number) => n.toLocaleString("en-US");
+  const collage = reached.flatMap((v) => v.photos.filter((u) => !isVideoUrl(u)).slice(0, 2)).slice(0, 4);
+  const upcoming = visits.find((v) => !v.childrenCount);
 
   return (
     <>
       <PageHero bg={heroBg}>
-        <p className="breadcrumb">
-          <Link href="/">Home</Link> » Community Impact
-        </p>
-        <h1>Community Impact</h1>
-        <p>
-          Robots don&apos;t only belong in well-resourced schools. We take them
-          to children&apos;s homes, community centres and estates where children
-          have never had
-          hands-on access.
-        </p>
+        <div className={`impact-hero${collage.length ? "" : " impact-hero--solo"}`}>
+          <div>
+            <p className="breadcrumb">
+              <Link href="/">Home</Link> » Community Impact
+            </p>
+            <h1 className="impact-hero__title">
+              Robots, brought to children who&apos;d never touched one
+            </h1>
+            <p className="impact-hero__lead">
+              We take working robots into children&apos;s homes and community centres — so every child gets the
+              moment they realise <em>they</em> could build this too.
+            </p>
+            <p className="impact-hero__so-far">
+              {reached.length} {reached.length === 1 ? "place" : "places"} so far · {fmt(total)} children ·
+              always free for the children
+            </p>
+            <div className="hero-ctas">
+              <a href="#places" className="btn btn--primary">See where we&apos;ve been</a>
+              <Link href="/support" className="btn btn--light">Support the mission</Link>
+            </div>
+          </div>
+          {collage.length > 0 && (
+            <div className={`impact-hero__collage n${collage.length}`} aria-hidden>
+              {collage.map((u) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={u} src={u} alt="" />
+              ))}
+            </div>
+          )}
+        </div>
       </PageHero>
+
+      <section className="section" id="places">
+        <div className="container">
+          <div className="section-head">
+            <span className="eyebrow">Where we&apos;ve been</span>
+            <h2>Every place we&apos;ve taken the robots</h2>
+            <p>Hover over a place to see the day — click to see the full story, the location and the home itself.</p>
+          </div>
+          <PlaceCards
+            places={reached.map((v) => ({
+              slug: v.slug!,
+              place: v.place,
+              dateText: v.dateText,
+              childrenCount: v.childrenCount,
+              media: v.photos,
+            }))}
+            next={upcoming ? { place: upcoming.place, summary: upcoming.summary } : null}
+          />
+        </div>
+      </section>
 
       <MissionBand
         total={total}
@@ -67,31 +111,6 @@ export default async function ImpactPage() {
         latest={latest}
         journey={journey}
       />
-
-      <section className="section">
-        <div className="container" style={{ maxWidth: 820 }}>
-          <div>
-            <span className="eyebrow">Robot Visits</span>
-            <h2>Hands-on robotics, brought to the neighbourhood</h2>
-            <p>
-              Each visit brings working robots, hands-on stations, and a demo
-              children can touch, drive, and ask questions about. The aim is
-              simple: spark the moment a child realises they could build this
-              too.
-            </p>
-            <p>
-              So far we&apos;ve reached <strong>{fmt(total)} children</strong>{" "}
-              across {reached.length} visit{reached.length === 1 ? "" : "s"}.
-              We&apos;re building toward{" "}
-              <strong>{fmt(CHILDREN_GOAL)}+ children</strong> reached through
-              community visits.
-            </p>
-            <Link className="btn btn--primary" href="/partner">
-              Sponsor a visit
-            </Link>
-          </div>
-        </div>
-      </section>
 
       <section className="section section--alt">
         <div className="container">
@@ -107,27 +126,6 @@ export default async function ImpactPage() {
             label="Community visit"
             moreLabel="See the full album"
           />
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container">
-          <div className="section-head">
-            <span className="eyebrow">Visit Log</span>
-            <h2>Where we&apos;ve been</h2>
-          </div>
-          <div className="timeline">
-            {visits.map((v) => (
-              <div className="timeline-item" key={v.label}>
-                <div className="when">
-                  {v.dateText || v.label}
-                  {v.childrenCount ? ` · ${fmt(v.childrenCount)} children` : ""}
-                </div>
-                <h3>{v.place}</h3>
-                <p>{v.summary}</p>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 

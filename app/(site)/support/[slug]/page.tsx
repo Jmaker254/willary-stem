@@ -5,6 +5,8 @@ import DonateForm from "@/components/forms/DonateForm";
 import { CampaignProgress } from "@/components/site/CampaignCard";
 import SupportersWall from "@/components/site/SupportersWall";
 import CampaignVisual from "@/components/site/CampaignVisual";
+import PromoVideo from "@/components/site/PromoVideo";
+import GiveAnywhere from "@/components/site/GiveAnywhere";
 import { formatKes } from "@/lib/money";
 import { getSettings } from "@/lib/content";
 import { getCampaign, getCampaigns, getSupporters, donateConfig } from "@/lib/donations";
@@ -13,7 +15,7 @@ import { waHref } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ item?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -27,8 +29,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function CampaignPage({ params }: Props) {
+export default async function CampaignPage({ params, searchParams }: Props) {
   const { slug } = await params;
+  const { item } = await searchParams;
   const c = await getCampaign(slug);
   if (!c) notFound();
   const [settings, open, supporters] = await Promise.all([
@@ -39,6 +42,10 @@ export default async function CampaignPage({ params }: Props) {
   const cfg = donateConfig(settings);
   const active = open.filter((x) => x.status === "ACTIVE");
   const gallery = c.images.filter((u) => !/\.(mp4|webm|mov)$/i.test(u));
+  const usd = (kes: number) => (cfg.usdRate ? `≈ $${Math.round(kes / cfg.usdRate).toLocaleString("en-US")}` : "");
+  const open_ = c.status === "ACTIVE";
+  const coverHref = (it: string) => `/support/${c.slug}?item=${encodeURIComponent(it)}#give`;
+  const listTotal = c.needs.reduce((s, n) => s + (n.priceKes ?? 0), 0);
 
   return (
     <>
@@ -54,6 +61,16 @@ export default async function CampaignPage({ params }: Props) {
             <h1>{c.title}</h1>
             <p className="camp-hero__summary">{c.summary}</p>
             <CampaignProgress c={c} big />
+            {cfg.usdRate > 0 && (
+              <p className="camp-usd">
+                Goal {formatKes(c.goalKes)} <span>({usd(c.goalKes)})</span>
+                {c.raisedKes > 0 && (
+                  <>
+                    {" "}· raised {formatKes(c.raisedKes)} <span>({usd(c.raisedKes)})</span>
+                  </>
+                )}
+              </p>
+            )}
             {c.status === "ACTIVE" ? (
               <a href="#give" className="btn btn--primary">Support this goal</a>
             ) : (
@@ -63,11 +80,33 @@ export default async function CampaignPage({ params }: Props) {
         </div>
       </section>
 
-      {c.needs.length > 0 && (
+      {(c.productName || c.productUrl || c.videoUrl) && (
         <section className="section">
-          <div className="container" style={{ maxWidth: 820 }}>
-            <span className="eyebrow">The shopping list</span>
-            <h2>What we need</h2>
+          <div className={`container machine${c.videoUrl ? "" : " machine--solo"}`}>
+            {c.videoUrl && <PromoVideo src={c.videoUrl} title={c.productName ?? c.title} poster={c.imageUrl} />}
+            <div className="machine__info">
+              <span className="eyebrow">Exactly what we&apos;re buying</span>
+              <h2>{c.productName ?? c.title}</h2>
+              <p>
+                This is the exact item your gift goes towards. Check its specs and current price on the seller&apos;s
+                own shop — we&apos;ll post photos once it&apos;s in the lab with the children.
+              </p>
+              {c.productUrl && (
+                <a className="btn btn--ghost" href={c.productUrl} target="_blank" rel="noopener noreferrer nofollow">
+                  See it on the seller&apos;s shop ↗
+                </a>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {c.needs.length > 0 && (
+        <section className="section section--alt">
+          <div className="container" style={{ maxWidth: 880 }}>
+            <span className="eyebrow">Where every shilling goes</span>
+            <h2>The full cost, line by line</h2>
+            <p>Cover the whole goal, or pick one line — the machine, the materials or getting it here.</p>
             <ul className="needs">
               {c.needs.map((n, i) => (
                 <li key={i} className={`need${n.done ? " is-done" : ""}`} style={{ ["--i" as string]: i }}>
@@ -76,14 +115,22 @@ export default async function CampaignPage({ params }: Props) {
                     {n.item}
                     {n.done && <span className="need__got">Got it — thank you!</span>}
                   </span>
-                  <span className="need__price">{n.priceKes ? formatKes(n.priceKes) : "—"}</span>
+                  <span className="need__price">
+                    {n.priceKes ? formatKes(n.priceKes) : "—"}
+                    {n.priceKes && cfg.usdRate > 0 && <small>{usd(n.priceKes)}</small>}
+                  </span>
+                  {open_ && !n.done && n.priceKes && (
+                    <Link className="need__cover" href={coverHref(n.item)}>
+                      Cover this
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
-            {c.needs.some((n) => n.priceKes) && (
+            {listTotal > 0 && (
               <p className="needs__total">
-                Total{" "}
-                <strong>{formatKes(c.needs.reduce((s, n) => s + (n.priceKes ?? 0), 0))}</strong>
+                Total <strong>{formatKes(listTotal)}</strong>
+                {cfg.usdRate > 0 && <> ({usd(listTotal)})</>}
                 {c.needs.some((n) => n.done) && (
                   <>
                     {" "}· still needed{" "}
@@ -91,6 +138,9 @@ export default async function CampaignPage({ params }: Props) {
                   </>
                 )}
               </p>
+            )}
+            {cfg.usdRate > 0 && (
+              <p className="form-note">Dollar amounts are approximate, at about KES {cfg.usdRate} to $1.</p>
             )}
           </div>
         </section>
@@ -117,10 +167,17 @@ export default async function CampaignPage({ params }: Props) {
           <div className="container" style={{ maxWidth: 680 }}>
             <span className="eyebrow">Give</span>
             <h2>Support “{c.title}”</h2>
+            <GiveAnywhere cfg={cfg} />
             <DonateForm
-              campaigns={active.map((x) => ({ id: x.id, title: x.title }))}
+              key={item ?? ""}
+              campaigns={active.map((x) => ({ id: x.id, title: x.title, needs: x.needs.filter((n) => !n.done) }))}
               initialCampaignId={c.id}
+              initialNeedItem={item}
               mpesaNumber={cfg.mpesaNumber}
+              mpesaIntl={cfg.mpesaIntl}
+              crowdfundUrl={cfg.crowdfundUrl}
+              crowdfundLabel={cfg.crowdfundLabel}
+              usdRate={cfg.usdRate}
               mpesaName={cfg.mpesaName}
               paypalUrl={cfg.paypalUrl}
               bankDetails={cfg.bankDetails}

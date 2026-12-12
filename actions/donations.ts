@@ -10,20 +10,22 @@ import { getSettings } from "@/lib/content";
 import { parseMpesaMessage } from "@/lib/mpesa-message";
 import { type FormState, ok, fail } from "@/lib/form";
 import { formatKes } from "@/lib/money";
+import { parseNeeds } from "@/lib/needs";
 
 const MAX_AGE_MS = 14 * 24 * 60 * 60_000; // an M-Pesa message older than 2 weeks is suspicious
 const BUFFER_MS = 5 * 60_000;
 
 const base = z.object({
   campaignId: z.string().trim().max(40).optional().default(""),
-  method: z.enum(["MPESA", "PAYPAL", "BANK"]),
+  method: z.enum(["MPESA", "PAYPAL", "BANK", "TRANSFER"]),
+  needItem: z.string().trim().max(200).optional().default(""),
   name: z.string().trim().min(2, "Enter your name.").max(120),
   email: z.string().trim().toLowerCase().email("Enter a valid email address.").max(200),
   phone: z.string().trim().max(30).optional().default(""),
   anonymous: z.coerce.boolean().default(false),
   message: z.string().trim().max(500, "Keep the message under 500 characters.").optional().default(""),
   amount: z.coerce.number().int("Whole numbers only.").min(0).max(100_000_000).optional(),
-  currency: z.enum(["KES", "USD", "EUR", "GBP"]).default("KES"),
+  currency: z.enum(["KES", "USD", "ZAR", "EUR", "GBP"]).default("KES"),
   mpesaMessage: z.string().trim().max(1000).optional().default(""),
   reference: z.string().trim().max(120).optional().default(""),
 });
@@ -56,6 +58,9 @@ export async function submitDonation(_prev: FormState, fd: FormData): Promise<Fo
     ? await prisma.campaign.findFirst({ where: { id: d.campaignId, published: true } })
     : null;
   if (d.campaignId && !campaign) return fail("That fundraising goal is no longer available. Please pick another.");
+  // Only accept a "cover this item" choice that really is on the goal's list.
+  const needItem =
+    campaign && d.needItem && parseNeeds(campaign.needs).some((n) => n.item === d.needItem) ? d.needItem : null;
 
   let amount = d.amount ?? 0;
   let currency = d.currency;
@@ -104,6 +109,7 @@ export async function submitDonation(_prev: FormState, fd: FormData): Promise<Fo
       anonymous: d.anonymous,
       message: d.message || null,
       method: d.method,
+      needItem,
       amount,
       currency,
       mpesaCode,
@@ -114,9 +120,9 @@ export async function submitDonation(_prev: FormState, fd: FormData): Promise<Fo
   });
 
   const settings = await getSettings();
-  const what = campaign ? campaign.title : "Where it's needed most";
+  const what = campaign ? `${campaign.title}${needItem ? ` — ${needItem}` : ""}` : "Where it's needed most";
   const shown = currency === "KES" ? formatKes(amount) : `${currency} ${amount.toLocaleString("en-KE")}`;
-  const methodLabel = { MPESA: "M-Pesa", PAYPAL: "PayPal", BANK: "Bank transfer" }[d.method];
+  const methodLabel = { MPESA: "M-Pesa", PAYPAL: "PayPal", BANK: "Bank transfer", TRANSFER: "money transfer to M-Pesa" }[d.method];
 
   await sendNotification(
     `Donation to confirm — ${shown} via ${methodLabel} — ${d.name}`,

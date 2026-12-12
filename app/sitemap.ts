@@ -3,6 +3,7 @@ import {
   getPostSlugs,
   getProductSlugs,
   getProductCategorySlugs,
+  getCommunityVisits,
 } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 import { academyAbsolute, iotAbsolute, shopAbsolute } from "@/lib/sites";
@@ -46,6 +47,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: iotAbsolute("/"), lastModified: now, changeFrequency: "monthly", priority: 0.85 },
     { url: iotAbsolute("/quote"), lastModified: now, changeFrequency: "monthly", priority: 0.7 },
   );
+
+  try {
+    for (const v of await getCommunityVisits()) {
+      if (v.childrenCount && v.slug)
+        entries.push({ url: `${SITE_URL}/impact/${v.slug}`, lastModified: now, changeFrequency: "monthly", priority: 0.5 });
+    }
+  } catch {
+    /* visits optional */
+  }
 
   try {
     const slugs = await getPostSlugs();

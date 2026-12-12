@@ -7,21 +7,40 @@ import { IDLE } from "@/lib/form";
 import SubmitButton from "./SubmitButton";
 import FormMessage from "./FormMessage";
 
-type Method = "MPESA" | "PAYPAL" | "BANK" | "ITEMS";
+type Method = "MPESA" | "TRANSFER" | "CROWDFUND" | "PAYPAL" | "BANK" | "ITEMS";
+
+export interface DonateNeed {
+  item: string;
+  priceKes: number | null;
+}
 
 export interface DonateFormProps {
-  campaigns: { id: string; title: string }[];
+  campaigns: { id: string; title: string; needs?: DonateNeed[] }[];
   initialCampaignId?: string;
+  /** Pre-select one shopping-list line ("Cover this" buttons). */
+  initialNeedItem?: string;
   mpesaNumber: string;
+  /** Same number as +254 …, for money-transfer apps abroad. */
+  mpesaIntl: string;
   mpesaName: string;
   paypalUrl: string;
   bankDetails: string;
+  crowdfundUrl: string;
+  crowdfundLabel: string;
+  /** KES per USD; 0 hides dollar hints. */
+  usdRate: number;
   itemsWhatsapp: string;
   itemsEmail: string;
 }
 
 const KES_AMOUNTS = [500, 1000, 2500, 5000, 10000];
-const USD_AMOUNTS = [10, 25, 50, 100];
+const FX_AMOUNTS: Record<string, number[]> = {
+  USD: [10, 25, 50, 100],
+  ZAR: [200, 500, 1000, 2000],
+  GBP: [10, 25, 50, 100],
+  EUR: [10, 25, 50, 100],
+};
+const SYMBOL: Record<string, string> = { USD: "$", ZAR: "R", GBP: "£", EUR: "€", KES: "KES " };
 
 /** paypal.me links accept an amount suffix: paypal.me/name/25USD */
 function paypalHref(url: string, usd: number | null): string {
@@ -29,21 +48,40 @@ function paypalHref(url: string, usd: number | null): string {
   return `${url.replace(/\/+$/, "")}/${usd}USD`;
 }
 
+const kesText = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
+
 export default function DonateForm(p: DonateFormProps) {
   const [state, action] = useActionState(submitDonation, IDLE);
-  const methods: { key: Method; label: string; icon: string }[] = [
-    ...(p.mpesaNumber ? [{ key: "MPESA" as const, label: "M-Pesa", icon: "📱" }] : []),
-    ...(p.paypalUrl ? [{ key: "PAYPAL" as const, label: "PayPal / card", icon: "🌍" }] : []),
+  const methods: { key: Method; label: string; icon: string; soon?: boolean }[] = [
+    ...(p.mpesaNumber ? [{ key: "MPESA" as const, label: "M-Pesa (Kenya)", icon: "📱" }] : []),
+    ...(p.mpesaIntl ? [{ key: "TRANSFER" as const, label: "From abroad", icon: "🌍" }] : []),
+    ...(p.crowdfundUrl ? [{ key: "CROWDFUND" as const, label: "Card / fundraiser", icon: "💳" }] : []),
+    { key: "PAYPAL" as const, label: "PayPal", icon: "🅿️", soon: !p.paypalUrl },
     ...(p.bankDetails ? [{ key: "BANK" as const, label: "Bank transfer", icon: "🏦" }] : []),
-    { key: "ITEMS", label: "Give items", icon: "📦" },
+    { key: "ITEMS", label: "Give items / help ship", icon: "📦" },
   ];
   const [method, setMethod] = useState<Method>(methods[0].key);
-  const [kes, setKes] = useState<number | null>(1000);
-  const [usd, setUsd] = useState<number | null>(25);
   const [campaignId, setCampaignId] = useState(p.initialCampaignId ?? "");
+  const needsOf = (id: string) => (p.campaigns.find((c) => c.id === id)?.needs ?? []).filter((n) => n.priceKes);
+  const startNeed = needsOf(p.initialCampaignId ?? "").find((n) => n.item === p.initialNeedItem);
+  const [needItem, setNeedItem] = useState(startNeed?.item ?? "");
+  const toUsd = (kes: number) => (p.usdRate ? Math.max(1, Math.round(kes / p.usdRate)) : null);
+  const [kes, setKes] = useState<number | null>(startNeed?.priceKes ?? 1000);
+  const [currency, setCurrency] = useState("USD");
+  const [fx, setFx] = useState<number | null>(startNeed?.priceKes ? toUsd(startNeed.priceKes) : 25);
   const [vals, setVals] = useState<Record<string, string>>({});
   const fe = state.status === "error" ? state.fieldErrors ?? {} : {};
   const campaignTitle = p.campaigns.find((c) => c.id === campaignId)?.title ?? "where it's needed most";
+  const needs = needsOf(campaignId);
+
+  const pickNeed = (item: string) => {
+    setNeedItem(item);
+    const n = needs.find((x) => x.item === item);
+    if (n?.priceKes) {
+      setKes(n.priceKes);
+      if (currency === "USD") setFx(toUsd(n.priceKes));
+    }
+  };
 
   if (state.status === "ok") {
     return (
@@ -69,6 +107,14 @@ export default function DonateForm(p: DonateFormProps) {
   }
 
   const isKes = method === "MPESA" || method === "BANK";
+  const isFx = method === "TRANSFER" || method === "PAYPAL";
+  const fxCurrency = method === "PAYPAL" ? "USD" : currency;
+  const amounts = isKes ? KES_AMOUNTS : FX_AMOUNTS[fxCurrency];
+  const value = isKes ? kes : fx;
+  const setValue = (n: number | null) => (isKes ? setKes(n) : setFx(n));
+  const usdHint = isKes && kes && p.usdRate ? `≈ $${toUsd(kes)!.toLocaleString("en-US")}` : "";
+  const kesHint = isFx && fxCurrency === "USD" && fx && p.usdRate ? `≈ ${kesText(Math.round(fx * p.usdRate))}` : "";
+  const recordable = method === "MPESA" || method === "TRANSFER" || method === "BANK" || (method === "PAYPAL" && !!p.paypalUrl);
 
   return (
     <form
@@ -87,17 +133,59 @@ export default function DonateForm(p: DonateFormProps) {
         </label>
       </div>
       <input type="hidden" name="method" value={method} />
+      <input type="hidden" name="needItem" value={needItem} />
 
       {/* 1 — what */}
       <div className="field">
         <label htmlFor="dn-campaign">I&apos;d like to support</label>
-        <select id="dn-campaign" name="campaignId" value={campaignId} onChange={(e) => setCampaignId(e.target.value)}>
+        <select
+          id="dn-campaign"
+          name="campaignId"
+          value={campaignId}
+          onChange={(e) => {
+            setCampaignId(e.target.value);
+            setNeedItem("");
+          }}
+        >
           <option value="">Where it&apos;s needed most</option>
           {p.campaigns.map((c) => (
             <option key={c.id} value={c.id}>{c.title}</option>
           ))}
         </select>
       </div>
+
+      {needs.length > 0 && (
+        <div className="field">
+          <span className="field-label">Cover something specific? (optional)</span>
+          <div className="donate-needs" role="radiogroup">
+            <button
+              type="button"
+              role="radio"
+              aria-checked={!needItem}
+              className={`donate-need${!needItem ? " is-on" : ""}`}
+              onClick={() => setNeedItem("")}
+            >
+              Anything towards the goal
+            </button>
+            {needs.map((n) => (
+              <button
+                key={n.item}
+                type="button"
+                role="radio"
+                aria-checked={needItem === n.item}
+                className={`donate-need${needItem === n.item ? " is-on" : ""}`}
+                onClick={() => pickNeed(n.item)}
+              >
+                <span>{n.item}</span>
+                <small>
+                  {kesText(n.priceKes!)}
+                  {p.usdRate ? ` · ≈ $${toUsd(n.priceKes!)!.toLocaleString("en-US")}` : ""}
+                </small>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* 2 — how */}
       <div className="field">
@@ -109,52 +197,111 @@ export default function DonateForm(p: DonateFormProps) {
               type="button"
               role="tab"
               aria-selected={method === m.key}
-              className={`donate-method${method === m.key ? " is-on" : ""}`}
+              className={`donate-method${method === m.key ? " is-on" : ""}${m.soon ? " is-soon" : ""}`}
               onClick={() => setMethod(m.key)}
             >
               <span aria-hidden>{m.icon}</span> {m.label}
+              {m.soon && <em className="donate-soon">Coming soon</em>}
             </button>
           ))}
         </div>
       </div>
 
-      {method === "ITEMS" ? (
+      {method === "ITEMS" && (
         <div className="donate-panel">
           <p>
-            Have a 3D printer, laptop, tools, components or kits you could give? Items are as
-            valuable as money. Tell us what you have and we&apos;ll arrange collection in Nairobi.
+            Have a 3D printer, laptop, tools, components or kits you could give? Items are as valuable as money — and
+            so is help with <strong>shipping</strong>: if you can bring or courier something to Nairobi, or have a
+            shipping account, tell us. We&apos;ll arrange collection.
           </p>
           <div className="donate-actions">
             <a
               className="btn btn--primary"
-              href={`${p.itemsWhatsapp}${encodeURIComponent(` I'd like to donate items towards ${campaignTitle}.`)}`}
+              href={`${p.itemsWhatsapp}${encodeURIComponent(` I'd like to help with items or shipping for ${campaignTitle}.`)}`}
               target="_blank"
               rel="noopener noreferrer"
             >
               WhatsApp us
             </a>
-            <a className="btn btn--ghost" href={`mailto:${p.itemsEmail}?subject=${encodeURIComponent("Donating items")}`}>
+            <a className="btn btn--ghost" href={`mailto:${p.itemsEmail}?subject=${encodeURIComponent("Donating items / shipping")}`}>
               Email {p.itemsEmail}
             </a>
           </div>
         </div>
-      ) : (
+      )}
+
+      {method === "CROWDFUND" && (
+        <div className="donate-panel">
+          <p>
+            You can also give through our fundraiser on <strong>{p.crowdfundLabel}</strong> — every gift there goes to
+            the same mission{campaignId ? <> and we&apos;ll put it towards <strong>{campaignTitle}</strong></> : null}.
+          </p>
+          <a className="btn btn--primary" href={p.crowdfundUrl} target="_blank" rel="noopener noreferrer">
+            Give on {p.crowdfundLabel} ↗
+          </a>
+        </div>
+      )}
+
+      {method === "PAYPAL" && !p.paypalUrl && (
+        <div className="donate-panel">
+          <p>
+            <strong>PayPal is coming soon.</strong> Until then, supporters outside Kenya can give with a money-transfer
+            app straight to our M-Pesa
+            {p.mpesaIntl ? " (see “From abroad”)" : ""}
+            {p.crowdfundUrl ? <> or through our {p.crowdfundLabel} page</> : null}.
+          </p>
+          <div className="donate-actions">
+            {p.mpesaIntl && (
+              <button type="button" className="btn btn--primary" onClick={() => setMethod("TRANSFER")}>
+                Give from abroad
+              </button>
+            )}
+            {p.crowdfundUrl && (
+              <a className="btn btn--ghost" href={p.crowdfundUrl} target="_blank" rel="noopener noreferrer">
+                {p.crowdfundLabel} ↗
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+
+      {recordable && (
         <>
           {/* amount */}
           <div className="field">
-            <span className="field-label">Amount {isKes ? "(KES)" : "(USD)"}</span>
+            <div className="donate-amount-head">
+              <span className="field-label">
+                Amount {isKes ? "(KES)" : `(${fxCurrency})`}
+              </span>
+              {method === "TRANSFER" && (
+                <select
+                  aria-label="Currency"
+                  className="donate-currency"
+                  value={currency}
+                  onChange={(e) => {
+                    setCurrency(e.target.value);
+                    setFx(FX_AMOUNTS[e.target.value][1]);
+                  }}
+                >
+                  <option value="USD">US dollars (USD)</option>
+                  <option value="ZAR">SA rand (ZAR)</option>
+                  <option value="GBP">British pounds (GBP)</option>
+                  <option value="EUR">Euros (EUR)</option>
+                </select>
+              )}
+            </div>
             <div className="donate-amounts">
-              {(isKes ? KES_AMOUNTS : USD_AMOUNTS).map((a) => {
-                const on = (isKes ? kes : usd) === a;
+              {amounts.map((a) => {
+                const on = value === a;
                 return (
                   <button
                     key={a}
                     type="button"
                     className={`donate-amount${on ? " is-on" : ""}`}
                     aria-pressed={on}
-                    onClick={() => (isKes ? setKes(a) : setUsd(a))}
+                    onClick={() => setValue(a)}
                   >
-                    {isKes ? a.toLocaleString("en-KE") : `$${a}`}
+                    {isKes ? a.toLocaleString("en-KE") : `${SYMBOL[fxCurrency]}${a.toLocaleString("en-US")}`}
                   </button>
                 );
               })}
@@ -165,18 +312,15 @@ export default function DonateForm(p: DonateFormProps) {
                 inputMode="numeric"
                 placeholder="Other"
                 aria-label="Other amount"
-                value={(isKes ? kes : usd) && !(isKes ? KES_AMOUNTS : USD_AMOUNTS).includes((isKes ? kes : usd)!) ? (isKes ? kes : usd)! : ""}
-                onChange={(e) => {
-                  const n = e.target.value ? Math.max(0, Math.round(Number(e.target.value))) : null;
-                  if (isKes) setKes(n);
-                  else setUsd(n);
-                }}
+                value={value && !amounts.includes(value) ? value : ""}
+                onChange={(e) => setValue(e.target.value ? Math.max(0, Math.round(Number(e.target.value))) : null)}
               />
             </div>
+            {(usdHint || kesHint) && <p className="form-note">{usdHint || kesHint} (approximate)</p>}
             {method !== "MPESA" && (
               <>
-                <input type="hidden" name="amount" value={(isKes ? kes : usd) ?? ""} />
-                <input type="hidden" name="currency" value={isKes ? "KES" : "USD"} />
+                <input type="hidden" name="amount" value={value ?? ""} />
+                <input type="hidden" name="currency" value={isKes ? "KES" : fxCurrency} />
               </>
             )}
             {fe.amount && <p className="field-error">{fe.amount}</p>}
@@ -189,7 +333,7 @@ export default function DonateForm(p: DonateFormProps) {
                   Open M-Pesa → <strong>Send Money</strong>
                 </li>
                 <li>
-                  Send <strong>{kes ? `KES ${kes.toLocaleString("en-KE")}` : "any amount"}</strong> to{" "}
+                  Send <strong>{kes ? kesText(kes) : "any amount"}</strong> to{" "}
                   <strong className="donate-number">{p.mpesaNumber}</strong>
                   {p.mpesaName && <> ({p.mpesaName})</>}
                 </li>
@@ -210,13 +354,44 @@ export default function DonateForm(p: DonateFormProps) {
             </div>
           )}
 
-          {method === "PAYPAL" && (
+          {method === "TRANSFER" && (
             <div className="donate-panel">
               <p>
-                PayPal works from anywhere in the world — pay with your PayPal balance or a debit/credit card.
+                <strong>Outside Kenya?</strong> Money-transfer apps can send straight to our M-Pesa — from South Africa,
+                the UK, the US, Europe and many other countries.
               </p>
-              <a className="btn btn--primary" href={paypalHref(p.paypalUrl, usd)} target="_blank" rel="noopener noreferrer">
-                Give {usd ? `$${usd}` : ""} with PayPal ↗
+              <ol className="donate-steps">
+                <li>
+                  Open a money-transfer app that pays out to <strong>M-Pesa in Kenya</strong> — for example{" "}
+                  <strong>WorldRemit</strong>, <strong>Remitly</strong> or <strong>Sendwave</strong>.
+                </li>
+                <li>
+                  Choose <strong>Kenya</strong> → <strong>Mobile money / M-Pesa</strong>.
+                </li>
+                <li>
+                  Recipient number: <strong className="donate-number">{p.mpesaIntl}</strong>
+                  {p.mpesaName && (
+                    <>
+                      {" "}
+                      — name <strong>{p.mpesaName}</strong> (it must match)
+                    </>
+                  )}
+                </li>
+                <li>Send the amount — the app shows its fee and exchange rate before you pay.</li>
+                <li>Fill in the amount and the app&apos;s transfer reference below so we can match it and thank you.</li>
+              </ol>
+              <div className="field">
+                <label htmlFor="dn-ref">Transfer reference and app (e.g. “Remitly 12345678”)</label>
+                <input id="dn-ref" name="reference" required defaultValue={vals.reference} />
+              </div>
+            </div>
+          )}
+
+          {method === "PAYPAL" && p.paypalUrl && (
+            <div className="donate-panel">
+              <p>PayPal works from anywhere in the world — pay with your PayPal balance or a debit/credit card.</p>
+              <a className="btn btn--primary" href={paypalHref(p.paypalUrl, fx)} target="_blank" rel="noopener noreferrer">
+                Give {fx ? `$${fx}` : ""} with PayPal ↗
               </a>
               <p className="form-note" style={{ marginTop: 12 }}>
                 After paying, fill in your details below so we can match your gift and thank you.
@@ -231,9 +406,7 @@ export default function DonateForm(p: DonateFormProps) {
           {method === "BANK" && (
             <div className="donate-panel">
               <pre className="donate-bank">{p.bankDetails}</pre>
-              <p className="form-note">
-                After the transfer, fill in your details below so we can match your gift and thank you.
-              </p>
+              <p className="form-note">After the transfer, fill in your details below so we can match your gift and thank you.</p>
               <div className="field">
                 <label htmlFor="dn-ref">Transfer reference (optional)</label>
                 <input id="dn-ref" name="reference" defaultValue={vals.reference} />

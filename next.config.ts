@@ -37,7 +37,7 @@ const CSP = [
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
-  "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://challenges.cloudflare.com",
+  "frame-src https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://challenges.cloudflare.com",
   "connect-src 'self' https://challenges.cloudflare.com https://*.blob.vercel-storage.com https://vercel.com",
   "worker-src 'self' blob:",
   "object-src 'none'",

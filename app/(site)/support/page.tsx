@@ -4,6 +4,7 @@ import PageHero from "@/components/site/PageHero";
 import CampaignCard from "@/components/site/CampaignCard";
 import SupportersWall from "@/components/site/SupportersWall";
 import DonateForm from "@/components/forms/DonateForm";
+import GiveAnywhere from "@/components/site/GiveAnywhere";
 import { getSettings, getPageImages, getChildrenReached, CHILDREN_GOAL } from "@/lib/content";
 import { getCampaigns, getSupporters, donateConfig } from "@/lib/donations";
 import { waHref } from "@/lib/whatsapp";
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   title: "Support Our Mission",
   alternates: { canonical: "/support" },
   description:
-    "Help bring hands-on robotics and STEM to children in Kenya. Give by M-Pesa, PayPal, card or bank transfer — or donate equipment — towards a specific goal or where it's needed most.",
+    "Help bring hands-on robotics and STEM to children in Kenya. Give by M-Pesa (in Kenya or from abroad), card or bank transfer — or donate equipment — towards a specific goal or where it's needed most.",
 };
 
 export default async function SupportPage() {
@@ -102,9 +103,14 @@ export default async function SupportPage() {
               Choose a goal (or leave it to us), pick how you&apos;d like to pay, and we&apos;ll email you a
               thank-you once your gift is confirmed.
             </p>
+            <GiveAnywhere cfg={cfg} />
             <DonateForm
-              campaigns={open.map((c) => ({ id: c.id, title: c.title }))}
+              campaigns={open.map((c) => ({ id: c.id, title: c.title, needs: c.needs.filter((n) => !n.done) }))}
               mpesaNumber={cfg.mpesaNumber}
+              mpesaIntl={cfg.mpesaIntl}
+              crowdfundUrl={cfg.crowdfundUrl}
+              crowdfundLabel={cfg.crowdfundLabel}
+              usdRate={cfg.usdRate}
               mpesaName={cfg.mpesaName}
               paypalUrl={cfg.paypalUrl}
               bankDetails={cfg.bankDetails}
@@ -173,10 +179,25 @@ export default async function SupportPage() {
           <details>
             <summary>I&apos;m outside Kenya — how can I give?</summary>
             <p>
+              {cfg.mpesaIntl && (
+                <>
+                  Use a money-transfer app such as WorldRemit, Remitly or Sendwave and send to our M-Pesa number{" "}
+                  <strong>{cfg.mpesaIntl}</strong>
+                  {cfg.mpesaName && <> ({cfg.mpesaName})</>} — it works from South Africa, the UK, the US, Europe and
+                  many more countries, in your own currency. Choose “From abroad” in the form for step-by-step help.{" "}
+                </>
+              )}
+              {cfg.crowdfundUrl && (
+                <>
+                  You can also give by card through{" "}
+                  <a href={cfg.crowdfundUrl} target="_blank" rel="noopener noreferrer">{cfg.crowdfundLabel}</a>.{" "}
+                </>
+              )}
               {cfg.paypalUrl
-                ? "Use PayPal — it accepts PayPal balance and most debit and credit cards worldwide."
-                : "Email us and we'll share the easiest option for your country."}{" "}
-              Bank transfers are welcome too.
+                ? "PayPal works too — balance or most debit and credit cards worldwide."
+                : "PayPal is coming soon."}{" "}
+              Not sure? Email <a href={`mailto:${settings.emailPartners}`}>{settings.emailPartners}</a> and we&apos;ll
+              share the easiest option for your country.
             </p>
           </details>
           <details>

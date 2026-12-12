@@ -50,6 +50,9 @@ export const SETTING_KEYS = [
   "donateMpesaName",
   "donatePaypalUrl",
   "donateBankDetails",
+  "donateCrowdfundUrl",
+  "donateCrowdfundLabel",
+  "donateUsdRate",
   "academyFaq",
   "classFeeKes",
   "shopSalePercent",
@@ -102,6 +105,9 @@ export async function getSettings(): Promise<SiteSettings> {
       donateMpesaName: get("donateMpesaName", base.donateMpesaName),
       donatePaypalUrl: get("donatePaypalUrl", base.donatePaypalUrl),
       donateBankDetails: get("donateBankDetails", base.donateBankDetails),
+      donateCrowdfundUrl: get("donateCrowdfundUrl", base.donateCrowdfundUrl),
+      donateCrowdfundLabel: get("donateCrowdfundLabel", base.donateCrowdfundLabel),
+      donateUsdRate: get("donateUsdRate", base.donateUsdRate),
       academyFaq: get("academyFaq", base.academyFaq),
       classFeeKes: get("classFeeKes", base.classFeeKes),
       shopSalePercent: get("shopSalePercent", base.shopSalePercent),
@@ -245,9 +251,27 @@ export async function getCommunityVisits(): Promise<CommunityVisit[]> {
         photos: r.photos ?? [],
         albumUrl: r.albumUrl,
         order: r.order,
-      }));
+        address: r.address,
+        mapsUrl: httpUrl(r.mapsUrl),
+        websiteUrl: httpUrl(r.websiteUrl),
+      })).map(withSlug);
   } catch {}
-  return [...fx.VISITS].sort((a, b) => a.order - b.order);
+  return [...fx.VISITS].sort((a, b) => a.order - b.order).map(withSlug);
+}
+
+const httpUrl = (u: string | null) => (u && /^https?:\/\//i.test(u) ? u : null);
+
+/** "Happy Life Children's Home" → "happy-life-childrens-home"; numbered if two places share a name. */
+function withSlug(v: CommunityVisit, i: number, all: CommunityVisit[]): CommunityVisit {
+  const base = (s: string) =>
+    s.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "visit";
+  const mine = base(v.place);
+  const before = all.slice(0, i).filter((x) => base(x.place) === mine).length;
+  return { ...v, slug: before ? `${mine}-${before + 1}` : mine };
+}
+
+export async function getCommunityVisit(slug: string): Promise<CommunityVisit | null> {
+  return (await getCommunityVisits()).find((v) => v.slug === slug) ?? null;
 }
 
 export async function getSchools(): Promise<School[]> {

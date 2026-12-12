@@ -9,7 +9,7 @@ import { waHref } from "@/lib/whatsapp";
 import { confirmDonation, rejectDonation, reopenDonation, deleteDonation } from "@/actions/admin/donations";
 
 export const dynamic = "force-dynamic";
-const METHOD: Record<string, string> = { MPESA: "M-Pesa", PAYPAL: "PayPal", BANK: "Bank transfer", OTHER: "Other" };
+const METHOD: Record<string, string> = { MPESA: "M-Pesa", PAYPAL: "PayPal", BANK: "Bank transfer", TRANSFER: "Money transfer from abroad (to M-Pesa)", OTHER: "Other" };
 
 export default async function DonationDetail({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser("VIEWER");
@@ -33,6 +33,7 @@ export default async function DonationDetail({ params }: { params: Promise<{ id:
         <table className="admin-table">
           <tbody>
             <tr><th style={{ width: 190 }}>Supporting</th><td>{d.campaign ? <Link href={`/support/${d.campaign.slug}`} target="_blank">{d.campaign.title} ↗</Link> : "Where it's needed most"}</td></tr>
+            {d.needItem && <tr><th>Item to cover</th><td>{d.needItem}</td></tr>}
             <tr><th>Method</th><td>{METHOD[d.method]}</td></tr>
             <tr><th>Amount they say they sent</th><td><strong>{shown}</strong></td></tr>
             {d.mpesaCode && <tr><th>M-Pesa code</th><td style={{ fontFamily: "monospace", fontSize: "1.05rem" }}>{d.mpesaCode}</td></tr>}

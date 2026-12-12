@@ -47,6 +47,9 @@ export const SETTINGS: SiteSettings = {
   donateMpesaName: "",
   donatePaypalUrl: "",
   donateBankDetails: "",
+  donateCrowdfundUrl: "",
+  donateCrowdfundLabel: "",
+  donateUsdRate: "129",
   academyFaq: `What ages do you teach? | Most classes are for ages 8 and up, and some are open to teens and adults. Each class shows its age range. Not sure which one fits your child? Book a free call and we'll advise.
 My child has never coded before. Is that okay? | Yes. We start from the basics and build up through hands-on projects, so beginners are welcome.
 Online or in person? | Both. Each class is marked Online, In person or Hybrid. Online classes work from anywhere in Kenya or abroad.

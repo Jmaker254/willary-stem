@@ -2,26 +2,8 @@ import "server-only";
 import { prisma } from "@/lib/db";
 import type { SiteSettings } from "@/lib/types";
 
-export interface Need {
-  item: string;
-  priceKes: number | null;
-  done: boolean;
-}
-
-/** "3D printer (Bambu A1) | 60000 | done" → { item, priceKes, done } */
-export function parseNeeds(lines: string[]): Need[] {
-  return lines
-    .map((line) => {
-      const [item = "", price = "", flag = ""] = line.split("|").map((s) => s.trim());
-      const n = parseInt(price.replace(/[^\d]/g, ""), 10);
-      return {
-        item,
-        priceKes: Number.isFinite(n) && n > 0 ? n : null,
-        done: /^(done|got|bought|yes|✓|x)$/i.test(flag),
-      };
-    })
-    .filter((n) => n.item);
-}
+import { parseNeeds, type Need } from "./needs";
+export { parseNeeds, type Need };
 
 export interface CampaignView {
   id: string;
@@ -33,6 +15,9 @@ export interface CampaignView {
   images: string[];
   needs: Need[];
   goalKes: number;
+  productName: string | null;
+  productUrl: string | null;
+  videoUrl: string | null;
   raisedKes: number;
   supporters: number;
   status: "ACTIVE" | "FUNDED" | "CLOSED";
@@ -70,6 +55,9 @@ export async function getCampaigns(opts: { includeClosed?: boolean } = {}): Prom
         images: r.images,
         needs: parseNeeds(r.needs),
         goalKes: r.goalKes,
+        productName: r.productName,
+        productUrl: r.productUrl && /^https?:\/\//i.test(r.productUrl) ? r.productUrl : null,
+        videoUrl: r.videoUrl,
         raisedKes: r.offlineRaisedKes + (s?.sum ?? 0),
         supporters: s?.count ?? 0,
         status: r.status,
@@ -123,18 +111,38 @@ export async function getSupporters(limit = 12, campaignId?: string): Promise<Su
 
 export interface DonateConfig {
   mpesaNumber: string;
+  /** The same number as +254 7XX XXX XXX, for money-transfer apps abroad (empty if not a phone number). */
+  mpesaIntl: string;
   mpesaName: string;
   paypalUrl: string;
   bankDetails: string;
+  crowdfundUrl: string;
+  crowdfundLabel: string;
+  /** KES per 1 USD (0 = don't show dollar amounts). */
+  usdRate: number;
+}
+
+/** "0712345678" / "254712345678" / "+254 712 345 678" → "+254 712 345 678"; "" if it isn't a Kenyan mobile. */
+export function intlMpesa(n: string): string {
+  const d = n.replace(/[^\d]/g, "");
+  const local = d.startsWith("254") ? d.slice(3) : d.startsWith("0") ? d.slice(1) : d;
+  if (!/^[17]\d{8}$/.test(local)) return "";
+  return `+254 ${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}`;
 }
 
 export function donateConfig(s: SiteSettings): DonateConfig {
   const mpesa = s.donateMpesaNumber.trim() || s.classPaybillNumber.trim();
+  const number = /^0+$/.test(mpesa) ? "" : mpesa; // "000000" placeholder = not set
+  const rate = Number(s.donateUsdRate.replace(/[^\d.]/g, ""));
   return {
-    mpesaNumber: /^0+$/.test(mpesa) ? "" : mpesa, // "000000" placeholder = not set
+    mpesaNumber: number,
+    mpesaIntl: intlMpesa(number),
     mpesaName: s.donateMpesaName.trim(),
     paypalUrl: /^https?:\/\//i.test(s.donatePaypalUrl.trim()) ? s.donatePaypalUrl.trim() : "",
     bankDetails: s.donateBankDetails.trim(),
+    crowdfundUrl: /^https?:\/\//i.test(s.donateCrowdfundUrl.trim()) ? s.donateCrowdfundUrl.trim() : "",
+    crowdfundLabel: s.donateCrowdfundLabel.trim() || "our fundraiser page",
+    usdRate: Number.isFinite(rate) && rate > 1 ? rate : 0,
   };
 }
 

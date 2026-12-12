@@ -123,6 +123,19 @@ export async function saveEvent(
   redirect("/admin/content/events?saved=1");
 }
 
+/** Keep only real web links (people paste "www.x.com" — add https:// for them). */
+function httpsOrNull(v: string | undefined | null): string | null {
+  const s = (v ?? "").trim();
+  if (!s) return null;
+  const withScheme = /^https?:\/\//i.test(s) ? s : `https://${s}`;
+  try {
+    const u = new URL(withScheme);
+    return u.hostname.includes(".") ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 // --------------------------------------------------------------------------
 // Community visits
 // --------------------------------------------------------------------------
@@ -143,6 +156,9 @@ export async function saveVisit(
     summary: d.summary,
     photos: splitList(d.photos),
     albumUrl: d.albumUrl ?? null,
+    address: d.address ?? null,
+    mapsUrl: httpsOrNull(d.mapsUrl),
+    websiteUrl: httpsOrNull(d.websiteUrl),
     published: d.published,
     order: d.order,
   };
@@ -498,6 +514,9 @@ export async function saveCampaign(
     images: splitList(d.images),
     needs: d.needs.split(/\r?\n/).map((l) => l.trim()).filter(Boolean),
     goalKes: d.goalKes,
+    productName: d.productName ?? null,
+    productUrl: httpsOrNull(d.productUrl),
+    videoUrl: d.videoUrl ?? null,
     offlineRaisedKes: d.offlineRaisedKes,
     status: d.status,
     featured: d.featured,

@@ -74,6 +74,9 @@ const GROUPS: { title: string; fields: [string, string, string?][] }[] = [
       ["donateMpesaName", "Name M-Pesa shows when sending (so donors can check they have the right number)"],
       ["donatePaypalUrl", "PayPal link, e.g. https://paypal.me/yourname (leave empty to hide PayPal)"],
       ["donateBankDetails", "Bank transfer details: bank, account name, account no., branch, SWIFT (leave empty to hide)", "textarea"],
+      ["donateCrowdfundUrl", "Crowdfunding page link people already give through (e.g. M-Changa / GoFundMe). Leave empty to hide"],
+      ["donateCrowdfundLabel", "Name of that crowdfunding page, e.g. M-Changa"],
+      ["donateUsdRate", "Exchange rate for showing dollar amounts: KES per 1 USD (e.g. 129)"],
     ],
   },
   {

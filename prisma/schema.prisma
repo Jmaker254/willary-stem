@@ -250,6 +250,12 @@ model CommunityVisit {
   summary       String
   photos        String[] @default([])
   albumUrl      String?
+  /// Address or place name for the map on the visit page.
+  address       String?
+  /// Exact pin: a Google Maps link (optional).
+  mapsUrl       String?
+  /// The home's / centre's own website or social page, so people can check it's real.
+  websiteUrl    String?
   published     Boolean  @default(true)
   order         Int      @default(0)
   createdAt     DateTime @default(now())
@@ -824,6 +830,11 @@ model Campaign {
   /// Shopping list, one entry per line: "Item | price KES | done"
   needs            String[]       @default([])
   goalKes          Int
+  /// The exact machine/item on the seller's site, so supporters can check it.
+  productName      String?
+  productUrl       String?
+  /// Promo video: an uploaded MP4/WebM or a YouTube/Vimeo link.
+  videoUrl         String?
   /// Money or in-kind value received outside the website (cash, cheques…).
   offlineRaisedKes Int            @default(0)
   status           CampaignStatus @default(ACTIVE)
@@ -841,6 +852,8 @@ enum DonationMethod {
   MPESA
   PAYPAL
   BANK
+  /// Money-transfer app from abroad (WorldRemit, Remitly, Sendwave…) paying out to M-Pesa.
+  TRANSFER
   OTHER
 }
 
@@ -862,6 +875,8 @@ model Donation {
   anonymous    Boolean        @default(false)
   message      String?
   method       DonationMethod
+  /// The shopping-list line they chose to cover (e.g. "Shipping to Nairobi").
+  needItem     String?
   /// What the donor says they sent, in their currency.
   amount       Int
   currency     String         @default("KES")
