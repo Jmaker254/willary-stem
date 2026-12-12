@@ -19,7 +19,7 @@ export default async function SiteLayout({
     <CartProvider>
       <Motion />
       <Announce settings={settings} />
-      <Header siteName={settings.siteName} logoUrl={settings.logoUrl || undefined} />
+      <Header siteName={settings.siteName} logoUrl={settings.logoUrl || undefined} phone={settings.phone} />
       <main>{children}</main>
       <Footer settings={settings} />
     </CartProvider>
