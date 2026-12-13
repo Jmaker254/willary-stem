@@ -13,7 +13,8 @@ import { useEffect, useRef } from "react";
 // Real site keys look like "0x4AAAA…". Anything else (a typo, a variable name pasted
 // as the value) would make Cloudflare reject every visitor, so we treat it as unset.
 const RAW_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? "";
-const SITE_KEY = /^0x[A-Za-z0-9_-]{10,}$/.test(RAW_KEY) ? RAW_KEY : undefined;
+// Site keys are ~24 characters; secret keys are 35 — a secret pasted here is rejected (and must never be public).
+const SITE_KEY = /^0x[A-Za-z0-9_-]{10,30}$/.test(RAW_KEY) ? RAW_KEY : undefined;
 const SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
 interface TurnstileApi {

@@ -15,7 +15,10 @@ export const HUMAN_FAIL = "Please complete the “I'm human” check above the b
 const looksLikeKey = (v?: string) => /^0x[A-Za-z0-9_-]{10,}$/.test(v?.trim() ?? "");
 
 export function humanCheckEnabled(): boolean {
-  const on = looksLikeKey(process.env.TURNSTILE_SECRET_KEY) && looksLikeKey(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
+  const site = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? "";
+  const secret = process.env.TURNSTILE_SECRET_KEY?.trim() ?? "";
+  // A secret-length value in the public site-key slot (or the same value in both) is a mix-up.
+  const on = looksLikeKey(secret) && looksLikeKey(site) && site.length <= 30 && site !== secret;
   if (!on && (process.env.TURNSTILE_SECRET_KEY || process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY))
     console.warn("[turnstile] keys are set but don't look valid (should start with 0x) — human check is OFF");
   return on;
