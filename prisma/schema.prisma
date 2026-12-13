@@ -187,6 +187,14 @@ model Subscriber {
   @@index([status])
 }
 
+/// An email address whose owner proved they can read it (clicked a confirm link).
+model VerifiedEmail {
+  email      String   @id
+  verifiedAt DateTime @default(now())
+  /// Where they confirmed: newsletter, booking, contact, …
+  via        String?
+}
+
 // ---------------------------------------------------------------------------
 // Editable site content (mini-CMS)
 // ---------------------------------------------------------------------------

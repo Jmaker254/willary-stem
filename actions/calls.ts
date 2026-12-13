@@ -1,5 +1,7 @@
 "use server";
 
+import { markVerified } from "@/lib/email-verify";
+import { emailProblem } from "@/lib/email-check";
 import { verifyHuman, HUMAN_FAIL } from "@/lib/turnstile";
 import crypto from "node:crypto";
 import { z } from "zod";
@@ -53,6 +55,8 @@ export async function requestCall(_prev: FormState, fd: FormData): Promise<FormS
   const parsed = schema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return fail(CHECK, fieldErrors(parsed.error));
   const d = parsed.data;
+  const badEmail = await emailProblem(d.email);
+  if (badEmail) return fail(CHECK, { email: badEmail });
 
   const phone = normalizeContactPhone(d.phone);
   if (!phone) return fail(CHECK, { phone: "Enter a valid phone number, e.g. 0712 345 678 or +1 555 123 4567" });
@@ -153,6 +157,7 @@ export async function confirmCall(token: string, _prev: ConfirmState): Promise<C
       adminNote: slotTaken ? "⚠ Their chosen time was taken by another call before they confirmed. Offer a new time." : row.adminNote,
     },
   });
+  await markVerified(updated.email, "call").catch(() => {});
   const s = await scoreRequest(updated);
   await prisma.callRequest.update({
     where: { id: row.id },

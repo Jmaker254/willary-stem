@@ -1,5 +1,7 @@
 "use server";
 
+import { confirmEmailLines } from "@/lib/email-verify";
+import { emailProblem } from "@/lib/email-check";
 import { verifyHuman, HUMAN_FAIL } from "@/lib/turnstile";
 import crypto from "node:crypto";
 import { z } from "zod";
@@ -53,6 +55,8 @@ export async function submitDonation(_prev: FormState, fd: FormData): Promise<Fo
   });
   if (!parsed.success) return fail("Please check the highlighted fields.", fieldErrors(parsed.error));
   const d = parsed.data;
+  const badEmail = await emailProblem(d.email);
+  if (badEmail) return fail("Please check the highlighted fields.", { email: badEmail });
 
   const campaign = d.campaignId
     ? await prisma.campaign.findFirst({ where: { id: d.campaignId, published: true } })
@@ -143,7 +147,8 @@ export async function submitDonation(_prev: FormState, fd: FormData): Promise<Fo
       `Thank you! We've received your note about your ${methodLabel} gift of ${shown} towards "${what}".\n\n` +
       `We'll check it has arrived and email you again once it's confirmed — usually within a day.\n\n` +
       `Every shilling goes into hands-on robotics and STEM for children in Kenya. ` +
-      `If anything looks wrong, just reply to this email.\n\n— ${settings.siteName}`,
+      `If anything looks wrong, just reply to this email.\n\n— ${settings.siteName}` +
+      (await confirmEmailLines(d.email, "donation")),
     settings.emailPartners,
   );
 

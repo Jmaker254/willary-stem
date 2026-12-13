@@ -1,5 +1,7 @@
 "use server";
 
+import { confirmEmailLines } from "@/lib/email-verify";
+import { emailProblem } from "@/lib/email-check";
 import { verifyHuman, HUMAN_FAIL } from "@/lib/turnstile";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -63,6 +65,8 @@ export async function signUp(_prev: FormState, fd: FormData): Promise<FormState>
     });
   if (!parsed.success) return fail("Please fix the highlighted fields.", fieldErrors(parsed.error));
   const d = parsed.data;
+  const badEmail = await emailProblem(d.email);
+  if (badEmail) return fail("Please fix the highlighted fields.", { email: badEmail });
 
   const exists = await prisma.member.findUnique({ where: { email: d.email } });
   if (exists) {
@@ -82,7 +86,8 @@ export async function signUp(_prev: FormState, fd: FormData): Promise<FormState>
   await sendMail(
     m.email,
     "Welcome to Willary STEM",
-    `Hi ${m.name},\n\nYour Willary STEM account is ready. Browse classes and enrol here:\n${SITE_URL}/courses\n\nYour account: ${SITE_URL}/account\n\n— Willary STEM`,
+    `Hi ${m.name},\n\nYour Willary STEM account is ready. Browse classes and enrol here:\n${SITE_URL}/courses\n\nYour account: ${SITE_URL}/account\n\n— Willary STEM` +
+      (await confirmEmailLines(m.email, "account")),
   );
   redirect(safeNext(fd.get("next") as string));
 }

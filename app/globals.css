@@ -2708,3 +2708,8 @@ html.motion :is(.card, .camp-card, .desk, .tier, .account-tile, .supporter):hove
 .nina-involve li:first-child { border-top: 0; }
 .nina-motto { background: var(--ink); color: #cbd5e1; text-align: center; }
 .nina-motto__line { font-size: clamp(1.4rem, 3vw, 2.1rem); font-weight: 800; color: #fff; margin-bottom: 6px; }
+
+/* Email confirmed / unconfirmed badge (admin lists) */
+.email-check { display: inline-block; margin-left: 6px; font-size: .7rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #f1f5f9; color: #64748b; white-space: nowrap; vertical-align: middle; cursor: help; }
+.email-check.is-ok { background: #dcfce7; color: #166534; }
+.confirm-email { margin-top: 18px; }

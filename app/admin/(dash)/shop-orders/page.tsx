@@ -1,4 +1,6 @@
 import { requireUser } from "@/lib/auth";
+import EmailCheck from "@/components/admin/EmailCheck";
+import { verifiedSet } from "@/lib/email-verify";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import Badge from "@/components/admin/Badge";
@@ -27,6 +29,7 @@ export default async function ShopOrdersPage({
     orderBy: { createdAt: "desc" },
     include: { items: true },
   });
+  const verified = await verifiedSet(rows.map((r) => r.email));
 
   return (
     <>
@@ -69,7 +72,7 @@ export default async function ShopOrdersPage({
                   <td>
                     {r.name}
                     <div style={{ fontSize: "0.72rem", color: "var(--body)" }}>
-                      {r.email} · {r.phone}
+                      {r.email} <EmailCheck ok={verified.has(r.email.toLowerCase())} /> · {r.phone}
                     </div>
                   </td>
                   <td>{r.items.reduce((n, i) => n + i.quantity, 0)}</td>

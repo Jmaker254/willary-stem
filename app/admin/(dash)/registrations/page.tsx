@@ -1,4 +1,6 @@
 import { requireUser } from "@/lib/auth";
+import EmailCheck from "@/components/admin/EmailCheck";
+import { verifiedSet } from "@/lib/email-verify";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import Badge from "@/components/admin/Badge";
@@ -43,6 +45,7 @@ export default async function RegistrationsPage({
     prisma.setting.findUnique({ where: { key: "buildFestCapacity" } }),
     prisma.payment.aggregate({ where: { status: "PAID" }, _sum: { amount: true } }),
   ]);
+  const verified = await verifiedSet(rows.map((r) => r.email));
   const headcount = headAgg._sum.quantity ?? 0;
   const capacity = Number(capRow?.value ?? 300);
   const collected = paidAgg._sum.amount ?? 0;
@@ -118,7 +121,7 @@ export default async function RegistrationsPage({
                         </div>
                       )}
                     </td>
-                    <td>{r.email}</td>
+                    <td>{r.email} <EmailCheck ok={verified.has(r.email.toLowerCase())} /></td>
                     <td>{r.ticketType}</td>
                     <td>{r.quantity}</td>
                     <td>KES {r.amount.toLocaleString()}</td>

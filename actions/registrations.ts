@@ -4,7 +4,9 @@ import { verifyHuman, HUMAN_FAIL } from "@/lib/turnstile";
 import crypto from "node:crypto";
 import { prisma } from "@/lib/db";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
-import { sendNotification } from "@/lib/email";
+import { sendMail, sendNotification } from "@/lib/email";
+import { emailProblem } from "@/lib/email-check";
+import { confirmEmailLines } from "@/lib/email-verify";
 import {
   registrationSchema,
   flattenFieldErrors,
@@ -55,6 +57,8 @@ export async function registerForBuildFest(
     };
 
   const d = parsed.data;
+  const badEmail = await emailProblem(d.email);
+  if (badEmail) return { status: "error", message: "Please check the highlighted fields.", fieldErrors: { email: badEmail } };
   if (Number.isNaN(d.teamSize))
     return {
       status: "error",
@@ -135,6 +139,13 @@ export async function registerForBuildFest(
         status: atCapacity ? "WAITLIST" : "PENDING",
       },
     });
+    await sendMail(
+      row.email,
+      "We've got your BuildFest registration",
+      `Hi ${row.name.split(/\s+/)[0]},\n\nThanks for registering for BuildFest! We've received your details (${row.ticketType.toLowerCase().replace(/_/g, " ")}).\n\nIf there's a payment step, you'll see it on the website and get a receipt once it's done.\n\n— Willary STEM` +
+        (await confirmEmailLines(row.email, "buildfest")),
+      (await getSettings()).emailEvents,
+    ).catch(() => {});
 
     if (atCapacity) {
       await sendNotification(

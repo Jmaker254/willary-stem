@@ -1,5 +1,7 @@
 "use server";
 
+import { confirmEmailLines } from "@/lib/email-verify";
+import { emailProblem } from "@/lib/email-check";
 import { verifyHuman, HUMAN_FAIL } from "@/lib/turnstile";
 import { z } from "zod";
 import { headers } from "next/headers";
@@ -47,6 +49,8 @@ export async function requestProject(_prev: FormState, fd: FormData): Promise<Fo
   const parsed = schema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return fail("Please check the highlighted fields.", fieldErrors(parsed.error));
   const d = parsed.data;
+  const badEmail = await emailProblem(d.email);
+  if (badEmail) return fail("Please check the highlighted fields.", { email: badEmail });
 
   let phone: string | null = null;
   if (d.phone) {
@@ -92,7 +96,8 @@ export async function requestProject(_prev: FormState, fd: FormData): Promise<Fo
       `Thanks for telling us about your project (${kind}). We'll read it properly and get back to you, ` +
       `usually within two working days, with questions or next steps.\n\n` +
       `If you have photos, drawings or a spec, just reply to this email with them.\n\n` +
-      `— ${settings.siteName} Lab & IoT`,
+      `— ${settings.siteName} Lab & IoT` +
+      (await confirmEmailLines(d.email, "project")),
     settings.emailProjects || settings.email,
   );
 

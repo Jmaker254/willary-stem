@@ -1,7 +1,7 @@
 "use client";
 
 import HumanCheck from "./HumanCheck";
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { subscribeNewsletter } from "@/actions/newsletter";
 import { IDLE } from "@/lib/form";
 import SubmitButton from "./SubmitButton";
@@ -15,10 +15,14 @@ export default function NewsletterForm({
   compact?: boolean;
 }) {
   const [state, action] = useActionState(subscribeNewsletter, IDLE);
+  // When the form appeared — set in the browser, so bots that post directly have none.
+  const [t, setT] = useState("");
+  useEffect(() => setT(String(Date.now())), []);
 
   return (
     <form action={action} className={compact ? "" : "form-card"}>
       <input type="hidden" name="source" value={source} />
+      <input type="hidden" name="t" value={t} />
       <div className="hp-field" aria-hidden>
         <label>
           Leave this empty

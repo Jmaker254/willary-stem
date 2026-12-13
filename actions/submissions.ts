@@ -3,7 +3,10 @@
 import { verifyHuman, HUMAN_FAIL } from "@/lib/turnstile";
 import { prisma } from "@/lib/db";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
-import { sendNotification } from "@/lib/email";
+import { sendMail, sendNotification } from "@/lib/email";
+import { emailProblem } from "@/lib/email-check";
+import { confirmEmailLines } from "@/lib/email-verify";
+import { getSettings } from "@/lib/content";
 import { headers } from "next/headers";
 import { type FormState, ok, fail } from "@/lib/form";
 import {
@@ -35,6 +38,8 @@ async function handle<T extends z.ZodTypeAny>(
     return fail("Please check the highlighted fields.", flattenFieldErrors(parsed.error));
   }
   const data = parsed.data as Record<string, string | undefined>;
+  const badEmail = await emailProblem(data.email ?? "");
+  if (badEmail) return fail("Please check the highlighted fields.", { email: badEmail });
 
   const ua = (await headers()).get("user-agent") ?? undefined;
 
@@ -65,6 +70,17 @@ async function handle<T extends z.ZodTypeAny>(
       lines.join("\n"),
       row.email,
     );
+    // A short "we got it" with a confirm-your-email link — at most one a day per address.
+    if ((await rateLimit(`submit-ack:${row.email.toLowerCase()}`, { limit: 1, windowMs: 24 * 60 * 60_000 })).ok) {
+      const settings = await getSettings();
+      await sendMail(
+        row.email,
+        "We got your message — Willary STEM",
+        `Hi ${row.name.split(/\s+/)[0]},\n\nThanks for getting in touch with Willary STEM. We've received your message and will reply soon.\n\n— ${settings.siteName}` +
+          (await confirmEmailLines(row.email, type.toLowerCase())),
+        settings.email,
+      );
+    }
   } catch (err) {
     console.error("[submission:error]", err);
     return fail("Something went wrong saving your message. Please try again.");

@@ -1,4 +1,6 @@
 import { requireUser } from "@/lib/auth";
+import EmailCheck from "@/components/admin/EmailCheck";
+import { verifiedSet } from "@/lib/email-verify";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import Badge from "@/components/admin/Badge";
@@ -37,6 +39,7 @@ export default async function SubmissionsPage({
     }),
     prisma.submission.count({ where }),
   ]);
+  const verified = await verifiedSet(rows.map((r) => r.email));
   const pages = Math.max(1, Math.ceil(total / perPage));
 
   const qs = (o: Record<string, string | number>) =>
@@ -95,7 +98,7 @@ export default async function SubmissionsPage({
                   <td>
                     <Link href={`/admin/submissions/${r.id}`}>{r.name}</Link>
                   </td>
-                  <td>{r.email}</td>
+                  <td>{r.email} <EmailCheck ok={verified.has(r.email.toLowerCase())} /></td>
                   <td>{r.topic ?? "—"}</td>
                   <td>
                     <Badge value={r.status} />

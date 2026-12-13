@@ -1,5 +1,6 @@
 "use server";
 
+import { rateLimit } from "@/lib/rate-limit";
 import crypto from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -214,6 +215,42 @@ export async function addSubscriber(
   }
   revalidatePath("/admin/subscribers");
   return ok(`${email} added.`);
+}
+
+/**
+ * Removes every sign-up whose owner never confirmed their email (bots and
+ * typos). Keeps people staff added by hand.
+ */
+export async function removeUnconfirmedSubscribers(): Promise<void> {
+  const u = await guard("EDITOR");
+  const subs = await prisma.subscriber.findMany({ where: { OR: [{ source: null }, { source: { not: "admin" } }] }, select: { id: true, email: true } });
+  const ok = await prisma.verifiedEmail.findMany({ where: { email: { in: subs.map((s) => s.email.toLowerCase()) } }, select: { email: true } });
+  const keep = new Set(ok.map((v) => v.email));
+  const ids = subs.filter((s) => !keep.has(s.email.toLowerCase())).map((s) => s.id);
+  if (ids.length) {
+    await prisma.subscriber.deleteMany({ where: { id: { in: ids } } });
+    await audit(u.id, `remove-unconfirmed:${ids.length}`, "Subscriber", "bulk");
+  }
+  revalidatePath("/admin/subscribers");
+  redirect(`/admin/subscribers?removed=${ids.length}`);
+}
+
+/** Emails one subscriber the confirm link (at most once a day per address). */
+export async function resendSubscriberConfirm(id: string): Promise<void> {
+  const u = await guard("EDITOR");
+  const sub = await prisma.subscriber.findUnique({ where: { id } });
+  if (!sub) redirect("/admin/subscribers");
+  if (!(await rateLimit(`news-mail:${sub.email.toLowerCase()}`, { limit: 1, windowMs: 24 * 60 * 60_000 })).ok)
+    redirect("/admin/subscribers?sent=wait");
+  const settings = await getSettings();
+  await sendMail(
+    sub.email,
+    "Please confirm your Willary STEM subscription",
+    `Hi${sub.name ? ` ${sub.name}` : ""},\n\nYou're on the Willary STEM mailing list. Please confirm it's really you, so we can keep sending you news:\n${SITE_URL}/newsletter/confirm?token=${sub.token}\n\nIf you didn't sign up, ignore this email and we'll remove you.\n\n— ${settings.siteName}`,
+    settings.email,
+  );
+  await audit(u.id, "send-confirm-link", "Subscriber", id);
+  redirect("/admin/subscribers?sent=1");
 }
 
 export async function deleteSubscriber(id: string): Promise<void> {

@@ -1,5 +1,7 @@
 "use server";
 
+import { confirmEmailLines } from "@/lib/email-verify";
+import { emailProblem } from "@/lib/email-check";
 import { verifyHuman, HUMAN_FAIL } from "@/lib/turnstile";
 import crypto from "node:crypto";
 import { prisma } from "@/lib/db";
@@ -51,6 +53,8 @@ export async function requestOrder(
     );
 
   const d = parsed.data;
+  const badEmail = await emailProblem(d.email);
+  if (badEmail) return err("Please check the highlighted fields.", { email: badEmail });
 
   let rawLines: CartLineInput[];
   try {
@@ -136,7 +140,8 @@ export async function requestOrder(
         `Order reference: ${ref}\n\n` +
         `This is an order request - we'll confirm stock and payment details by ` +
         `email or phone shortly. Nothing has been charged yet.\n\n` +
-        `- Willary STEM`,
+        `- Willary STEM` +
+        (await confirmEmailLines(d.email, "shop-order")),
       (await getSettings()).emailShop,
     );
 

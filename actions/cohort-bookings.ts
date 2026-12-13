@@ -1,5 +1,7 @@
 "use server";
 
+import { confirmEmailLines } from "@/lib/email-verify";
+import { emailProblem } from "@/lib/email-check";
 import { verifyHuman, HUMAN_FAIL } from "@/lib/turnstile";
 import crypto from "node:crypto";
 import { prisma } from "@/lib/db";
@@ -51,6 +53,8 @@ export async function bookCohort(
     );
 
   const d = parsed.data;
+  const badEmail = await emailProblem(d.email);
+  if (badEmail) return err("Please check the highlighted fields.", { email: badEmail });
 
   const phone = normalizeContactPhone(d.phone);
   if (!phone)
@@ -115,6 +119,7 @@ export async function bookCohort(
       row.email,
     );
 
+    const confirmLines = await confirmEmailLines(row.email, "class-booking");
     if (waitlist) {
       await sendMail(
         row.email,
@@ -122,7 +127,7 @@ export async function bookCohort(
         `Hi ${row.name},\n\n` +
           `Thanks for your interest in "${cohort.title}". It's full right now, so ` +
           `you're on the waitlist (reference ${ref}). We'll email you the moment a ` +
-          `place opens up.\n\n— ${settings.siteName}`,
+          `place opens up.\n\n— ${settings.siteName}` + confirmLines,
       (await getSettings()).emailClasses,
     );
       return {
@@ -142,7 +147,7 @@ export async function bookCohort(
           `  ${cohort.scheduleText}\n` +
           `${cohort.location ? `  ${cohort.location}\n` : ""}` +
           `\nWe'll be in touch with any next steps. Check your booking any time: ` +
-          `${SITE_URL}/booking/${publicRef}\n\n— ${settings.siteName}`,
+          `${SITE_URL}/booking/${publicRef}\n\n— ${settings.siteName}` + confirmLines,
       (await getSettings()).emailClasses,
     );
       return {
@@ -162,7 +167,7 @@ export async function bookCohort(
         `M-Pesa number: ${settings.classPaybillNumber}\n` +
         `${settings.classPayInfo}\n\n` +
         `Once you've paid, submit your M-Pesa code here: ${SITE_URL}/booking/${publicRef}\n\n` +
-        `— ${settings.siteName}`,
+        `— ${settings.siteName}` + confirmLines,
       (await getSettings()).emailClasses,
     );
     return {

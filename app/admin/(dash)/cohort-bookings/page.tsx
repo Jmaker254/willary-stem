@@ -1,4 +1,6 @@
 import { requireUser } from "@/lib/auth";
+import EmailCheck from "@/components/admin/EmailCheck";
+import { verifiedSet } from "@/lib/email-verify";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import Badge from "@/components/admin/Badge";
@@ -28,6 +30,7 @@ export default async function CohortBookingsPage({
     orderBy: { createdAt: "desc" },
     include: { cohort: true },
   });
+  const verified = await verifiedSet(rows.map((r) => r.email));
 
   return (
     <>
@@ -78,7 +81,7 @@ export default async function CohortBookingsPage({
                     </div>
                   </td>
                   <td>
-                    {r.email}
+                    {r.email} <EmailCheck ok={verified.has(r.email.toLowerCase())} />
                     {r.phone && (
                       <div style={{ fontSize: "0.72rem", color: "var(--body)" }}>
                         {r.phone}

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import EmailCheck from "@/components/admin/EmailCheck";
+import { verifiedSet } from "@/lib/email-verify";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import Badge from "@/components/admin/Badge";
@@ -24,6 +26,7 @@ export default async function DonationsPage({ searchParams }: { searchParams: Pr
     prisma.donation.findMany({ select: { status: true } }),
     prisma.donation.aggregate({ where: { status: "CONFIRMED" }, _sum: { amountKes: true } }),
   ]);
+  const verified = await verifiedSet(rows.map((r) => r.email));
   const count = (s: string) => (s === "ALL" ? counts.length : counts.filter((c) => c.status === s).length);
 
   return (
@@ -62,7 +65,7 @@ export default async function DonationsPage({ searchParams }: { searchParams: Pr
                   <td>{d.createdAt.toISOString().slice(0, 10)}</td>
                   <td>
                     <Link href={`/admin/donations/${d.id}`}>{d.name}</Link>
-                    <div style={{ fontSize: "0.8rem", color: "var(--body)" }}>{d.email}</div>
+                    <div style={{ fontSize: "0.8rem", color: "var(--body)" }}>{d.email} <EmailCheck ok={verified.has(d.email.toLowerCase())} /></div>
                   </td>
                   <td>{d.campaign?.title ?? "Where most needed"}</td>
                   <td>

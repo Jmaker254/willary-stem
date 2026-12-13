@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { prisma } from "@/lib/db";
 import { getSession, hasRole } from "@/lib/auth";
 import { toCsv, csvResponse } from "@/lib/csv";
+import { verifiedSet } from "@/lib/email-verify";
 import { SubscriberStatus, Prisma } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
@@ -19,10 +20,12 @@ export async function GET(req: NextRequest) {
     orderBy: { createdAt: "desc" },
   });
 
+  const verified = await verifiedSet(rows.map((r) => r.email));
   const csv = toCsv(
     rows.map((r) => ({
       createdAt: r.createdAt,
       email: r.email,
+      emailConfirmed: verified.has(r.email.toLowerCase()) ? "yes" : "no",
       name: r.name,
       status: r.status,
       source: r.source,
