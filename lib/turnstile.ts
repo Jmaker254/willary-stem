@@ -11,8 +11,14 @@ import { clientIp } from "./rate-limit";
  */
 export const HUMAN_FAIL = "Please complete the “I'm human” check above the button, then try again.";
 
+/** Real Turnstile keys start with "0x". A malformed key would block every form, so it counts as off. */
+const looksLikeKey = (v?: string) => /^0x[A-Za-z0-9_-]{10,}$/.test(v?.trim() ?? "");
+
 export function humanCheckEnabled(): boolean {
-  return !!(process.env.TURNSTILE_SECRET_KEY && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
+  const on = looksLikeKey(process.env.TURNSTILE_SECRET_KEY) && looksLikeKey(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
+  if (!on && (process.env.TURNSTILE_SECRET_KEY || process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY))
+    console.warn("[turnstile] keys are set but don't look valid (should start with 0x) — human check is OFF");
+  return on;
 }
 
 export async function verifyHuman(fd: FormData): Promise<boolean> {

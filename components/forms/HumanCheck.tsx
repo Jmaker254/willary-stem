@@ -10,7 +10,10 @@ import { useEffect, useRef } from "react";
  * Tokens are single-use, so pass the form's action state as `resetOn`: after
  * every submit the widget fetches a fresh token for the next attempt.
  */
-const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+// Real site keys look like "0x4AAAA…". Anything else (a typo, a variable name pasted
+// as the value) would make Cloudflare reject every visitor, so we treat it as unset.
+const RAW_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? "";
+const SITE_KEY = /^0x[A-Za-z0-9_-]{10,}$/.test(RAW_KEY) ? RAW_KEY : undefined;
 const SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
 interface TurnstileApi {
