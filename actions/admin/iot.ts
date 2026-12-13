@@ -10,7 +10,8 @@ import { getSettings } from "@/lib/content";
 import { type FormState, ok, fail } from "@/lib/form";
 import { iotHref } from "@/lib/sites";
 import { hashPassword, newToken } from "@/lib/member-auth";
-import { newDeviceKey, newDeviceSecret } from "@/lib/iot-portal";
+import { markWatched, newDeviceKey, newDeviceSecret, saveProfile, setRelay } from "@/lib/iot-portal";
+import { profileErrors, profileSchema } from "@/lib/iot-profile";
 import { guard, audit } from "./helpers";
 
 const INVITE_TTL_MS = 14 * 86_400_000;
@@ -220,4 +221,36 @@ export async function deleteMetric(id: number): Promise<void> {
   const m = await prisma.deviceMetric.delete({ where: { id } });
   await audit(u.id, "delete", "DeviceMetric", String(id));
   revalidatePath(`/admin/iot/devices/${m.deviceId}`);
+}
+
+// --- hardware profile + switches -------------------------------------------------
+
+export async function saveDeviceProfile(id: string, _prev: FormState, fd: FormData): Promise<FormState> {
+  const u = await guard("EDITOR");
+  let raw: unknown;
+  try {
+    raw = JSON.parse(String(fd.get("profile") ?? ""));
+  } catch {
+    return fail("Couldn't read the settings — reload the page and try again.");
+  }
+  const parsed = profileSchema.safeParse(raw);
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Please check the settings.");
+  const errs = profileErrors(parsed.data);
+  if (errs.length) return fail(errs.join(" "));
+  await saveProfile(id, parsed.data);
+  await audit(u.id, "update-profile", "Device", id);
+  revalidatePath(`/admin/iot/devices/${id}`);
+  return ok("Saved. The board picks this up on its next check-in (within 30 s) and restarts into it.");
+}
+
+export async function adminSetRelay(deviceId: string, index: number, on: boolean) {
+  const u = await guard("EDITOR");
+  const r = await setRelay(deviceId, index, on);
+  if (r.ok) await audit(u.id, `relay-${index + 1}-${on ? "on" : "off"}`, "Device", deviceId);
+  return r;
+}
+
+export async function adminWatchDevice(deviceId: string) {
+  await guard("VIEWER");
+  await markWatched(deviceId);
 }

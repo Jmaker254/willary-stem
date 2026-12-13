@@ -20,7 +20,7 @@ import {
   newToken,
   safeNext,
 } from "@/lib/member-auth";
-import { memberCanSeeDevice, stateFor } from "@/lib/iot-portal";
+import { markWatched, memberCanSeeDevice, setRelay, stateFor } from "@/lib/iot-portal";
 
 async function limited(kind: string, limit: number): Promise<boolean> {
   const ip = await clientIp();
@@ -98,4 +98,20 @@ export async function setMetricLimits(metricId: number, _prev: FormState, fd: Fo
   await prisma.deviceMetric.update({ where: { id: metricId }, data: { alertMin, alertMax, state } });
   revalidatePath(`/iot/dashboard/${metric.deviceId}`);
   return ok("Alert limits saved.");
+}
+
+/** A client flips a switch on their dashboard. */
+export async function portalSetRelay(deviceId: string, index: number, on: boolean) {
+  const m = await getMember();
+  if (!m) return { ok: false, message: "Please log in again." };
+  if (!(await memberCanSeeDevice(m.id, deviceId))) return { ok: false, message: "Not allowed." };
+  if (!(await rateLimit(`iot-relay:${m.id}`, { limit: 60, windowMs: 60_000 })).ok)
+    return { ok: false, message: "Too many taps — wait a moment." };
+  return setRelay(deviceId, index, on);
+}
+
+/** The switches are on screen — keep the board checking in quickly. */
+export async function portalWatchDevice(deviceId: string) {
+  const m = await getMember();
+  if (m && (await memberCanSeeDevice(m.id, deviceId))) await markWatched(deviceId);
 }

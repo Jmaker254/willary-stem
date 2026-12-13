@@ -5,6 +5,7 @@ import { prisma } from "./db";
 import { sendMail, sendNotification } from "./email";
 import { getSettings } from "./content";
 import { iotHref } from "./sites";
+import { fitRelayBits, profileMetrics, readProfile, type DeviceProfile } from "./iot-profile";
 
 /**
  * IoT client portal core: device credentials, ingest, hourly roll-up, alerts.
@@ -313,4 +314,68 @@ export async function memberCanSeeDevice(memberId: string, deviceId: string): Pr
     where: { id: deviceId, active: true, client: { active: true, access: { some: { memberId } } } },
   });
   return n > 0;
+}
+
+// --- profile + remote switching (universal firmware) ---------------------------
+
+/** Save a hardware profile: bumps the version (the board restarts into it) and pre-creates its readings. */
+export async function saveProfile(deviceId: string, profile: DeviceProfile) {
+  const d = await prisma.device.findUniqueOrThrow({ where: { id: deviceId }, include: { metrics: true } });
+  await prisma.device.update({
+    where: { id: deviceId },
+    data: {
+      config: profile as unknown as Prisma.InputJsonValue,
+      configVersion: d.configVersion + 1,
+      relayWanted: fitRelayBits(d.relayWanted, profile.relays.length),
+    },
+  });
+  const have = new Map(d.metrics.map((m) => [m.key, m]));
+  let order = d.metrics.length;
+  for (const m of profileMetrics(profile)) {
+    const cur = have.get(m.key);
+    if (cur) {
+      // Relay names follow the profile; other labels may have been customised — leave them.
+      if (m.key.startsWith("relay") && cur.label !== m.label)
+        await prisma.deviceMetric.update({ where: { id: cur.id }, data: { label: m.label } });
+    } else if (have.size < MAX_METRICS_PER_DEVICE) {
+      const created = await prisma.deviceMetric.create({
+        data: { deviceId, key: m.key, label: m.label, unit: m.unit, decimals: m.decimals, hidden: m.hidden ?? false, order: order++ },
+      });
+      have.set(m.key, created);
+    }
+  }
+}
+
+/** Ask the board to switch a relay. It picks this up on its next check-in (seconds). */
+export async function setRelay(deviceId: string, index: number, on: boolean): Promise<{ ok: boolean; message?: string }> {
+  const d = await prisma.device.findUnique({ where: { id: deviceId } });
+  if (!d?.config) return { ok: false, message: "This device has no switches set up." };
+  const count = readProfile(d.config).relays.length;
+  if (!Number.isInteger(index) || index < 0 || index >= count) return { ok: false, message: "Unknown switch." };
+  const bits = fitRelayBits(d.relayWanted, count).split("");
+  bits[index] = on ? "1" : "0";
+  await prisma.device.update({ where: { id: deviceId }, data: { relayWanted: bits.join(""), watchedAt: new Date() } });
+  return { ok: true };
+}
+
+/** Someone is looking at the switches — the board checks in every few seconds for a while. */
+export async function markWatched(deviceId: string) {
+  await prisma.device.update({ where: { id: deviceId }, data: { watchedAt: new Date() } }).catch(() => {});
+}
+
+export type SwitchView = { index: number; name: string; wanted: boolean; actual: boolean | null };
+
+/** Relay switches for a device page (null if it has none). */
+export function switchesFor(d: { config: Prisma.JsonValue | null; relayWanted: string; relayActual: string | null }): SwitchView[] | null {
+  if (!d.config) return null;
+  const relays = readProfile(d.config).relays;
+  if (!relays.length) return null;
+  const wanted = fitRelayBits(d.relayWanted, relays.length);
+  const actual = d.relayActual ?? "";
+  return relays.map((r, i) => ({
+    index: i,
+    name: r.name,
+    wanted: wanted[i] === "1",
+    actual: actual.length > i ? actual[i] === "1" : null,
+  }));
 }

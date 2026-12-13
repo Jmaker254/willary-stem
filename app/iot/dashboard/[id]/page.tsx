@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requirePortalMember } from "@/lib/iot-auth";
-import { formatValue, getSeries, isOnline, memberCanSeeDevice, RANGES, type RangeKey } from "@/lib/iot-portal";
+import { formatValue, getSeries, isOnline, memberCanSeeDevice, RANGES, switchesFor, type RangeKey } from "@/lib/iot-portal";
+import { portalSetRelay, portalWatchDevice } from "@/actions/iot-portal";
+import RelaySwitches from "@/components/iot/RelaySwitches";
 import SeriesChart from "@/components/iot/SeriesChart";
 import { AutoRefresh, MetricLimitsForm } from "@/components/iot/PortalForms";
 
@@ -31,6 +33,7 @@ export default async function DevicePage({
   const range: RangeKey = sp.range && sp.range in RANGES ? (sp.range as RangeKey) : "24h";
   const series = await Promise.all(device.metrics.map((m) => getSeries(m.id, range)));
   const on = isOnline(device);
+  const switches = switchesFor(device);
 
   return (
     <section className="section iot-dash">
@@ -61,6 +64,15 @@ export default async function DevicePage({
             ))}
           </nav>
         </div>
+
+        {switches && (
+          <RelaySwitches
+            switches={switches}
+            online={on}
+            setRelay={portalSetRelay.bind(null, device.id)}
+            watch={portalWatchDevice.bind(null, device.id)}
+          />
+        )}
 
         {device.metrics.length === 0 ? (
           <div className="iot-empty">

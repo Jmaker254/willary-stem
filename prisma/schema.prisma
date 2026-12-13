@@ -1018,6 +1018,17 @@ model Device {
   lastSeenAt     DateTime?
   lastIp         String?
   offlineAlerted Boolean        @default(false)
+  /// Hardware profile for the universal firmware (see lib/iot-profile.ts)
+  config         Json?
+  configVersion  Int            @default(0)
+  /// Profile version + firmware version the board last reported
+  appliedVersion Int?
+  firmware       String?
+  /// Relay states: wanted by the dashboard and last reported by the board ("0101", relay 1 first)
+  relayWanted    String         @default("")
+  relayActual    String?
+  /// Someone has the switches open — the board checks in faster while this is recent
+  watchedAt      DateTime?
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
   metrics        DeviceMetric[]

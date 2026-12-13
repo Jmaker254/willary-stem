@@ -2,12 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { formatValue, getSeries, isOnline } from "@/lib/iot-portal";
+import { formatValue, getSeries, isOnline, switchesFor } from "@/lib/iot-portal";
+import { DEFAULT_PROFILE, readProfile } from "@/lib/iot-profile";
+import DeviceProfileForm from "@/components/admin/DeviceProfileForm";
+import RelaySwitches from "@/components/iot/RelaySwitches";
 import { iotHref } from "@/lib/sites";
 import ConfirmButton from "@/components/admin/ConfirmButton";
 import SeriesChart from "@/components/iot/SeriesChart";
 import { DeviceEditForm, MetricRowForm, RegenerateSecretForm } from "@/components/admin/IotForms";
-import { deleteDevice, deleteMetric } from "@/actions/admin/iot";
+import { adminSetRelay, adminWatchDevice, deleteDevice, deleteMetric } from "@/actions/admin/iot";
 
 export const dynamic = "force-dynamic";
 
@@ -64,6 +67,16 @@ export default async function DeviceAdminPage({ params }: { params: Promise<{ id
   const canEdit = user.role !== "VIEWER";
   const url = iotHref("/api/iot/ingest");
   const series = await Promise.all(d.metrics.map((m) => getSeries(m.id, "24h")));
+  const switches = switchesFor(d);
+  const profile = d.config ? readProfile(d.config) : DEFAULT_PROFILE;
+  const boardState =
+    d.appliedVersion === null
+      ? "The board hasn't checked in yet."
+      : d.configVersion === 0
+        ? "Board is connected — no profile saved yet."
+        : d.appliedVersion === d.configVersion
+          ? `✅ Board is running the latest settings (v${d.configVersion}).`
+          : `⏳ Board is on v${d.appliedVersion}; v${d.configVersion} is waiting for its next check-in.`;
   const curl = `curl -X POST ${url} \\
   -H "Content-Type: application/json" \\
   -H "X-Device-Id: ${d.deviceKey}" \\
@@ -84,6 +97,30 @@ export default async function DeviceAdminPage({ params }: { params: Promise<{ id
         {d.lastSeenAt ? d.lastSeenAt.toLocaleString("en-KE", { timeZone: "Africa/Nairobi" }) : "never"}
         {d.lastIp ? ` from ${d.lastIp}` : ""}
       </p>
+
+      {switches && (
+        <div className="panel">
+          <RelaySwitches
+            switches={switches}
+            online={isOnline(d)}
+            setRelay={adminSetRelay.bind(null, d.id)}
+            watch={adminWatchDevice.bind(null, d.id)}
+          />
+        </div>
+      )}
+
+      <div className="panel">
+        <h2>Board setup</h2>
+        <p style={{ color: "var(--body)" }}>
+          {boardState}
+          {d.firmware ? ` Firmware ${d.firmware}.` : ""}
+        </p>
+        <p style={{ color: "var(--body)", fontSize: "0.92rem" }}>
+          Choose what&apos;s fitted on this board. Saving sends it to the board — it restarts into the new settings
+          within about 30 seconds. No reflashing. The readings appear on the client&apos;s dashboard automatically.
+        </p>
+        <DeviceProfileForm deviceId={d.id} initial={profile} disabled={!canEdit} />
+      </div>
 
       <div className="panel">
         <h2>Readings</h2>
@@ -150,7 +187,28 @@ export default async function DeviceAdminPage({ params }: { params: Promise<{ id
       )}
 
       <div className="panel">
-        <h2>Connecting the device</h2>
+        <h2>Connecting the board</h2>
+        <h3>Willary universal firmware (recommended)</h3>
+        <ol>
+          <li>
+            Flash <code>firmware/willary-home/willary-home.ino</code> from the website repo once — the same file for
+            every board (libraries are listed at the top of the file).
+          </li>
+          <li>
+            Power the board. It opens a Wi-Fi hotspot called <strong>Willary-Setup-XXXX</strong>. Join it with a phone;
+            the setup page opens (or go to <code>192.168.4.1</code>).
+          </li>
+          <li>
+            Enter the home&apos;s Wi-Fi, Device ID <code>{d.deviceKey}</code> and the device key, then save. The board
+            connects, downloads the settings above and starts.
+          </li>
+          <li>
+            To change Wi-Fi later: hold the <strong>BOOT</strong> button for 5 seconds — the hotspot comes back. On the
+            home network the board&apos;s own page is at <code>http://willary-{d.deviceKey.slice(4)}.local</code>.
+          </li>
+        </ol>
+        <details>
+        <summary><strong>Writing your own firmware instead</strong></summary>
         <p>
           The device sends a small JSON message over HTTPS to <code>{url}</code> with its ID and key in headers.
           Each key in <code>values</code> becomes a reading on the dashboard.
@@ -179,6 +237,7 @@ export default async function DeviceAdminPage({ params }: { params: Promise<{ id
           Single messages closer than 20 seconds apart are refused (reply 429) to protect storage. Raw readings are
           kept 7 days; hourly averages, lows and highs are kept for long-term history.
         </p>
+        </details>
       </div>
 
       {user.role === "ADMIN" && (
