@@ -1,10 +1,6 @@
 import Image from "next/image";
 import type { Partner } from "@/lib/types";
 
-function initials(name: string) {
-  return name.replace(/[^A-Za-z0-9]/g, "").slice(0, 4).toUpperCase();
-}
-
 export default function PartnerWall({
   partners,
   bare = false,
@@ -26,7 +22,8 @@ export default function PartnerWall({
             style={{ objectFit: "contain", width: "auto", height: 40 }}
           />
         ) : (
-          <span className="partner-name">{initials(p.name)}</span>
+          // No logo uploaded yet: show the name as a wordmark in the same-sized box.
+          <span className="partner-name">{p.name}</span>
         );
         return p.url ? (
           <a

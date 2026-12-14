@@ -99,6 +99,14 @@ export default async function NinaPage() {
           <a className="btn btn--primary" href={tiktok} target="_blank" rel="noopener noreferrer">
             🔴 Watch Nina LIVE on TikTok
           </a>
+          <a
+            className="btn btn--light"
+            href={waHref(settings.phone, "Hi William! I'd like to book Nina for our school / event.\nName of school or event:\nDate:\nPlace:")}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            📅 Book Nina for your school or event
+          </a>
           <OpenNina className="btn btn--light">💬 Chat with Nina</OpenNina>
         </div>
       </PageHero>

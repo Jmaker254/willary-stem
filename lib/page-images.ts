@@ -15,6 +15,7 @@ export const PAGE_IMAGE_SLOTS: { slot: string; label: string; hint: string }[] =
   { slot: "lab_hero", label: "Lab — hero banner background", hint: "Upload an image, or a short looping video/clip of a robot in motion — it autoplays muted behind the banner text." },
   { slot: "wrc_hero", label: "WRC 2027 — hero banner background", hint: "A photo or short clip from WRC Edition I (robots competing) works best." },
   { slot: "events_hero", label: "Events — hero banner background", hint: "Wide event photo (Coffee & Solder, WRO). Sits behind the dark page-hero banner." },
+  { slot: "home_nina", label: "Home — Nina video", hint: "A short looping clip (MP4) or photo of Nina, shown near the top of the home page with the \"Book Nina\" button. Falls back to the Nina hero / portrait." },
   { slot: "nina_hero", label: "Nina — hero banner background", hint: "A photo or short looping clip of Nina (eyes on, talking). Sits behind the dark banner — video autoplays muted." },
   { slot: "nina_portrait", label: "Nina — portrait", hint: "A clear, close photo of Nina's face. Shown beside the introduction." },
   { slot: "nina_classroom", label: "Nina — in the classroom", hint: "Nina with learners in a class." },

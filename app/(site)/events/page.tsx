@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/events" },
   title: "Events",
   description:
-    "Coffee & Solder monthly meetups, World Robot Competition Nairobi, and Willary BuildFest 2026 — the events Willary STEM runs for Kenya's maker community.",
+    "WRC — the World Robotics Competition Nairobi (Edition II on 13 March 2027) and Coffee & Solder meetups — the events Willary STEM runs for Kenya's maker community.",
 };
 
 export default async function EventsPage() {

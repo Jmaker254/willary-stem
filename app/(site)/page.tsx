@@ -6,6 +6,8 @@ import HeroBgSlides from "@/components/site/HeroBgSlides";
 import MissionBand from "@/components/site/MissionBand";
 import { academyHref, iotHref, shopHref } from "@/lib/sites";
 import { DEFAULT_OG_IMAGE } from "@/lib/site";
+import { isVideoUrl } from "@/lib/media";
+import { waHref } from "@/lib/whatsapp";
 import {
   getSettings,
   getSiteStats,
@@ -59,6 +61,17 @@ export default async function HomePage() {
     dateText: v.dateText,
     childrenCount: v.childrenCount ?? 0,
   }));
+  // Hero shows the first 3 stats; the band further down shows the rest (no repeats).
+  const heroStats = stats.slice(0, 3);
+  const moreStats = stats.slice(3);
+  const tiktokFollowers = stats.find((s) => s.key.startsWith("tiktok"))?.num;
+  const tiktok = settings.social.tiktok || "https://www.tiktok.com/@willarystemrobotics1";
+  const ninaMedia = ["home_nina", "nina_hero", "nina_portrait"].map((k) => pageImages[k]?.url).find(Boolean) ?? null;
+  const bookNina = waHref(
+    settings.phone,
+    "Hi William! I'd like to book Nina for our school / event.\nName of school or event:\nDate:\nPlace:",
+  );
+
   const homeSlides = ["home_hero", "home_hero_2", "home_hero_3", "home_hero_4"]
     .map((slot) => pageImages[slot]?.url)
     .filter((url): url is string => Boolean(url));
@@ -89,7 +102,7 @@ export default async function HomePage() {
               </Link>
             </div>
             <div className="hero-stats">
-              {stats.slice(0, 3).map((s) => (
+              {heroStats.map((s) => (
                 <div key={s.key}>
                   <div className="num">{s.num}</div>
                   <div className="lbl">{s.label}</div>
@@ -106,6 +119,49 @@ export default async function HomePage() {
               priority
             />
           )}
+        </div>
+      </section>
+
+      {/* Nina — what most visitors from TikTok come for */}
+      <section className="home-nina" aria-labelledby="home-nina-title">
+        <div className="container home-nina__grid">
+          <div className="home-nina__media">
+            {ninaMedia && isVideoUrl(ninaMedia) ? (
+              <video src={ninaMedia} autoPlay muted loop playsInline aria-label="Nina, Willary STEM's talking robot" />
+            ) : ninaMedia ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={ninaMedia} alt="Nina, Willary STEM's talking robot" />
+            ) : (
+              <span className="nina-face nina-face--big" aria-hidden>
+                <span className="nina-face__eye" />
+                <span className="nina-face__eye" />
+                <span className="nina-face__mouth" />
+              </span>
+            )}
+            <a className="home-nina__live" href={tiktok} target="_blank" rel="noopener noreferrer">
+              <i aria-hidden /> LIVE on TikTok
+            </a>
+          </div>
+          <div className="home-nina__text">
+            <span className="eyebrow">Meet Nina</span>
+            <h2 id="home-nina-title">Kenya&apos;s talking robot</h2>
+            <p>
+              {tiktokFollowers ? <><strong>{tiktokFollowers} people</strong> follow Nina on TikTok. </> : null}
+              She teaches in classrooms, co-hosts our LIVE shows and visits communities with us, and she can come
+              to your school or event too.
+            </p>
+            <div className="hero-cta">
+              <a className="btn btn--primary" href={bookNina} target="_blank" rel="noopener noreferrer">
+                Book Nina for your school or event
+              </a>
+              <a className="btn btn--ghost" href={tiktok} target="_blank" rel="noopener noreferrer">
+                🔴 Watch her LIVE
+              </a>
+            </div>
+            <Link className="card-link" href="/nina">
+              More about Nina →
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -161,11 +217,12 @@ export default async function HomePage() {
         variant="compact"
       />
 
-      {/* Quick stats */}
+      {/* More numbers — different ones from the hero */}
+      {moreStats.length > 0 && (
       <section className="section section--alt">
         <div className="container">
           <div className="statrow">
-            {stats.map((s) => (
+            {moreStats.map((s) => (
               <div key={s.key}>
                 <div className="num">{s.num}</div>
                 <div className="lbl">{s.label}</div>
@@ -174,6 +231,7 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* WRC 2027 banner */}
       <section className="section">
@@ -305,7 +363,7 @@ export default async function HomePage() {
           <h2>Bring Willary STEM to your school, or sponsor the work</h2>
           <p>
             School programs, hardware and IoT builds, community visits, and
-            Willary BuildFest 2026 partnerships.
+            WRC 2027 sponsorship.
           </p>
           <p style={{ marginTop: 20 }}>
             <Link className="btn btn--primary" href="/partner">

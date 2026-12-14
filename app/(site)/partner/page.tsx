@@ -15,13 +15,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/partner" },
   title: "Partner With Us",
   description:
-    "Sponsor Willary STEM's school programs, community robot visits, and Willary BuildFest 2026. Sponsor tiers, exhibitor pricing, and a partnership enquiry form.",
+    "Sponsor Willary STEM's school programs, community robot visits, and WRC 2027 — the World Robotics Competition Nairobi. Sponsor tiers, exhibitor pricing, and a partnership enquiry form.",
 };
 
 const WAYS = [
   { icon: "🏫", title: "Sponsor a school program", body: "Fund a term of coding, electronics, or robotics for a school that can't cover the cost." },
   { icon: "🌍", title: "Sponsor community visits", body: "Cover transport, equipment, and materials for robot visits toward the 1,000-child goal." },
-  { icon: "🚀", title: "Sponsor BuildFest 2026", body: "Back Kenya's first clean-tech innovation event — brand visibility with 150–300+ builders, students and innovators." },
+  { icon: "🏆", title: "Sponsor WRC 2027", body: "Back the World Robotics Competition Nairobi on 13 March 2027 — learners from primary school to university, on stage and online." },
   { icon: "🔧", title: "Commission a build", body: "Custom PCB, robot, or IoT system designed and delivered by the Willary lab." },
   { icon: "🎁", title: "In-kind support", body: "Components, tools, prizes, venue, catering, or transport — all useful." },
   { icon: "🤝", title: "Long-term partner", body: "An annual partnership across programs, events, and content." },
@@ -51,7 +51,7 @@ export default async function PartnerPage() {
         <h1>Partner With Us</h1>
         <p>
           Back real, visible STEM work in Kenya — school programs, community
-          robot visits, and Willary BuildFest 2026.
+          robot visits, and WRC 2027 — the World Robotics Competition Nairobi.
         </p>
       </PageHero>
 
@@ -98,7 +98,7 @@ export default async function PartnerPage() {
       <section className="section" id="sponsor">
         <div className="container">
           <div className="section-head">
-            <span className="eyebrow">Sponsor Tiers · BuildFest 2026</span>
+            <span className="eyebrow">Sponsor Tiers · Events</span>
             <h2>Sponsorship packages</h2>
             <p>
               Indicative benefits — packages can be tailored to your objectives
@@ -133,9 +133,9 @@ export default async function PartnerPage() {
       <section className="section section--alt" id="exhibit">
         <div className="container">
           <div className="section-head">
-            <span className="eyebrow">Exhibitor Pricing · BuildFest 2026</span>
+            <span className="eyebrow">Exhibitor Pricing · Events</span>
             <h2>Exhibitor stands</h2>
-            <p>Reserve a stand in the Builders Market.</p>
+            <p>Reserve a stand at our events.</p>
           </div>
           <div className="table-wrap">
             <table className="data">

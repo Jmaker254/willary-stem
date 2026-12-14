@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     template: "%s — Willary STEM",
   },
   description:
-    "Nairobi-based STEM education and robotics company. School workshops, robot builds, custom PCB and IoT deployments, community robot visits, and Willary BuildFest 2026.",
+    "Nairobi-based STEM education and robotics company. School workshops, robot builds, custom PCB and IoT deployments, community robot visits, and WRC 2027 — the World Robotics Competition Nairobi.",
   applicationName: "Willary STEM",
   keywords: [
     "STEM Kenya",
@@ -18,8 +18,8 @@ export const metadata: Metadata = {
     "coding workshops schools",
     "PCB design Kenya",
     "IoT Kenya",
-    "Willary BuildFest 2026",
-    "clean technology hackathon Nairobi",
+    "World Robotics Competition Nairobi",
+    "WRC 2027",
   ],
   authors: [{ name: "Willary STEM Robotics" }],
   openGraph: {
@@ -29,13 +29,13 @@ export const metadata: Metadata = {
     url: SITE_URL,
     title: "Willary STEM — Building Problem-Solvers, Not Certificate Holders",
     description:
-      "School workshops, robot builds, custom PCB & IoT, community robot visits, and Willary BuildFest 2026 — Nairobi, Kenya.",
+      "School workshops, robot builds, custom PCB & IoT, community robot visits, and WRC 2027 — Nairobi, Kenya.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Willary STEM",
     description:
-      "Nairobi STEM education & robotics. Workshops, builds, and Willary BuildFest 2026.",
+      "Nairobi STEM education & robotics. Workshops, builds, and WRC 2027.",
   },
   // Google Search Console "HTML tag" verification — set the token in Vercel.
   ...(process.env.GOOGLE_SITE_VERIFICATION

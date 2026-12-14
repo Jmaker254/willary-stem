@@ -2763,3 +2763,26 @@ html.motion :is(.card, .camp-card, .desk, .tier, .account-tile, .supporter):hove
 .iot-profile__relay input:not([type]) { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; flex: 1 1 160px; min-width: 0; }
 .iot-profile__relay select { padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
 .iot-switches__off { border-radius: 12px; }
+
+/* ---- Home: Meet Nina ---- */
+.home-nina { padding: 36px 0 8px; }
+.home-nina__grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 36px; align-items: center; background: linear-gradient(135deg, #0b1020, #1b1550 60%, #3a1466); color: #e6ecff; border-radius: 26px; padding: 26px; box-shadow: var(--shadow); }
+.home-nina__media { position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 3; background: radial-gradient(circle at 50% 40%, #2a2f6b, #0b1020); display: grid; place-items: center; }
+.home-nina__media video, .home-nina__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.home-nina__live { position: absolute; left: 12px; top: 12px; display: inline-flex; align-items: center; gap: 6px; background: rgba(0,0,0,.55); color: #fff; font-size: .8rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; text-decoration: none; backdrop-filter: blur(4px); }
+.home-nina__live i { width: 8px; height: 8px; border-radius: 50%; background: #ff3b5c; box-shadow: 0 0 0 0 rgba(255,59,92,.7); animation: iot-ping 1.8s infinite; }
+.home-nina__live:hover { text-decoration: none; background: rgba(0,0,0,.7); }
+.home-nina__text .eyebrow { color: #f9b35a; }
+.home-nina__text h2 { color: #fff; margin: 6px 0 10px; font-size: clamp(1.7rem, 3.6vw, 2.4rem); }
+.home-nina__text p { color: rgba(230,236,255,.86); font-size: 1.05rem; }
+.home-nina__text strong { color: #fff; }
+.home-nina__text .btn--ghost { color: #fff; border-color: rgba(255,255,255,.45); }
+.home-nina__text .card-link { color: #b9c8ff; display: inline-block; margin-top: 14px; }
+@media (max-width: 820px) {
+  .home-nina__grid { grid-template-columns: 1fr; gap: 20px; padding: 16px; }
+  .home-nina__text .hero-cta .btn { flex: 1 1 100%; justify-content: center; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) { .home-nina__live i { animation: none; } }
+
+/* Partners without a logo: name as a wordmark, same box as logos */
+.partner-name { font-size: 1.25rem; letter-spacing: .01em; line-height: 1.15; text-align: center; display: grid; place-items: center; min-height: 56px; max-width: 100%; overflow-wrap: anywhere; }

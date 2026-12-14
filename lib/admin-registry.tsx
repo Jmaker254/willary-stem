@@ -260,7 +260,7 @@ export const REGISTRY: Record<ContentKey, Entry> = {
       { name: "num", label: "Number", type: "text", hint: 'e.g. "66" or "1,000+". The children_* stats are calculated automatically from Community visits, so whatever you type there is ignored.' },
       { name: "label", label: "Label", type: "text" },
       { name: "group", label: "Group", type: "select", options: ["home", "about", "partner"] },
-      { name: "order", label: "Order", type: "number" },
+      { name: "order", label: "Order", type: "number", hint: "Home page: the first 3 show in the top banner, the rest further down (so no number appears twice)." },
     ],
     columns: [
       { header: "Key", get: (r) => s(r.key) },
