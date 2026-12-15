@@ -22,7 +22,7 @@ import {
 export const metadata: Metadata = {
   title: { absolute: "Willary STEM — Robotics, Coding & IoT in Nairobi" },
   description:
-    "Willary STEM teaches coding & robotics to children, teens and adults, builds real robots and IoT hardware, takes robots into Nairobi communities, and hosts the World Robotics Competition (WRC 2027).",
+    "Willary STEM teaches coding & robotics to children, teens and adults, builds real robots and IoT hardware, takes robots into Nairobi communities, and hosts the Willary Robotics Competition (WRC 2027).",
   alternates: { canonical: "/" },
   openGraph: {
     title: "Willary STEM — Robotics, Coding & IoT in Nairobi",
@@ -194,7 +194,7 @@ export default async function HomePage() {
               <span className="door__icon" aria-hidden>🏆</span>
               <span className="door__kicker">Events</span>
               <strong>WRC 2027</strong>
-              <span className="door__sub">World Robotics Competition · 13 March</span>
+              <span className="door__sub">Willary Robotics Competition · 13 March</span>
               <span className="door__go" aria-hidden>→</span>
             </Link>
             <Link className="door" href="/support">

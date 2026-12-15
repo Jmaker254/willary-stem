@@ -53,7 +53,7 @@ export default function Header({
           <Link href="/wrc" className="mnav__wrc">
             <span className="mnav__wrc-tag">New</span>
             <strong>WRC 2027</strong>
-            <span>World Robotics Competition · Sat 13 March 2027 →</span>
+            <span>Willary Robotics Competition · Sat 13 March 2027 →</span>
           </Link>
           <div className="mnav__quick">
             <Link href="/support" className="btn btn--primary">

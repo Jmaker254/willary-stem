@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     template: "%s — Willary STEM",
   },
   description:
-    "Nairobi-based STEM education and robotics company. School workshops, robot builds, custom PCB and IoT deployments, community robot visits, and WRC 2027 — the World Robotics Competition Nairobi.",
+    "Nairobi-based STEM education and robotics company. School workshops, robot builds, custom PCB and IoT deployments, community robot visits, and WRC 2027 — the Willary Robotics Competition Nairobi.",
   applicationName: "Willary STEM",
   keywords: [
     "STEM Kenya",
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     "coding workshops schools",
     "PCB design Kenya",
     "IoT Kenya",
-    "World Robotics Competition Nairobi",
+    "Willary Robotics Competition Nairobi",
     "WRC 2027",
   ],
   authors: [{ name: "Willary STEM Robotics" }],

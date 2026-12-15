@@ -15,13 +15,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/partner" },
   title: "Partner With Us",
   description:
-    "Sponsor Willary STEM's school programs, community robot visits, and WRC 2027 — the World Robotics Competition Nairobi. Sponsor tiers, exhibitor pricing, and a partnership enquiry form.",
+    "Sponsor Willary STEM's school programs, community robot visits, and WRC 2027 — the Willary Robotics Competition Nairobi. Sponsor tiers, exhibitor pricing, and a partnership enquiry form.",
 };
 
 const WAYS = [
   { icon: "🏫", title: "Sponsor a school program", body: "Fund a term of coding, electronics, or robotics for a school that can't cover the cost." },
   { icon: "🌍", title: "Sponsor community visits", body: "Cover transport, equipment, and materials for robot visits toward the 1,000-child goal." },
-  { icon: "🏆", title: "Sponsor WRC 2027", body: "Back the World Robotics Competition Nairobi on 13 March 2027 — learners from primary school to university, on stage and online." },
+  { icon: "🏆", title: "Sponsor WRC 2027", body: "Back the Willary Robotics Competition Nairobi on 13 March 2027 — learners from primary school to university, on stage and online." },
   { icon: "🔧", title: "Commission a build", body: "Custom PCB, robot, or IoT system designed and delivered by the Willary lab." },
   { icon: "🎁", title: "In-kind support", body: "Components, tools, prizes, venue, catering, or transport — all useful." },
   { icon: "🤝", title: "Long-term partner", body: "An annual partnership across programs, events, and content." },
@@ -51,7 +51,7 @@ export default async function PartnerPage() {
         <h1>Partner With Us</h1>
         <p>
           Back real, visible STEM work in Kenya — school programs, community
-          robot visits, and WRC 2027 — the World Robotics Competition Nairobi.
+          robot visits, and WRC 2027 — the Willary Robotics Competition Nairobi.
         </p>
       </PageHero>
 

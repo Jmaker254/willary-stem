@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: "Meet Nina — Kenya's talking robot",
   alternates: { canonical: "/nina" },
   description:
-    "Nina is Kenya's talking robot, built in Nairobi by Willary STEM Robotics to make robotics fun for every child. She teaches in classrooms, hosts TikTok LIVE, visits communities and co-hosts the World Robotics Competition.",
+    "Nina is Kenya's talking robot, built in Nairobi by Willary STEM Robotics to make robotics fun for every child. She teaches in classrooms, hosts TikTok LIVE, visits communities and co-hosts the Willary Robotics Competition.",
 };
 
 const SKILLS = [
@@ -78,7 +78,7 @@ export default async function NinaPage() {
       slot: "nina_stage",
       icon: "🎤",
       title: "On stage",
-      text: "Nina co-hosts the World Robotics Competition Nairobi — greeting the crowd, cheering the teams and celebrating every robot.",
+      text: "Nina co-hosts the Willary Robotics Competition Nairobi — greeting the crowd, cheering the teams and celebrating every robot.",
       link: { href: "/wrc", label: "WRC 2027 →" },
     },
   ];
@@ -220,7 +220,7 @@ export default async function NinaPage() {
         <div className="container nina-meet">
           <div>
             <span className="eyebrow">Meet Nina in person</span>
-            <h2>WRC Edition II — World Robotics Competition Nairobi</h2>
+            <h2>WRC Edition II — Willary Robotics Competition Nairobi</h2>
             <p className="nina-meet__when">Saturday 13 March 2027 · Nairobi · Venue to be announced soon</p>
             <p>
               <strong>Theme:</strong> Engineering Sustainable Cities Through Robotics and AI. 1,000 learners, from

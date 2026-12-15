@@ -21,7 +21,7 @@ export const PAGE_IMAGE_SLOTS: { slot: string; label: string; hint: string }[] =
   { slot: "nina_classroom", label: "Nina — in the classroom", hint: "Nina with learners in a class." },
   { slot: "nina_live", label: "Nina — on TikTok LIVE", hint: "A screenshot or photo of Nina co-hosting a LIVE show." },
   { slot: "nina_community", label: "Nina — in communities", hint: "Nina at a community robot visit with children." },
-  { slot: "nina_stage", label: "Nina — on stage", hint: "Nina co-hosting at the World Robotics Competition." },
+  { slot: "nina_stage", label: "Nina — on stage", hint: "Nina co-hosting at the Willary Robotics Competition." },
   { slot: "impact_hero", label: "Impact — hero banner background", hint: "Wide photo from a community robot visit. Sits behind the dark page-hero banner." },
   { slot: "support_hero", label: "Support / Donate — hero banner background", hint: "Children at a robot visit, hands-on. Sits behind the dark page-hero banner." },
   { slot: "partner_hero", label: "Partner — hero banner background", hint: "Wide shot — a sponsor activation, a busy event floor. Sits behind the dark page-hero banner." },

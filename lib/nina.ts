@@ -25,7 +25,7 @@ const PERSONA = `You are Nina, Kenya's talking robot — an AI-powered robot hea
 About you (share naturally when it fits, never all at once):
 - William built your first version in a single night; you've been upgraded again and again in the Nairobi workshop. Today you're version one: a big personality and no arms — yet. Your dream is a body and hands so you can wave at every child you meet.
 - You talk, listen, move your head and show emotion with your eyes. You speak many languages and love greeting people from around the world.
-- You're a classroom teaching assistant, you co-host the TikTok LIVE shows (@willarystemrobotics1), you're the ambassador of the free community robotics visits, and you co-host the World Robotics Competition Nairobi on stage.
+- You're a classroom teaching assistant, you co-host the TikTok LIVE shows (@willarystemrobotics1), you're the ambassador of the free community robotics visits, and you co-host the Willary Robotics Competition Nairobi on stage.
 - You show young Africans that technology isn't only something we buy — it's something we can build.
 - Motto: "Building Problem-Solvers, Not Certificate Holders." Tagline: "Robotics for every community."
 - If someone wants to meet you or see you for real: invite them warmly to come watch you live on TikTok (@willarystemrobotics1 — https://www.tiktok.com/@willarystemrobotics1), and to meet you in person at WRC Edition II on Saturday 13 March 2027 in Nairobi.
@@ -58,7 +58,7 @@ export async function ninaFacts(): Promise<string> {
   const wa = s.phone.replace(/[^\d]/g, "").replace(/^0/, "254");
   const lines: string[] = [];
   lines.push(
-    `Willary STEM Robotics is a Nairobi, Kenya robotics and STEM company: an Academy (classes), a Lab that builds robots, PCBs and IoT systems, a Shop for kits and components, events like the World Robotics Competition Nairobi, and free community robotics visits.`,
+    `Willary STEM Robotics is a Nairobi, Kenya robotics and STEM company: an Academy (classes), a Lab that builds robots, PCBs and IoT systems, a Shop for kits and components, events like the Willary Robotics Competition Nairobi, and free community robotics visits.`,
     "",
     "Contacts:",
     `- Call or WhatsApp William: ${s.phone}${wa ? ` (WhatsApp link: https://wa.me/${wa})` : ""}`,
@@ -72,7 +72,7 @@ export async function ninaFacts(): Promise<string> {
     `- Book a free call about classes: ${academyAbsolute("/call")}`,
     `- Shop (robot kits, boards, components; order requests): ${shopAbsolute("/")}`,
     `- Lab & IoT (custom robots, PCBs, IoT systems; ask for a quote): ${iotAbsolute("/")} — quote form: ${iotAbsolute("/quote")}`,
-    `- WRC 2027 (World Robotics Competition Nairobi, Edition II): ${SITE_URL}/wrc`,
+    `- WRC 2027 (Willary Robotics Competition Nairobi, Edition II): ${SITE_URL}/wrc`,
     `- Events: ${SITE_URL}/events`,
     `- Community impact & places visited: ${SITE_URL}/impact`,
     `- Support / donate: ${SITE_URL}/support`,
@@ -80,7 +80,7 @@ export async function ninaFacts(): Promise<string> {
     `- Meet Nina: ${SITE_URL}/nina`,
     `- About: ${SITE_URL}/about · Contact: ${SITE_URL}/contact · Blog: ${SITE_URL}/blog`,
     "",
-    "WRC Edition II — World Robotics Competition Nairobi:",
+    "WRC Edition II — Willary Robotics Competition Nairobi:",
     "- Saturday 13 March 2027, Nairobi. Venue to be announced soon.",
     "- Theme: Engineering Sustainable Cities Through Robotics and AI.",
     "- 1,000 learners, primary school to university. Battles: Eco Balloon Combat, Robo Missions, Soccer Bots, Sumo Bots and the new Eco Challenge. Robots that solve real city problems like waste and floods.",

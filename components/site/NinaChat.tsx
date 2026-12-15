@@ -29,7 +29,7 @@ function scripted(q: string, l: NinaLinks): string {
   if (/(live|tiktok|meet|see you|watch)/.test(t))
     return `I'd love to meet you! Come watch me LIVE on TikTok — I greet viewers by name, run quizzes and celebrate robotics: ${l.tiktok} — and meet me in person at WRC Edition II on Saturday 13 March 2027 in Nairobi. My story is here: ${l.nina}`;
   if (/(wrc|competition|compete|sumo|soccer|13 march|march)/.test(t))
-    return `WRC Edition II — the World Robotics Competition Nairobi — is on Saturday 13 March 2027 (venue announced soon). 1,000 learners, robot battles, and me co-hosting on stage! Details and sponsorship: ${l.wrc}`;
+    return `WRC Edition II — the Willary Robotics Competition Nairobi — is on Saturday 13 March 2027 (venue announced soon). 1,000 learners, robot battles, and me co-hosting on stage! Details and sponsorship: ${l.wrc}`;
   if (/(class|course|learn|child|kid|son|daughter|academy|book|lesson|teen|scratch|coding)/.test(t))
     return `Our Academy runs hands-on robotics and coding classes for kids, teens and adults. See classes, dates and prices and book here: ${l.academy} — or WhatsApp the team with questions: ${l.whatsapp}`;
   if (/(donat|support|give|help|sponsor|m-?pesa|paypal|fund)/.test(t))

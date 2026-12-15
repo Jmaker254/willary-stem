@@ -7,7 +7,7 @@ import { getSettings, getPageImages, getEventTickets, type EventTicketView } fro
 import { waHref } from "@/lib/whatsapp";
 import { SITE_URL } from "@/lib/site";
 
-const TITLE = "WRC Edition II — World Robotics Competition Nairobi 2027";
+const TITLE = "WRC Edition II — Willary Robotics Competition Nairobi 2027";
 const DESCRIPTION =
   "Engineering Sustainable Cities Through Robotics and AI. 1,000 learners, from primary to university, build robots that tackle real city problems. Saturday 13 March 2027, Nairobi. Sponsors and a venue partner wanted.";
 
@@ -59,14 +59,14 @@ export default async function WrcPage() {
   const ticketGroups = TICKET_GROUPS.map((g) => ({ ...g, items: tickets.filter((t) => t.group === g.key) })).filter((g) => g.items.length > 0);
   const phoneDigits = settings.phone.replace(/\D/g, "").replace(/^0/, "254");
   const waText = encodeURIComponent(
-    "Hello William, I'd like to support WRC Edition II (World Robotics Competition Nairobi, 13 March 2027).",
+    "Hello William, I'd like to support WRC Edition II (Willary Robotics Competition Nairobi, 13 March 2027).",
   );
   const wa = `https://wa.me/${phoneDigits}?text=${waText}`;
 
   const eventJsonLd = {
     "@context": "https://schema.org",
     "@type": "Event",
-    name: "WRC Edition II — World Robotics Competition Nairobi",
+    name: "WRC Edition II — Willary Robotics Competition Nairobi",
     description: DESCRIPTION,
     startDate: "2027-03-13",
     eventStatus: "https://schema.org/EventScheduled",
@@ -90,7 +90,7 @@ export default async function WrcPage() {
         <p className="breadcrumb">
           <Link href="/">Home</Link> » <Link href="/events">Events</Link> » WRC 2027
         </p>
-        <span className="wrc-kicker">WRC Edition II · World Robotics Competition Nairobi</span>
+        <span className="wrc-kicker">WRC Edition II · Willary Robotics Competition Nairobi</span>
         <h1>Engineering Sustainable Cities Through Robotics and AI</h1>
         <p>
           Learners from primary school to university build robots that take on

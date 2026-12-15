@@ -237,7 +237,7 @@ export const EVENTS: SiteEvent[] = [
   },
   {
     slug: "wro-nairobi",
-    title: "WRC Edition I — World Robotics Competition Nairobi",
+    title: "WRC Edition I — Willary Robotics Competition Nairobi",
     dateText: "Edition I complete",
     status: "PAST",
     summary:
