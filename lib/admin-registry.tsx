@@ -7,6 +7,7 @@ import {
   saveVisit,
   saveSchool,
   saveSponsorTier,
+  saveEventTicket,
   saveStat,
   saveTeamMember,
   saveTestimonial,
@@ -25,6 +26,7 @@ export type ContentKey =
   | "visits"
   | "schools"
   | "sponsor-tiers"
+  | "wrc-tickets"
   | "stats"
   | "team"
   | "testimonials"
@@ -45,6 +47,7 @@ interface Entry {
     | "communityVisit"
     | "school"
     | "sponsorTier"
+    | "eventTicket"
     | "siteStat"
     | "teamMember"
     | "testimonial"
@@ -247,6 +250,32 @@ export const REGISTRY: Record<ContentKey, Entry> = {
     list: () => prisma.sponsorTier.findMany({ orderBy: { order: "asc" } }),
     find: (id) => prisma.sponsorTier.findUnique({ where: { id } }),
     save: saveSponsorTier,
+  },
+
+  "wrc-tickets": {
+    key: "wrc-tickets",
+    singular: "ticket / package",
+    plural: "WRC tickets & packages",
+    model: "eventTicket",
+    canPublish: true,
+    fields: [
+      { name: "group", label: "Section", type: "select", options: ["schools", "visitors", "companies"] },
+      { name: "name", label: "Name", type: "text", required: true, hint: 'e.g. "School team (competing)"' },
+      { name: "price", label: "Price", type: "text", hint: 'e.g. "KSh 4,000". Leave empty to show "Price coming soon".' },
+      { name: "unit", label: "Per", type: "text", hint: 'e.g. "per team", "per learner" (optional)' },
+      { name: "covers", label: "What it covers", type: "textarea", rows: 2 },
+      { name: "waMessage", label: "WhatsApp message", type: "textarea", rows: 5, hint: "Pre-filled when someone taps Book. Leave empty for a standard message." },
+      { name: "published", label: "Published", type: "checkbox" },
+      { name: "order", label: "Order", type: "number" },
+    ],
+    columns: [
+      { header: "Section", get: (r) => s(r.group) },
+      { header: "Name", get: (r) => s(r.name) },
+      { header: "Price", get: (r) => s(r.price) || "— (coming soon)" },
+    ],
+    list: () => prisma.eventTicket.findMany({ orderBy: [{ group: "desc" }, { order: "asc" }] }),
+    find: (id) => prisma.eventTicket.findUnique({ where: { id } }),
+    save: saveEventTicket,
   },
 
   stats: {

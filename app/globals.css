@@ -2786,3 +2786,20 @@ html.motion :is(.card, .camp-card, .desk, .tier, .account-tile, .supporter):hove
 
 /* Partners without a logo: name as a wordmark, same box as logos */
 .partner-name { font-size: 1.25rem; letter-spacing: .01em; line-height: 1.15; text-align: center; display: grid; place-items: center; min-height: 56px; max-width: 100%; overflow-wrap: anywhere; }
+
+/* ---- WRC 2027: tickets & packages ---- */
+.wrc-tickets { scroll-margin-top: 90px; }
+.wrc-dates { list-style: none; margin: 0 auto 30px; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 900px; }
+.wrc-dates li { display: flex; gap: 10px; align-items: flex-start; background: #fff8eb; border: 1px solid #f5c26b; color: #7c4a03; border-radius: 14px; padding: 10px 16px; font-size: .95rem; }
+.wrc-tickets__group { margin-top: 30px; }
+.wrc-tickets__group h3 { font-size: 1.3rem; margin: 0; }
+.wrc-tickets__intro { color: var(--body); margin: 4px 0 14px; }
+.wrc-tickets__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.wrc-ticket { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; box-shadow: var(--shadow-sm); position: relative; overflow: hidden; }
+.wrc-ticket::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--brand-grad); }
+.wrc-ticket h4 { font-size: 1.05rem; margin: 2px 0 6px; color: var(--ink); }
+.wrc-ticket__price { font-size: 1.5rem; font-weight: 800; color: var(--ink); margin: 0 0 8px; letter-spacing: -0.01em; }
+.wrc-ticket__price small { font-size: .85rem; font-weight: 600; color: var(--body); }
+.wrc-ticket__soon { font-size: .95rem; font-weight: 700; color: #7B1AB7; background: #f3e8ff; border-radius: 999px; padding: 3px 10px; }
+.wrc-ticket__covers { color: var(--body); font-size: .93rem; margin: 0 0 16px; flex: 1; }
+.wrc-ticket .btn { margin-top: auto; }

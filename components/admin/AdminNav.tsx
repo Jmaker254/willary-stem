@@ -35,6 +35,7 @@ const LINKS = [
     { href: "/admin/content/events", label: "Events" },
     { href: "/admin/content/visits", label: "Community visits" },
     { href: "/admin/content/schools", label: "Schools" },
+    { href: "/admin/content/wrc-tickets", label: "WRC tickets" },
     { href: "/admin/content/sponsor-tiers", label: "Sponsor tiers" },
     { href: "/admin/content/partners", label: "Partners" },
     { href: "/admin/content/team", label: "Team" },

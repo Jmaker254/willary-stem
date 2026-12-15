@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PageHero from "@/components/site/PageHero";
 import DeptEmail from "@/components/site/DeptEmail";
-import { getSettings, getPageImages } from "@/lib/content";
+import { getSettings, getPageImages, getEventTickets, type EventTicketView } from "@/lib/content";
+import { waHref } from "@/lib/whatsapp";
 import { SITE_URL } from "@/lib/site";
 
 const TITLE = "WRC Edition II — World Robotics Competition Nairobi 2027";
@@ -39,8 +40,23 @@ const ASKS = [
   { icon: "🌍", title: "Partners", body: "Organisations and individuals who believe every child deserves a chance to build with STEM." },
 ];
 
+const TICKET_GROUPS = [
+  { key: "schools", icon: "🏫", title: "Schools", intro: "Bring a team to compete, or bring learners to watch, learn and meet Nina." },
+  { key: "visitors", icon: "👨‍👩‍👧", title: "Parents, visitors & teachers", intro: "Come and cheer the teams on." },
+  { key: "companies", icon: "🏢", title: "Companies & sponsors", intro: "Exhibit on the day, or sponsor 1,000 young innovators." },
+];
+
+/** The WhatsApp message the Book button pre-fills. */
+function bookText(t: EventTicketView): string {
+  if (t.waMessage) return t.waMessage;
+  if (t.group === "companies")
+    return `Hello William, we'd like the "${t.name}" package for WRC 2027 (13 March 2027).\nCompany name:\nContact person:\nPhone / email:`;
+  return `Hello William, I'd like to book "${t.name}" for WRC 2027 (13 March 2027).\nMy name:\nHow many:\nPhone:`;
+}
+
 export default async function WrcPage() {
-  const [settings, pageImages] = await Promise.all([getSettings(), getPageImages()]);
+  const [settings, pageImages, tickets] = await Promise.all([getSettings(), getPageImages(), getEventTickets("wrc-2027")]);
+  const ticketGroups = TICKET_GROUPS.map((g) => ({ ...g, items: tickets.filter((t) => t.group === g.key) })).filter((g) => g.items.length > 0);
   const phoneDigits = settings.phone.replace(/\D/g, "").replace(/^0/, "254");
   const waText = encodeURIComponent(
     "Hello William, I'd like to support WRC Edition II (World Robotics Competition Nairobi, 13 March 2027).",
@@ -87,7 +103,10 @@ export default async function WrcPage() {
           <li><strong>Primary → University</strong><span>Learners of every level</span></li>
         </ul>
         <p className="wrc-hero-cta">
-          <a className="btn btn--primary" href="#support">Sponsor or partner</a>
+          {ticketGroups.length > 0 && (
+            <a className="btn btn--primary" href="#tickets">Tickets &amp; packages</a>
+          )}
+          <a className={`btn ${ticketGroups.length > 0 ? "wrc-ghost" : "btn--primary"}`} href="#support">Sponsor or partner</a>
           <a className="btn wrc-ghost" href={wa} target="_blank" rel="noopener noreferrer">
             WhatsApp William
           </a>
@@ -148,6 +167,76 @@ export default async function WrcPage() {
           </div>
         </div>
       </section>
+
+      {ticketGroups.length > 0 && (
+        <section className="section section--alt wrc-tickets" id="tickets">
+          <div className="container">
+            <div className="section-head">
+              <span className="eyebrow">Tickets &amp; packages</span>
+              <h2>Book your place at WRC 2027</h2>
+              <p>
+                Tap <strong>Book on WhatsApp</strong>: a message opens, ready to send. We reply with payment
+                details and confirm your place once you&apos;ve paid.
+              </p>
+            </div>
+            {(settings.wrcEarlyBirdEnds || settings.wrcRegistrationCloses) && (
+              <ul className="wrc-dates">
+                {settings.wrcEarlyBirdEnds && (
+                  <li>
+                    <span aria-hidden>⏰</span>
+                    <span>
+                      <strong>Early bird ends {settings.wrcEarlyBirdEnds}.</strong>
+                      {settings.wrcEarlyBirdNote ? ` ${settings.wrcEarlyBirdNote}` : ""}
+                    </span>
+                  </li>
+                )}
+                {settings.wrcRegistrationCloses && (
+                  <li>
+                    <span aria-hidden>📅</span>
+                    <span>
+                      <strong>Registration closes {settings.wrcRegistrationCloses}.</strong>
+                    </span>
+                  </li>
+                )}
+              </ul>
+            )}
+            {ticketGroups.map((g) => (
+              <div className="wrc-tickets__group" key={g.key}>
+                <h3>
+                  <span aria-hidden>{g.icon}</span> {g.title}
+                </h3>
+                <p className="wrc-tickets__intro">{g.intro}</p>
+                <div className="wrc-tickets__grid">
+                  {g.items.map((t) => (
+                    <article className="wrc-ticket" key={t.id}>
+                      <h4>{t.name}</h4>
+                      <p className="wrc-ticket__price">
+                        {t.price ? (
+                          <>
+                            {t.price}
+                            {t.unit && <small> {t.unit}</small>}
+                          </>
+                        ) : (
+                          <span className="wrc-ticket__soon">Price coming soon</span>
+                        )}
+                      </p>
+                      {t.covers && <p className="wrc-ticket__covers">{t.covers}</p>}
+                      <a
+                        className="btn btn--primary btn--block"
+                        href={waHref(settings.phone, bookText(t))}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {t.price ? "Book on WhatsApp" : "Ask on WhatsApp"}
+                      </a>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="section section--tint" id="support">
         <div className="container">

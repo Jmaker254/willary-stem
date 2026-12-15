@@ -53,6 +53,9 @@ export const SETTING_KEYS = [
   "donateCrowdfundUrl",
   "donateCrowdfundLabel",
   "donateUsdRate",
+  "wrcEarlyBirdEnds",
+  "wrcEarlyBirdNote",
+  "wrcRegistrationCloses",
   "academyFaq",
   "classFeeKes",
   "shopSalePercent",
@@ -108,6 +111,9 @@ export async function getSettings(): Promise<SiteSettings> {
       donateCrowdfundUrl: get("donateCrowdfundUrl", base.donateCrowdfundUrl),
       donateCrowdfundLabel: get("donateCrowdfundLabel", base.donateCrowdfundLabel),
       donateUsdRate: get("donateUsdRate", base.donateUsdRate),
+      wrcEarlyBirdEnds: get("wrcEarlyBirdEnds", base.wrcEarlyBirdEnds),
+      wrcEarlyBirdNote: get("wrcEarlyBirdNote", base.wrcEarlyBirdNote),
+      wrcRegistrationCloses: get("wrcRegistrationCloses", base.wrcRegistrationCloses),
       academyFaq: get("academyFaq", base.academyFaq),
       classFeeKes: get("classFeeKes", base.classFeeKes),
       shopSalePercent: get("shopSalePercent", base.shopSalePercent),
@@ -284,6 +290,21 @@ export async function getSchools(): Promise<School[]> {
       return rows.map((r) => ({ name: r.name, note: r.note, order: r.order }));
   } catch {}
   return [...fx.SCHOOLS].sort((a, b) => a.order - b.order);
+}
+
+export type EventTicketView = { id: string; group: string; name: string; price: string; unit: string; covers: string; waMessage: string };
+
+/** Published tickets & packages for an event page, in admin order. */
+export async function getEventTickets(event: string): Promise<EventTicketView[]> {
+  try {
+    return await prisma.eventTicket.findMany({
+      where: { event, published: true },
+      orderBy: { order: "asc" },
+      select: { id: true, group: true, name: true, price: true, unit: true, covers: true, waMessage: true },
+    });
+  } catch {
+    return [];
+  }
 }
 
 export async function getSponsorTiers(): Promise<SponsorTier[]> {

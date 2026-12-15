@@ -80,6 +80,14 @@ const GROUPS: { title: string; fields: [string, string, string?][] }[] = [
     ],
   },
   {
+    title: "WRC 2027 — key dates (prices are under Content → WRC tickets)",
+    fields: [
+      ["wrcEarlyBirdEnds", "Early bird ends (e.g. 31 January 2027). Leave empty to hide"],
+      ["wrcEarlyBirdNote", "What happens after early bird (e.g. school and visitor prices go up by 25%)"],
+      ["wrcRegistrationCloses", "Registration closes (e.g. 20 February 2027). Leave empty to hide"],
+    ],
+  },
+  {
     title: "Shop sale",
     fields: [
       ["shopSalePercent", "Sale: percent off every product (e.g. 10). Use 0 to switch the sale off."],

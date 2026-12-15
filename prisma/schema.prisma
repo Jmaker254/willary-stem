@@ -284,6 +284,27 @@ model School {
   @@index([published, order])
 }
 
+/// Tickets & packages for an event page (e.g. /wrc). Blank price = "coming soon".
+model EventTicket {
+  id        String   @id @default(cuid())
+  event     String   @default("wrc-2027")
+  /// schools | visitors | companies
+  group     String
+  name      String
+  price     String   @default("")
+  /// e.g. "per team", "per learner"
+  unit      String   @default("")
+  covers    String   @default("")
+  /// WhatsApp message pre-filled by the Book button (blank = a standard one)
+  waMessage String   @default("")
+  published Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([event, published, order])
+}
+
 model SponsorTier {
   id        String   @id @default(cuid())
   name      String

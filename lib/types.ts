@@ -195,6 +195,10 @@ export interface SiteSettings {
   donateCrowdfundLabel: string;
   /** KES per 1 USD, for showing approximate dollar amounts. */
   donateUsdRate: string;
+  /** WRC 2027 key dates (text, shown as written). */
+  wrcEarlyBirdEnds: string;
+  wrcEarlyBirdNote: string;
+  wrcRegistrationCloses: string;
   /** Academy FAQ, one "Question | Answer" per line. */
   academyFaq: string;
   /** Shop-wide sale: percent off (0 = off), banner label, optional last day (YYYY-MM-DD). */

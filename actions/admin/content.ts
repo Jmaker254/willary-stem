@@ -9,6 +9,7 @@ import {
   visitSchema,
   schoolSchema,
   sponsorTierSchema,
+  eventTicketSchema,
   statSchema,
   teamMemberSchema,
   testimonialSchema,
@@ -31,7 +32,7 @@ import {
 } from "./helpers";
 
 /** Public paths that must refresh when content changes. */
-const SITE_PATHS = ["/", "/about", "/academy", "/iot", "/impact", "/events", "/build-fest", "/partner", "/contact", "/shop", "/support"];
+const SITE_PATHS = ["/", "/wrc", "/about", "/academy", "/iot", "/impact", "/events", "/build-fest", "/partner", "/contact", "/shop", "/support"];
 function revalidateSite() {
   for (const p of SITE_PATHS) revalidatePath(p);
 }
@@ -234,6 +235,30 @@ export async function saveSponsorTier(
   }
   revalidateSite();
   redirect("/admin/content/sponsor-tiers?saved=1");
+}
+
+// --------------------------------------------------------------------------
+// Event tickets & packages (WRC page)
+// --------------------------------------------------------------------------
+export async function saveEventTicket(
+  id: string | null,
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  await guard("EDITOR");
+  const p = parseForm(eventTicketSchema, formData);
+  if (!p.ok) return p.state;
+  const data = p.data;
+  try {
+    const row = id
+      ? await prisma.eventTicket.update({ where: { id }, data })
+      : await prisma.eventTicket.create({ data });
+    await audit(null, id ? "update" : "create", "EventTicket", row.id);
+  } catch (e) {
+    return fail(dbMessage(e));
+  }
+  revalidateSite();
+  redirect("/admin/content/wrc-tickets?saved=1");
 }
 
 // --------------------------------------------------------------------------
@@ -601,6 +626,7 @@ type Model =
   | "communityVisit"
   | "school"
   | "sponsorTier"
+  | "eventTicket"
   | "siteStat"
   | "teamMember"
   | "testimonial"
@@ -617,6 +643,7 @@ const RETURN: Record<Model, string> = {
   communityVisit: "/admin/content/visits",
   school: "/admin/content/schools",
   sponsorTier: "/admin/content/sponsor-tiers",
+  eventTicket: "/admin/content/wrc-tickets",
   siteStat: "/admin/content/stats",
   teamMember: "/admin/content/team",
   testimonial: "/admin/content/testimonials",

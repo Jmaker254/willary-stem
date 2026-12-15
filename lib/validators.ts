@@ -157,6 +157,18 @@ export const sponsorTierSchema = z.object({
   order: z.coerce.number().int().min(0).max(9999).default(0),
 });
 
+export const eventTicketSchema = z.object({
+  event: z.string().trim().min(1).max(60).default("wrc-2027"),
+  group: z.enum(["schools", "visitors", "companies"]),
+  name: str(120),
+  price: z.string().trim().max(80).optional().default(""),
+  unit: z.string().trim().max(60).optional().default(""),
+  covers: z.string().trim().max(400).optional().default(""),
+  waMessage: z.string().trim().max(1000).optional().default(""),
+  published: z.coerce.boolean().default(true),
+  order: z.coerce.number().int().min(0).max(9999).default(0),
+});
+
 export const teamMemberSchema = z.object({
   name: str(120),
   role: str(120),
