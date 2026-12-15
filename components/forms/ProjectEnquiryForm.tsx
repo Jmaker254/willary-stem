@@ -6,6 +6,7 @@ import { requestProject } from "@/actions/projects";
 import { IDLE } from "@/lib/form";
 import { PROJECT_BUDGETS, PROJECT_KINDS, PROJECT_TIMELINES } from "@/lib/iot";
 import FormMessage from "./FormMessage";
+import FormTimer from "@/components/forms/FormTimer";
 
 export default function ProjectEnquiryForm({ defaultKind = "" }: { defaultKind?: string }) {
   const [state, action, pending] = useActionState(requestProject, IDLE);
@@ -33,6 +34,7 @@ export default function ProjectEnquiryForm({ defaultKind = "" }: { defaultKind?:
         startTransition(() => action(fd));
       }}
     >
+      <FormTimer />
       <div className="hp-field" aria-hidden>
         <label>
           Leave this empty

@@ -18,23 +18,12 @@ export default async function Dashboard({
     prisma.eventRegistration.count({ where: { status: "PENDING" } }),
     prisma.subscriber.count({ where: { status: "ACTIVE" } }),
     prisma.submission.findMany({
+      where: { status: { not: "SPAM" } },
       orderBy: { createdAt: "desc" },
       take: 8,
     }),
     prisma.callRequest.count({ where: { status: "NEW", emailConfirmedAt: { not: null } } }),
   ]);
-
-  const capRow = await prisma.setting.findUnique({
-    where: { key: "buildFestCapacity" },
-  });
-  const capacity = Number(capRow?.value ?? 500);
-  const headcount =
-    (
-      await prisma.eventRegistration.aggregate({
-        where: { status: { in: ["PENDING", "CONFIRMED"] } },
-        _sum: { quantity: true },
-      })
-    )._sum.quantity ?? 0;
 
   return (
     <>
@@ -62,16 +51,6 @@ export default async function Dashboard({
           <div className="num">{activeSubscribers}</div>
           <div className="lbl">Active subscribers</div>
         </Link>
-        <div className="admin-card">
-          <div className="num">
-            {headcount}
-            <span style={{ fontSize: "1rem", color: "var(--body)" }}>
-              {" "}
-              / {capacity}
-            </span>
-          </div>
-          <div className="lbl">Build Fest head-count</div>
-        </div>
       </div>
 
       <div className="panel">

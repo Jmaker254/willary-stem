@@ -5,6 +5,9 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import Badge from "@/components/admin/Badge";
 import { SubmissionStatus, SubmissionType, Prisma } from "@prisma/client";
+import ConfirmButton from "@/components/admin/ConfirmButton";
+import SelectAll from "@/components/admin/SelectAll";
+import { bulkSubmissions } from "@/actions/admin/leads";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +21,8 @@ export default async function SubmissionsPage({
 }) {
   // Checked here, not only in the layout: Next renders pages alongside their
   // layout, so a layout-only check would still send this page's data.
-  await requireUser();
+  const user = await requireUser();
+  const isAdmin = user.role === "ADMIN";
   const sp = await searchParams;
   const status = STATUSES.includes(sp.status ?? "") ? sp.status! : "ALL";
   const type = TYPES.includes(sp.type ?? "") ? sp.type! : "ALL";
@@ -30,7 +34,7 @@ export default async function SubmissionsPage({
     ...(type !== "ALL" ? { type: type as SubmissionType } : {}),
   };
 
-  const [rows, total] = await Promise.all([
+  const [rows, total, spamCount] = await Promise.all([
     prisma.submission.findMany({
       where,
       orderBy: { createdAt: "desc" },
@@ -38,6 +42,7 @@ export default async function SubmissionsPage({
       take: perPage,
     }),
     prisma.submission.count({ where }),
+    prisma.submission.count({ where: { status: "SPAM" } }),
   ]);
   const verified = await verifiedSet(rows.map((r) => r.email));
   const pages = Math.max(1, Math.ceil(total / perPage));
@@ -75,13 +80,47 @@ export default async function SubmissionsPage({
         ))}
       </div>
 
-      <div className="panel">
+      <p className="admin-hint">
+        Messages caught by the spam filter are saved as <strong>spam</strong> and get no email
+        from us — check that tab now and then in case a real one slipped in.
+        {isAdmin && spamCount > 0 && status === "SPAM" && (
+          <form action={bulkSubmissions} style={{ display: "inline", marginLeft: 10 }}>
+            <input type="hidden" name="op" value="purge-spam" />
+            <ConfirmButton
+              className="btn btn--ghost btn--sm"
+              message={`Delete all ${spamCount} spam messages for good?`}
+            >
+              Delete all spam ({spamCount})
+            </ConfirmButton>
+          </form>
+        )}
+      </p>
+
+      <form className="panel" action={bulkSubmissions}>
         {rows.length === 0 ? (
           <p>No submissions match.</p>
         ) : (
+          <>
+          <div className="admin-bulk">
+            <span>With selected:</span>
+            <button className="btn btn--ghost btn--sm" type="submit" name="op" value="READ">Mark read</button>
+            <button className="btn btn--ghost btn--sm" type="submit" name="op" value="ARCHIVED">Archive</button>
+            <button className="btn btn--ghost btn--sm" type="submit" name="op" value="SPAM">Mark spam</button>
+            {isAdmin && (
+              <ConfirmButton
+                className="btn btn--ghost btn--sm btn--danger"
+                message="Delete the ticked messages for good?"
+                name="op"
+                value="delete"
+              >
+                Delete
+              </ConfirmButton>
+            )}
+          </div>
           <table className="admin-table">
             <thead>
               <tr>
+                <th><SelectAll /></th>
                 <th>When</th>
                 <th>Type</th>
                 <th>Name</th>
@@ -93,6 +132,9 @@ export default async function SubmissionsPage({
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
+                  <td>
+                    <input type="checkbox" name="ids" value={r.id} aria-label={`Select ${r.name}`} />
+                  </td>
                   <td>{r.createdAt.toISOString().slice(0, 16).replace("T", " ")}</td>
                   <td>{r.type}</td>
                   <td>
@@ -107,8 +149,9 @@ export default async function SubmissionsPage({
               ))}
             </tbody>
           </table>
+          </>
         )}
-      </div>
+      </form>
 
       {pages > 1 && (
         <div className="admin-filters">

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { sendMail, sendNotification } from "@/lib/email";
 import { emailProblem } from "@/lib/email-check";
+import { spamReason } from "@/lib/spam";
 import { confirmEmailLines } from "@/lib/email-verify";
 import { getSettings } from "@/lib/content";
 import { headers } from "next/headers";
@@ -12,7 +13,6 @@ import { type FormState, ok, fail } from "@/lib/form";
 import {
   contactSchema,
   partnerSchema,
-  buildFestEnquirySchema,
   flattenFieldErrors,
 } from "@/lib/validators";
 import type { SubmissionType } from "@prisma/client";
@@ -42,10 +42,14 @@ async function handle<T extends z.ZodTypeAny>(
   if (badEmail) return fail("Please check the highlighted fields.", { email: badEmail });
 
   const ua = (await headers()).get("user-agent") ?? undefined;
+  // Pranks and bots: kept as SPAM for the record, no emails either way.
+  const spam = await spamReason(formData, data, ip);
+  if (spam === "duplicate") return ok(THANKS);
 
   try {
     const row = await prisma.submission.create({
       data: {
+        ...(spam ? { status: "SPAM" as const, meta: { spam } } : {}),
         type,
         name: data.name!,
         email: data.email!,
@@ -56,6 +60,7 @@ async function handle<T extends z.ZodTypeAny>(
         userAgent: ua,
       },
     });
+    if (spam) return ok(THANKS);
     const lines = [
       `${row.name} <${row.email}>`,
       row.organisation ? `Org: ${row.organisation}` : null,
@@ -105,7 +110,8 @@ export async function submitPartner(
 
 export async function submitBuildFestEnquiry(
   _prev: FormState,
-  formData: FormData,
+  _formData: FormData,
 ): Promise<FormState> {
-  return handle(buildFestEnquirySchema, "BUILDFEST_ENQUIRY", formData);
+  // BuildFest 2026 was cancelled; the page no longer shows this form.
+  return fail("BuildFest 2026 has been cancelled, so we are no longer taking enquiries for it. Please use the contact form instead.");
 }

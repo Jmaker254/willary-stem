@@ -4,7 +4,9 @@ import { verifiedSet } from "@/lib/email-verify";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import Badge from "@/components/admin/Badge";
-import { setRegistrationStatus } from "@/actions/admin/leads";
+import { setRegistrationStatus, bulkRegistrations } from "@/actions/admin/leads";
+import ConfirmButton from "@/components/admin/ConfirmButton";
+import SelectAll from "@/components/admin/SelectAll";
 import { RegistrationStatus, Prisma } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +28,8 @@ export default async function RegistrationsPage({
 }) {
   // Checked here, not only in the layout: Next renders pages alongside their
   // layout, so a layout-only check would still send this page's data.
-  await requireUser();
+  const user = await requireUser();
+  const isAdmin = user.role === "ADMIN";
   const sp = await searchParams;
   const status = STATUSES.includes(sp.status ?? "") ? sp.status! : "ALL";
   const where: Prisma.EventRegistrationWhereInput =
@@ -53,7 +56,7 @@ export default async function RegistrationsPage({
   return (
     <>
       <div className="admin-topbar">
-        <h1>BuildFest registrations</h1>
+        <h1>BuildFest registrations (event cancelled)</h1>
         <a
           className="btn btn--ghost btn--sm"
           href={`/admin/registrations/export?status=${status}`}
@@ -92,9 +95,29 @@ export default async function RegistrationsPage({
         {rows.length === 0 ? (
           <p>No registrations match.</p>
         ) : (
+          <>
+          {/* The row checkboxes join this form with form="reg-bulk": the table
+              can't sit inside it because each row's "move to" buttons are forms. */}
+          <form id="reg-bulk" className="admin-bulk" action={bulkRegistrations}>
+            <span>With selected:</span>
+            <button className="btn btn--ghost btn--sm" type="submit" name="op" value="CANCELLED">
+              Mark cancelled
+            </button>
+            {isAdmin && (
+              <ConfirmButton
+                className="btn btn--ghost btn--sm btn--danger"
+                message="Delete the ticked registrations for good? Paid ones are kept."
+                name="op"
+                value="delete"
+              >
+                Delete
+              </ConfirmButton>
+            )}
+          </form>
           <table className="admin-table">
             <thead>
               <tr>
+                <th><SelectAll form="reg-bulk" /></th>
                 <th>When</th>
                 <th>Name</th>
                 <th>Email</th>
@@ -111,6 +134,9 @@ export default async function RegistrationsPage({
                 const pay = r.payments[0];
                 return (
                   <tr key={r.id}>
+                    <td>
+                      <input type="checkbox" name="ids" value={r.id} form="reg-bulk" aria-label={`Select ${r.name}`} />
+                    </td>
                     <td>{r.createdAt.toISOString().slice(0, 16).replace("T", " ")}</td>
                     <td>
                       {r.name}
@@ -165,6 +191,7 @@ export default async function RegistrationsPage({
               })}
             </tbody>
           </table>
+          </>
         )}
       </div>
     </>

@@ -258,3 +258,65 @@ export async function deleteSubscriber(id: string): Promise<void> {
   await prisma.subscriber.delete({ where: { id } });
   revalidatePath("/admin/subscribers");
 }
+
+/* ---------- Deleting / bulk actions on submissions and registrations ---------- */
+
+const MAX_BULK = 200;
+function idsFrom(formData: FormData): string[] {
+  return [...new Set(formData.getAll("ids").map(String).filter(Boolean))].slice(0, MAX_BULK);
+}
+
+/**
+ * The submissions list's bulk bar. op = "delete" | "purge-spam" | a status.
+ * Deleting is permanent, so it needs an ADMIN; status changes need an EDITOR.
+ */
+export async function bulkSubmissions(formData: FormData): Promise<void> {
+  const op = String(formData.get("op") ?? "");
+  const ids = idsFrom(formData);
+  if (op === "purge-spam") {
+    const u = await guard("ADMIN");
+    const r = await prisma.submission.deleteMany({ where: { status: "SPAM" } });
+    await audit(u.id, `purge-spam:${r.count}`, "Submission", "*");
+  } else if (op === "delete") {
+    if (!ids.length) return;
+    const u = await guard("ADMIN");
+    await prisma.submission.deleteMany({ where: { id: { in: ids } } });
+    await audit(u.id, `delete:${ids.length}`, "Submission", ids.join(",").slice(0, 180));
+  } else if ((Object.values(SubmissionStatus) as string[]).includes(op)) {
+    if (!ids.length) return;
+    const u = await guard("EDITOR");
+    await prisma.submission.updateMany({ where: { id: { in: ids } }, data: { status: op as SubmissionStatus } });
+    await audit(u.id, `status:${op}:${ids.length}`, "Submission", ids.join(",").slice(0, 180));
+  } else return;
+  revalidatePath("/admin/submissions");
+  revalidatePath("/admin");
+}
+
+export async function deleteSubmission(id: string): Promise<void> {
+  const u = await guard("ADMIN");
+  await prisma.submission.deleteMany({ where: { id } });
+  await audit(u.id, "delete", "Submission", id);
+  revalidatePath("/admin/submissions");
+  revalidatePath("/admin");
+  redirect("/admin/submissions");
+}
+
+/** Registrations with a PAID payment are kept: that's a money record. */
+export async function bulkRegistrations(formData: FormData): Promise<void> {
+  const op = String(formData.get("op") ?? "");
+  const ids = idsFrom(formData);
+  if (!ids.length) return;
+  if (op === "delete") {
+    const u = await guard("ADMIN");
+    const r = await prisma.eventRegistration.deleteMany({
+      where: { id: { in: ids }, payments: { none: { status: "PAID" } } },
+    });
+    await audit(u.id, `delete:${r.count}`, "EventRegistration", ids.join(",").slice(0, 180));
+  } else if ((Object.values(RegistrationStatus) as string[]).includes(op)) {
+    const u = await guard("EDITOR");
+    await prisma.eventRegistration.updateMany({ where: { id: { in: ids } }, data: { status: op as RegistrationStatus } });
+    await audit(u.id, `status:${op}:${ids.length}`, "EventRegistration", ids.join(",").slice(0, 180));
+  } else return;
+  revalidatePath("/admin/registrations");
+  revalidatePath("/admin");
+}

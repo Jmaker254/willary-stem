@@ -6,6 +6,7 @@ import { submitBuildFestEnquiry } from "@/actions/submissions";
 import { IDLE } from "@/lib/form";
 import SubmitButton from "./SubmitButton";
 import FormMessage from "./FormMessage";
+import FormTimer from "@/components/forms/FormTimer";
 
 export default function BuildFestEnquiryForm() {
   const [state, action] = useActionState(submitBuildFestEnquiry, IDLE);
@@ -15,6 +16,7 @@ export default function BuildFestEnquiryForm() {
     <form action={action} className="form-card">
       <h2 style={{ fontSize: "1.3rem" }}>Willary BuildFest 2026 enquiry</h2>
 
+      <FormTimer />
       <div className="hp-field" aria-hidden>
         <label>
           Leave this empty

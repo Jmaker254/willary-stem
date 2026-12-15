@@ -8,7 +8,7 @@ const LINKS = [
   { group: "Leads", items: [
     { href: "/admin", label: "Dashboard", exact: true },
     { href: "/admin/submissions", label: "Submissions" },
-    { href: "/admin/registrations", label: "Build Fest" },
+    { href: "/admin/registrations", label: "Build Fest (cancelled)" },
     { href: "/admin/cohort-bookings", label: "Class bookings" },
     { href: "/admin/calls", label: "Call requests" },
     { href: "/admin/shop-orders", label: "Shop orders" },

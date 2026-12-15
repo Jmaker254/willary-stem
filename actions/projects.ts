@@ -2,6 +2,7 @@
 
 import { confirmEmailLines } from "@/lib/email-verify";
 import { emailProblem } from "@/lib/email-check";
+import { spamReason } from "@/lib/spam";
 import { verifyHuman, HUMAN_FAIL } from "@/lib/turnstile";
 import { z } from "zod";
 import { headers } from "next/headers";
@@ -62,8 +63,11 @@ export async function requestProject(_prev: FormState, fd: FormData): Promise<Fo
   const timeline = pick(PROJECT_TIMELINES, d.timeline);
 
   const ua = (await headers()).get("user-agent") ?? undefined;
+  const spam = await spamReason(fd, d, ip);
+  if (spam === "duplicate") return ok("Thank you!");
   const row = await prisma.submission.create({
     data: {
+      ...(spam ? { status: "SPAM" as const } : {}),
       type: "PROJECT",
       name: d.name,
       email: d.email,
@@ -71,12 +75,13 @@ export async function requestProject(_prev: FormState, fd: FormData): Promise<Fo
       organisation: d.organisation || null,
       topic: kind,
       message: d.message,
-      meta: { budget: budget || null, timeline: timeline || null, source: "iot" },
+      meta: { budget: budget || null, timeline: timeline || null, source: "iot", ...(spam ? { spam } : {}) },
       ip,
       userAgent: ua,
     },
   });
 
+  if (spam) return ok("Thank you!");
   const settings = await getSettings();
   const first = d.name.split(/\s+/)[0];
   await sendNotification(

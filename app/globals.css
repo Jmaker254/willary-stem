@@ -2803,3 +2803,14 @@ html.motion :is(.card, .camp-card, .desk, .tier, .account-tile, .supporter):hove
 .wrc-ticket__soon { font-size: .95rem; font-weight: 700; color: #7B1AB7; background: #f3e8ff; border-radius: 999px; padding: 3px 10px; }
 .wrc-ticket__covers { color: var(--body); font-size: .93rem; margin: 0 0 16px; flex: 1; }
 .wrc-ticket .btn { margin-top: auto; }
+
+/* Cancelled event notice (BuildFest 2026) */
+.cancelled-badge { display: inline-block; margin-bottom: 12px; padding: 4px 12px; border-radius: 999px; background: #D34964; color: #fff; font-weight: 700; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+.page-hero .dept-email a { color: #fff; }
+
+/* Admin bulk actions */
+.admin-hint { font-size: 0.85rem; color: var(--body); margin: 0 0 12px; }
+.admin-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 0.85rem; }
+.btn--danger { color: #b91c1c; border-color: #fca5a5; }
+.btn--danger:hover { background: #fef2f2; }
+.admin-table input[type="checkbox"] { width: 16px; height: 16px; }

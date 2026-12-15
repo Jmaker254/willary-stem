@@ -6,6 +6,7 @@ import { submitContact } from "@/actions/submissions";
 import { IDLE } from "@/lib/form";
 import SubmitButton from "./SubmitButton";
 import FormMessage from "./FormMessage";
+import FormTimer from "@/components/forms/FormTimer";
 
 export default function ContactForm() {
   const [state, action] = useActionState(submitContact, IDLE);
@@ -15,6 +16,7 @@ export default function ContactForm() {
     <form action={action} className="form-card">
       <h2 style={{ fontSize: "1.3rem" }}>Send a message</h2>
 
+      <FormTimer />
       <div className="hp-field" aria-hidden>
         <label>
           Leave this empty

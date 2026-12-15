@@ -6,6 +6,7 @@ import { submitPartner } from "@/actions/submissions";
 import { IDLE } from "@/lib/form";
 import SubmitButton from "./SubmitButton";
 import FormMessage from "./FormMessage";
+import FormTimer from "@/components/forms/FormTimer";
 
 export default function PartnerForm() {
   const [state, action] = useActionState(submitPartner, IDLE);
@@ -15,6 +16,7 @@ export default function PartnerForm() {
     <form action={action} className="form-card">
       <h2 style={{ fontSize: "1.3rem" }}>Partnership enquiry</h2>
 
+      <FormTimer />
       <div className="hp-field" aria-hidden>
         <label>
           Leave this empty

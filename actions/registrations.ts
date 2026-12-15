@@ -34,10 +34,15 @@ async function ticketPrice(): Promise<number> {
   return Number.isFinite(n) && n > 0 ? Math.round(n) : 500;
 }
 
+const CLOSED = true;
+
 export async function registerForBuildFest(
   _prev: RegisterState,
   formData: FormData,
 ): Promise<RegisterState> {
+  // BuildFest 2026 was cancelled: registration is closed.
+  if (CLOSED)
+    return { status: "error", message: "BuildFest 2026 has been cancelled, so registration is closed." };
   if (!(await verifyHuman(formData)))
     return { status: "error", message: HUMAN_FAIL };
   if ((formData.get("hp_token") as string)?.trim())
