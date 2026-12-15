@@ -36,7 +36,7 @@ const LINKS = [
     { href: "/admin/content/visits", label: "Community visits" },
     { href: "/admin/content/schools", label: "Schools" },
     { href: "/admin/content/wrc-tickets", label: "WRC tickets" },
-    { href: "/admin/content/sponsor-tiers", label: "Sponsor tiers" },
+    { href: "/admin/content/sponsor-tiers", label: "Sponsor tiers (old BuildFest)" },
     { href: "/admin/content/partners", label: "Partners" },
     { href: "/admin/content/team", label: "Team" },
     { href: "/admin/content/testimonials", label: "Testimonials" },

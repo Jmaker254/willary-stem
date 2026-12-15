@@ -69,10 +69,10 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
                 <Link href="/partner">Partner With Us</Link>
               </li>
               <li>
-                <Link href="/partner#sponsor">Sponsor tiers</Link>
+                <Link href="/partner#sponsor">WRC sponsorship</Link>
               </li>
               <li>
-                <Link href="/partner#exhibit">Exhibitor pricing</Link>
+                <Link href="/partner#exhibit">Exhibition booths</Link>
               </li>
               <li>
                 <Link href="/contact">Contact</Link>

@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PageHero from "@/components/site/PageHero";
 import DeptEmail from "@/components/site/DeptEmail";
-import { getSettings, getPageImages, getEventTickets, type EventTicketView } from "@/lib/content";
-import { waHref } from "@/lib/whatsapp";
+import { getSettings, getPageImages, getEventTickets } from "@/lib/content";
+import TicketCards from "@/components/site/TicketCards";
 import { SITE_URL } from "@/lib/site";
 
 const TITLE = "WRC Edition II — Willary Robotics Competition Nairobi 2027";
@@ -45,14 +45,6 @@ const TICKET_GROUPS = [
   { key: "visitors", icon: "👨‍👩‍👧", title: "Parents, visitors & teachers", intro: "Come and cheer the teams on." },
   { key: "companies", icon: "🏢", title: "Companies & sponsors", intro: "Exhibit on the day, or sponsor 1,000 young innovators." },
 ];
-
-/** The WhatsApp message the Book button pre-fills. */
-function bookText(t: EventTicketView): string {
-  if (t.waMessage) return t.waMessage;
-  if (t.group === "companies")
-    return `Hello William, we'd like the "${t.name}" package for WRC 2027 (13 March 2027).\nCompany name:\nContact person:\nPhone / email:`;
-  return `Hello William, I'd like to book "${t.name}" for WRC 2027 (13 March 2027).\nMy name:\nHow many:\nPhone:`;
-}
 
 export default async function WrcPage() {
   const [settings, pageImages, tickets] = await Promise.all([getSettings(), getPageImages(), getEventTickets("wrc-2027")]);
@@ -206,32 +198,7 @@ export default async function WrcPage() {
                   <span aria-hidden>{g.icon}</span> {g.title}
                 </h3>
                 <p className="wrc-tickets__intro">{g.intro}</p>
-                <div className="wrc-tickets__grid">
-                  {g.items.map((t) => (
-                    <article className="wrc-ticket" key={t.id}>
-                      <h4>{t.name}</h4>
-                      <p className="wrc-ticket__price">
-                        {t.price ? (
-                          <>
-                            {t.price}
-                            {t.unit && <small> {t.unit}</small>}
-                          </>
-                        ) : (
-                          <span className="wrc-ticket__soon">Price coming soon</span>
-                        )}
-                      </p>
-                      {t.covers && <p className="wrc-ticket__covers">{t.covers}</p>}
-                      <a
-                        className="btn btn--primary btn--block"
-                        href={waHref(settings.phone, bookText(t))}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {t.price ? "Book on WhatsApp" : "Ask on WhatsApp"}
-                      </a>
-                    </article>
-                  ))}
-                </div>
+                <TicketCards items={g.items} phone={settings.phone} />
               </div>
             ))}
           </div>

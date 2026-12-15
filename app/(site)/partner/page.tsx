@@ -3,10 +3,11 @@ import Link from "next/link";
 import PartnerForm from "@/components/forms/PartnerForm";
 import PartnerWall from "@/components/site/PartnerWall";
 import PageHero from "@/components/site/PageHero";
+import TicketCards from "@/components/site/TicketCards";
 import {
   getSettings,
   getSiteStats,
-  getSponsorTiers,
+  getEventTickets,
   getPartners,
   getPageImages,
 } from "@/lib/content";
@@ -27,20 +28,19 @@ const WAYS = [
   { icon: "🤝", title: "Long-term partner", body: "An annual partnership across programs, events, and content." },
 ];
 
-const EXHIBITOR = [
-  ["Premium", "Prime floor position, large stand, maximum visibility", "30,000"],
-  ["Standard", "Standard Builders Market stand with signage and passes", "20,000"],
-  ["Basic", "Table space to display and demo your product", "10,000"],
-];
-
 export default async function PartnerPage() {
-  const [settings, stats, tiers, partners, pageImages] = await Promise.all([
+  const [settings, stats, tickets, partners, pageImages] = await Promise.all([
     getSettings(),
     getSiteStats("partner"),
-    getSponsorTiers(),
+    getEventTickets("wrc-2027"),
     getPartners(),
     getPageImages(),
   ]);
+
+  // WRC 2027 company packages (prices set in Admin → Content → WRC tickets).
+  const companies = tickets.filter((t) => t.group === "companies");
+  const booths = companies.filter((t) => /booth/i.test(t.name));
+  const sponsorships = companies.filter((t) => !/booth/i.test(t.name));
 
   return (
     <>
@@ -95,70 +95,34 @@ export default async function PartnerPage() {
         </div>
       </section>
 
-      <section className="section" id="sponsor">
-        <div className="container">
-          <div className="section-head">
-            <span className="eyebrow">Sponsor Tiers · Events</span>
-            <h2>Sponsorship packages</h2>
-            <p>
-              Indicative benefits — packages can be tailored to your objectives
-              and budget.
-            </p>
+      {sponsorships.length > 0 && (
+        <section className="section" id="sponsor">
+          <div className="container">
+            <div className="section-head">
+              <span className="eyebrow">Sponsorship · WRC 2027</span>
+              <h2>Sponsor the Willary Robotics Competition</h2>
+              <p>
+                Back 1,000 young innovators on 13 March 2027. Packages can be tailored to your objectives and
+                budget. <Link href="/wrc">About WRC 2027 →</Link>
+              </p>
+            </div>
+            <TicketCards items={sponsorships} phone={settings.phone} />
           </div>
-          <div className="tiers">
-            {tiers.map((t) => (
-              <article
-                className={`tier${t.featured ? " is-featured" : ""}`}
-                key={t.name}
-              >
-                <h3>{t.name}</h3>
-                <div className="price">{t.price}</div>
-                <ul>
-                  {t.benefits.map((b) => (
-                    <li key={b}>{b}</li>
-                  ))}
-                </ul>
-                <Link
-                  className={`btn ${t.featured ? "btn--primary" : "btn--ghost"} btn--block`}
-                  href="#enquiry"
-                >
-                  Enquire
-                </Link>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      <section className="section section--alt" id="exhibit">
-        <div className="container">
-          <div className="section-head">
-            <span className="eyebrow">Exhibitor Pricing · Events</span>
-            <h2>Exhibitor stands</h2>
-            <p>Reserve a stand at our events.</p>
+      {booths.length > 0 && (
+        <section className="section section--alt" id="exhibit">
+          <div className="container">
+            <div className="section-head">
+              <span className="eyebrow">Exhibition · WRC 2027</span>
+              <h2>Exhibition booths</h2>
+              <p>Show your product or project to learners, schools and families on the day.</p>
+            </div>
+            <TicketCards items={booths} phone={settings.phone} />
           </div>
-          <div className="table-wrap">
-            <table className="data">
-              <thead>
-                <tr>
-                  <th>Package</th>
-                  <th>Includes</th>
-                  <th>Price (KES)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {EXHIBITOR.map(([a, b, c]) => (
-                  <tr key={a}>
-                    <td>{a}</td>
-                    <td>{b}</td>
-                    <td>{c}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {partners.length > 0 && (
         <section className="section">
