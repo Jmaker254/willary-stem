@@ -6,6 +6,7 @@ import { getProjects, getPageImages, getSettings } from "@/lib/content";
 import type { Project } from "@/lib/types";
 import { iotAbsolute, iotHref } from "@/lib/sites";
 import { DEFAULT_OG_IMAGE } from "@/lib/site";
+import VideoClips from "@/components/site/VideoClips";
 
 const DESCRIPTION =
   "Willary STEM designs and builds IoT monitoring systems, custom PCBs, firmware and robots in Nairobi — from prototype to devices running on farms, in schools and in buildings across Kenya.";
@@ -286,6 +287,8 @@ export default async function IotHome() {
           </div>
         </div>
       </section>
+
+      <VideoClips page="iot" eyebrow="Watch" title="Builds in action" intro="Short clips of projects we've built. Tap a link for the full video." />
 
       {/* CTA */}
       <section className="section">

@@ -5,6 +5,7 @@ import { OpenNina } from "@/components/site/NinaChat";
 import { CHILDREN_GOAL, getChildrenReached, getPageImages, getSettings } from "@/lib/content";
 import { isVideoUrl } from "@/lib/media";
 import { waHref } from "@/lib/whatsapp";
+import VideoClips from "@/components/site/VideoClips";
 
 export const metadata: Metadata = {
   title: "Meet Nina — Kenya's talking robot",
@@ -247,6 +248,8 @@ export default async function NinaPage() {
           </div>
         </div>
       </section>
+
+      <VideoClips page="nina" eyebrow="Watch" title="Nina in action" intro="Short clips of Nina. Tap a link for the full video." />
 
       <section className="section nina-motto">
         <div className="container">

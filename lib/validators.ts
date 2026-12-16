@@ -9,6 +9,15 @@ const optStr = (max = 500) =>
     .optional()
     .transform((v) => (v ? v : undefined));
 
+/** Optional web link people will click: http(s) only. */
+const optLink = (max = 600) =>
+  optStr(max).refine((v) => !v || /^https?:\/\/[^\s]+$/i.test(v), "Paste a full link starting with https://");
+/** An uploaded file (/uploads/… locally) or an https link. */
+const mediaRef = (max = 600) =>
+  str(max).refine((v) => /^(https:\/\/|\/)[^\s]+$/i.test(v), "Upload a video or paste an https:// link");
+const optMediaRef = (max = 600) =>
+  optStr(max).refine((v) => !v || /^(https:\/\/|\/)[^\s]+$/i.test(v), "Upload a file or paste an https:// link");
+
 export const contactSchema = z.object({
   name: str(120),
   email: z.string().trim().email().max(200),
@@ -22,6 +31,23 @@ export const partnerSchema = z.object({
   email: z.string().trim().email().max(200),
   topic: optStr(200),
   message: str(5000),
+});
+
+export const WRC_CATEGORIES = ["Eco Balloon Combat", "Robo Missions", "Soccer Bots", "Sumo Bots", "Eco Challenge"] as const;
+
+/** WRC 2027 online school registration ("Register your school"). */
+export const wrcSchoolSchema = z.object({
+  organisation: str(200),
+  name: str(120),
+  role: optStr(120),
+  email: z.string().trim().email().max(200),
+  phone: z.string().trim().min(7, "Enter a phone number").max(40).regex(/^[+\d][\d\s()-]{6,}$/, "Enter a valid phone number"),
+  location: optStr(160),
+  curriculum: z.enum(["CBC", "International", "Other"]),
+  level: z.enum(["Primary", "Junior school", "Senior school", "Mixed"]),
+  teams: z.coerce.number().int().min(1, "At least 1 team").max(50),
+  learners: z.coerce.number().int().min(1, "At least 1 learner").max(2000),
+  message: z.string().trim().max(3000).optional().default(""),
 });
 
 export const buildFestEnquirySchema = z.object({
@@ -169,6 +195,28 @@ export const eventTicketSchema = z.object({
   order: z.coerce.number().int().min(0).max(9999).default(0),
 });
 
+export const eventDocumentSchema = z.object({
+  event: z.string().trim().min(1).max(60).default("wrc-2027"),
+  section: z.enum(["schools", "rules", "sponsors"]),
+  title: str(160),
+  description: z.string().trim().max(400).optional().default(""),
+  fileUrl: optStr(600),
+  fileName: optStr(200),
+  fileSize: z.coerce.number().int().min(0).max(100 * 1024 * 1024).optional(),
+  published: z.coerce.boolean().default(false),
+  order: z.coerce.number().int().min(0).max(9999).default(0),
+});
+
+export const videoClipSchema = z.object({
+  title: str(140),
+  caption: z.string().trim().max(400).optional().default(""),
+  videoUrl: mediaRef(),
+  posterUrl: optMediaRef(),
+  fullUrl: optLink(),
+  published: z.coerce.boolean().default(false),
+  order: z.coerce.number().int().min(0).max(9999).default(0),
+});
+
 export const teamMemberSchema = z.object({
   name: str(120),
   role: str(120),
@@ -202,6 +250,9 @@ export const cohortSchema = z.object({
   summary: str(1200),
   status: z.enum(["OPEN", "UPCOMING", "FULL", "CLOSED"]).default("OPEN"),
   whatsappGroupUrl: optStr(600),
+  introVideoUrl: optMediaRef(),
+  introPosterUrl: optMediaRef(),
+  introFullUrl: optLink(),
   published: z.coerce.boolean().default(true),
   order: z.coerce.number().int().min(0).max(9999).default(0),
 });

@@ -4,6 +4,7 @@ import SlotImage from "@/components/site/SlotImage";
 import PageHero from "@/components/site/PageHero";
 import TeamGrid from "@/components/site/TeamGrid";
 import { getSettings, getSiteStats, getTeam, getPageImages } from "@/lib/content";
+import VideoClips from "@/components/site/VideoClips";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },
@@ -166,6 +167,8 @@ export default async function AboutPage() {
           </div>
         </section>
       )}
+
+      <VideoClips page="about" eyebrow="Watch" title="Meet Willary STEM" />
 
       <section className="section section--tint">
         <div className="container newsletter">

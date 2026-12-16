@@ -12,6 +12,7 @@ import {
   getSettings,
   getPageImages,
 } from "@/lib/content";
+import VideoClips from "@/components/site/VideoClips";
 
 export async function generateMetadata(): Promise<Metadata> {
   const visits = await getCommunityVisits();
@@ -128,6 +129,8 @@ export default async function ImpactPage() {
           />
         </div>
       </section>
+
+      <VideoClips page="impact" eyebrow="Watch" title="On the ground" intro="Short clips from our community visits. Tap a link for the full video." />
 
       <section className="section section--tint">
         <div className="container newsletter">

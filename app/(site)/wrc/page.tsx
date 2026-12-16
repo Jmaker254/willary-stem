@@ -3,8 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PageHero from "@/components/site/PageHero";
 import DeptEmail from "@/components/site/DeptEmail";
-import { getSettings, getPageImages, getEventTickets } from "@/lib/content";
+import { getSettings, getPageImages, getEventTickets, getEventDocuments } from "@/lib/content";
 import TicketCards from "@/components/site/TicketCards";
+import DocumentList from "@/components/site/DocumentList";
+import VideoClips from "@/components/site/VideoClips";
 import { SITE_URL } from "@/lib/site";
 
 const TITLE = "WRC Edition II — Willary Robotics Competition Nairobi 2027";
@@ -47,7 +49,15 @@ const TICKET_GROUPS = [
 ];
 
 export default async function WrcPage() {
-  const [settings, pageImages, tickets] = await Promise.all([getSettings(), getPageImages(), getEventTickets("wrc-2027")]);
+  const [settings, pageImages, tickets, docs] = await Promise.all([
+    getSettings(),
+    getPageImages(),
+    getEventTickets("wrc-2027"),
+    getEventDocuments("wrc-2027"),
+  ]);
+  const schoolDocs = docs.filter((d) => d.section === "schools");
+  const ruleDocs = docs.filter((d) => d.section === "rules");
+  const sponsorDocs = docs.filter((d) => d.section === "sponsors");
   const ticketGroups = TICKET_GROUPS.map((g) => ({ ...g, items: tickets.filter((t) => t.group === g.key) })).filter((g) => g.items.length > 0);
   const phoneDigits = settings.phone.replace(/\D/g, "").replace(/^0/, "254");
   const waText = encodeURIComponent(
@@ -93,12 +103,15 @@ export default async function WrcPage() {
           <li><strong>Sat 13 March 2027</strong><span>Save the date</span></li>
           <li><strong>Nairobi</strong><span>Venue to be announced</span></li>
           <li><strong>Primary → University</strong><span>Learners of every level</span></li>
+          <li><strong>5 categories</strong><span>{CATEGORIES.map((c) => c.name).join(" · ")}</span></li>
         </ul>
         <p className="wrc-hero-cta">
+          <Link className="btn btn--primary" href="/wrc/register">Register your school</Link>
           {ticketGroups.length > 0 && (
-            <a className="btn btn--primary" href="#tickets">Tickets &amp; packages</a>
+            <a className="btn wrc-ghost" href="#tickets">Tickets &amp; packages</a>
           )}
-          <a className={`btn ${ticketGroups.length > 0 ? "wrc-ghost" : "btn--primary"}`} href="#support">Sponsor or partner</a>
+          <a className="btn wrc-ghost" href="#downloads">Downloads</a>
+          <a className="btn wrc-ghost" href="#sponsors">Sponsor or exhibit</a>
           <a className="btn wrc-ghost" href={wa} target="_blank" rel="noopener noreferrer">
             WhatsApp William
           </a>
@@ -160,8 +173,37 @@ export default async function WrcPage() {
         </div>
       </section>
 
+      <VideoClips page="wrc" eyebrow="Watch" title="From the arena" intro="Short clips from WRC. Tap a link for the full video." />
+
+      {(schoolDocs.length > 0 || ruleDocs.length > 0) && (
+        <section className="section section--alt" id="downloads">
+          <div className="container" style={{ maxWidth: 900 }}>
+            <div className="section-head">
+              <span className="eyebrow">Downloads</span>
+              <h2>For schools and teachers</h2>
+              <p>Everything you need to bring a team: what the competition is, how to prepare, and the rules for each category.</p>
+            </div>
+            {schoolDocs.length > 0 && (
+              <div className="doc-group">
+                <h3>Information for schools &amp; teachers</h3>
+                <DocumentList docs={schoolDocs} />
+              </div>
+            )}
+            {ruleDocs.length > 0 && (
+              <div className="doc-group">
+                <h3>Category rules</h3>
+                <DocumentList docs={ruleDocs} />
+              </div>
+            )}
+            <p style={{ textAlign: "center", marginTop: 28 }}>
+              <Link className="btn btn--primary" href="/wrc/register">Register your school online</Link>
+            </p>
+          </div>
+        </section>
+      )}
+
       {ticketGroups.length > 0 && (
-        <section className="section section--alt wrc-tickets" id="tickets">
+        <section className="section wrc-tickets" id="tickets">
           <div className="container">
             <div className="section-head">
               <span className="eyebrow">Tickets &amp; packages</span>
@@ -204,6 +246,21 @@ export default async function WrcPage() {
           </div>
         </section>
       )}
+
+      <section className="section section--alt" id="sponsors">
+        <div className="container" style={{ maxWidth: 900 }}>
+          <div className="section-head">
+            <span className="eyebrow">Sponsors and exhibitors</span>
+            <h2>Put your brand in front of 1,000 young innovators</h2>
+            <p>
+              Read the prospectus and exhibitor proposal, then see the{" "}
+              <Link href="/partner#sponsor">sponsorship packages</Link> and{" "}
+              <Link href="/partner#exhibit">exhibition booths</Link>.
+            </p>
+          </div>
+          {sponsorDocs.length > 0 && <DocumentList docs={sponsorDocs} />}
+        </div>
+      </section>
 
       <section className="section section--tint" id="support">
         <div className="container">

@@ -6,6 +6,7 @@ import { IDLE, type FormState } from "@/lib/form";
 import SubmitButton from "@/components/forms/SubmitButton";
 import FormMessage from "@/components/forms/FormMessage";
 import { MediaPicker, MediaListPicker } from "@/components/admin/MediaPicker";
+import DocumentUpload from "@/components/admin/DocumentUpload";
 
 export type Field =
   | { name: string; label: string; type: "text" | "url" | "number"; hint?: string; required?: boolean }
@@ -18,8 +19,17 @@ export type Field =
       hint?: string;
     }
   | { name: string; label: string; type: "checkbox"; hint?: string }
+  | {
+      name: string;
+      label: string;
+      type: "checks";
+      options: ReadonlyArray<{ value: string; label: string }>;
+      hint?: string;
+    }
   | { name: string; label: string; type: "list"; hint?: string }
-  | { name: string; label: string; type: "media" | "media-list"; hint?: string };
+  | { name: string; label: string; type: "media" | "media-list"; hint?: string }
+  /** Uploads one document; writes fileUrl / fileName / fileSize. */
+  | { name: "fileUrl"; label: string; type: "document"; hint?: string };
 
 type Values = Record<string, unknown>;
 
@@ -65,6 +75,37 @@ export default function ContentForm({
               </label>
               {f.hint && <p className="hint">{f.hint}</p>}
             </div>
+          );
+        }
+
+        if (f.type === "document") {
+          const url = asStr("fileUrl");
+          return (
+            <div className="field" key={f.name}>
+              <label>{f.label}</label>
+              <DocumentUpload
+                initial={url ? { url, fileName: asStr("fileName") || url.split("/").pop()!, fileSize: Number(v("fileSize")) || 0 } : null}
+              />
+              {f.hint && <p className="hint">{f.hint}</p>}
+              {err && <p className="field-error">{err}</p>}
+            </div>
+          );
+        }
+
+        if (f.type === "checks") {
+          const on = new Set(Array.isArray(v(f.name)) ? (v(f.name) as string[]) : []);
+          return (
+            <fieldset className="field field-checks" key={f.name}>
+              <legend>{f.label}</legend>
+              {f.options.map((o) => (
+                <label key={o.value}>
+                  <input type="checkbox" name={f.name} value={o.value} defaultChecked={on.has(o.value)} />
+                  {o.label}
+                </label>
+              ))}
+              {f.hint && <p className="hint">{f.hint}</p>}
+              {err && <p className="field-error">{err}</p>}
+            </fieldset>
           );
         }
 

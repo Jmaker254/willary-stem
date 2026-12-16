@@ -44,7 +44,7 @@ export default function PartnerForm() {
         <input
           id="p-interest"
           name="topic"
-          placeholder="e.g. Build Fest Gold sponsorship, school program, community visits"
+          placeholder="e.g. WRC 2027 sponsorship, school program, community visits"
         />
       </div>
       <div className="field">

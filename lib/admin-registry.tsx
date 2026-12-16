@@ -17,7 +17,11 @@ import {
   saveProduct,
   saveProductCategory,
   saveCampaign,
+  saveVideoClip,
+  saveEventDocument,
 } from "@/actions/admin/content";
+import { docLabel } from "@/lib/documents";
+import { CLIP_PAGES, platformOf } from "@/lib/video-clips";
 import type { FormState } from "@/lib/form";
 
 export type ContentKey =
@@ -35,7 +39,9 @@ export type ContentKey =
   | "cohorts"
   | "products"
   | "product-categories"
-  | "campaigns";
+  | "campaigns"
+  | "video-clips"
+  | "wrc-documents";
 
 interface Entry {
   key: ContentKey;
@@ -56,7 +62,9 @@ interface Entry {
     | "cohort"
     | "product"
     | "productCategory"
-    | "campaign";
+    | "campaign"
+    | "videoClip"
+    | "eventDocument";
   canPublish: boolean;
   fields: Field[];
   columns: { header: string; get: (row: Record<string, unknown>) => string }[];
@@ -425,6 +433,9 @@ export const REGISTRY: Record<ContentKey, Entry> = {
       { name: "capacity", label: "Capacity (optional)", type: "number" },
       { name: "summary", label: "Summary", type: "textarea", rows: 3 },
       { name: "whatsappGroupUrl", label: "WhatsApp group invite link (optional)", type: "url", hint: "Shown to students once their payment is confirmed, e.g. https://chat.whatsapp.com/XXXXXXXXXX" },
+      { name: "introVideoUrl", label: "Intro video (optional)", type: "media", hint: "A short clip (30–90 s) explaining the class: what they will build and learn. Shown on the class card so parents see it before booking. Upload an MP4 or paste a YouTube link." },
+      { name: "introPosterUrl", label: "Intro video cover image (optional)", type: "media", hint: "Shown before the video plays. Without one, the first frame is used." },
+      { name: "introFullUrl", label: "Full intro video link (optional)", type: "url", hint: "The longer version on TikTok, Instagram or YouTube." },
       { name: "published", label: "Published", type: "checkbox" },
       { name: "order", label: "Order", type: "number" },
     ],
@@ -507,6 +518,60 @@ export const REGISTRY: Record<ContentKey, Entry> = {
     find: (id) =>
       prisma.product.findUnique({ where: { id }, include: { category: true } }),
     save: saveProduct,
+  },
+
+  "wrc-documents": {
+    key: "wrc-documents",
+    singular: "document",
+    plural: "WRC documents",
+    model: "eventDocument",
+    canPublish: true,
+    fields: [
+      { name: "section", label: "Section", type: "select", options: [
+        { value: "schools", label: "Information for schools & teachers" },
+        { value: "rules", label: "Category rules" },
+        { value: "sponsors", label: "Sponsors & exhibitors" },
+      ] },
+      { name: "title", label: "Title", type: "text", required: true },
+      { name: "description", label: "Short description (optional)", type: "textarea", rows: 2 },
+      { name: "fileUrl", label: "File", type: "document", hint: "PDF (best), Word, PowerPoint or Excel, up to 25 MB. Replacing a file swaps it on the website straight away; the old file is deleted. Check the name (Willary Robotics Competition), date (13 March 2027) and email are right before uploading." },
+      { name: "published", label: "Published (show on the WRC page)", type: "checkbox" },
+      { name: "order", label: "Order", type: "number", hint: "Lower numbers show first within a section." },
+    ],
+    columns: [
+      { header: "Section", get: (r) => ({ schools: "Schools & teachers", rules: "Category rules", sponsors: "Sponsors & exhibitors" } as Record<string, string>)[s(r.section)] ?? s(r.section) },
+      { header: "Title", get: (r) => s(r.title) },
+      { header: "File", get: (r) => (r.fileUrl ? docLabel(r.fileName as string, r.fileSize as number) : "— empty (shows “coming soon”)") },
+    ],
+    list: () => prisma.eventDocument.findMany({ orderBy: [{ order: "asc" }] }),
+    find: (id) => prisma.eventDocument.findUnique({ where: { id } }),
+    save: saveEventDocument,
+  },
+
+  "video-clips": {
+    key: "video-clips",
+    singular: "video clip",
+    plural: "Video clips",
+    model: "videoClip",
+    canPublish: true,
+    fields: [
+      { name: "title", label: "Title", type: "text", required: true, hint: 'e.g. "Balloon combat — WRC Edition I"' },
+      { name: "caption", label: "Caption (optional)", type: "textarea", rows: 2, hint: "One or two lines shown under the clip." },
+      { name: "videoUrl", label: "Preview clip", type: "media", hint: "A short MP4 (15–60 s, ideally under 30 MB) or a YouTube link. It plays here on the site; the full video lives on social media." },
+      { name: "posterUrl", label: "Cover image (optional)", type: "media", hint: "Shown before the clip plays. Without one, the first frame is used." },
+      { name: "fullUrl", label: "Full video link", type: "url", hint: "The full video on TikTok, Instagram or YouTube. The button says where it goes." },
+      { name: "pages", label: "Show on", type: "checks", options: CLIP_PAGES, hint: "Tick every page this clip should appear on." },
+      { name: "published", label: "Published", type: "checkbox" },
+      { name: "order", label: "Order", type: "number", hint: "Lower numbers show first." },
+    ],
+    columns: [
+      { header: "Title", get: (r) => s(r.title) },
+      { header: "Shows on", get: (r) => ((r.pages as string[]) ?? []).join(", ") || "— (no page ticked)" },
+      { header: "Full video", get: (r) => platformOf(r.fullUrl as string) ?? "—" },
+    ],
+    list: () => prisma.videoClip.findMany({ orderBy: [{ order: "asc" }, { createdAt: "desc" }] }),
+    find: (id) => prisma.videoClip.findUnique({ where: { id } }),
+    save: saveVideoClip,
   },
 
   campaigns: {

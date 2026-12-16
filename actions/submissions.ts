@@ -13,6 +13,8 @@ import { type FormState, ok, fail } from "@/lib/form";
 import {
   contactSchema,
   partnerSchema,
+  wrcSchoolSchema,
+  WRC_CATEGORIES,
   flattenFieldErrors,
 } from "@/lib/validators";
 import type { SubmissionType } from "@prisma/client";
@@ -20,10 +22,20 @@ import { z } from "zod";
 
 const THANKS = "Thanks — your message has been received. We'll reply soon.";
 
+/** Extra fields for forms that store more than name/email/message. */
+type Shape = (data: Record<string, string | undefined>, fd: FormData) => {
+  message: string;
+  topic?: string | null;
+  phone?: string | null;
+  meta?: Record<string, unknown>;
+};
+
 async function handle<T extends z.ZodTypeAny>(
   schema: T,
   type: SubmissionType,
   formData: FormData,
+  shape?: Shape,
+  thanks = THANKS,
 ): Promise<FormState> {
   if (!(await verifyHuman(formData))) return fail(HUMAN_FAIL);
   // Honeypot: real users never fill this.
@@ -43,27 +55,32 @@ async function handle<T extends z.ZodTypeAny>(
 
   const ua = (await headers()).get("user-agent") ?? undefined;
   // Pranks and bots: kept as SPAM for the record, no emails either way.
-  const spam = await spamReason(formData, data, ip);
-  if (spam === "duplicate") return ok(THANKS);
+  const extra = shape?.(data, formData);
+  const spam = await spamReason(formData, { ...data, message: extra?.message ?? data.message }, ip);
+  if (spam === "duplicate") return ok(thanks);
 
   try {
+    const meta = { ...(extra?.meta ?? {}), ...(spam ? { spam } : {}) };
     const row = await prisma.submission.create({
       data: {
-        ...(spam ? { status: "SPAM" as const, meta: { spam } } : {}),
+        ...(spam ? { status: "SPAM" as const } : {}),
+        ...(Object.keys(meta).length ? { meta } : {}),
         type,
         name: data.name!,
         email: data.email!,
         organisation: data.organisation ?? null,
-        topic: data.topic ?? null,
-        message: data.message!,
+        phone: extra?.phone ?? null,
+        topic: extra?.topic ?? data.topic ?? null,
+        message: extra?.message ?? data.message!,
         ip,
         userAgent: ua,
       },
     });
-    if (spam) return ok(THANKS);
+    if (spam) return ok(thanks);
     const lines = [
       `${row.name} <${row.email}>`,
       row.organisation ? `Org: ${row.organisation}` : null,
+      row.phone ? `Phone: ${row.phone}` : null,
       row.topic ? `Topic: ${row.topic}` : null,
       "",
       row.message,
@@ -91,7 +108,47 @@ async function handle<T extends z.ZodTypeAny>(
     return fail("Something went wrong saving your message. Please try again.");
   }
 
-  return ok(THANKS);
+  return ok(thanks);
+}
+
+/** WRC 2027 "Register your school": saved as a WRC_SCHOOL submission. */
+export async function submitWrcSchool(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  return handle(
+    wrcSchoolSchema,
+    "WRC_SCHOOL",
+    formData,
+    (d, fd) => {
+      const cats = fd.getAll("categories").map(String).filter((c) => (WRC_CATEGORIES as readonly string[]).includes(c));
+      const lines = [
+        `School: ${d.organisation}`,
+        d.location ? `Location: ${d.location}` : null,
+        `Curriculum: ${d.curriculum} · Level: ${d.level}`,
+        `Teams: ${d.teams} · Learners: ${d.learners}`,
+        `Categories: ${cats.length ? cats.join(", ") : "not sure yet"}`,
+        `Contact: ${d.name}${d.role ? ` (${d.role})` : ""} · ${d.phone}`,
+        d.message ? `\nNotes: ${d.message}` : null,
+      ].filter(Boolean);
+      return {
+        message: lines.join("\n"),
+        topic: "WRC 2027 school registration",
+        phone: d.phone ?? null,
+        meta: {
+          event: "wrc-2027",
+          role: d.role ?? null,
+          location: d.location ?? null,
+          curriculum: d.curriculum,
+          level: d.level,
+          teams: Number(d.teams),
+          learners: Number(d.learners),
+          categories: cats,
+        },
+      };
+    },
+    "Thank you, your school is registered for WRC 2027. We'll contact you with the next steps and payment details.",
+  );
 }
 
 export async function submitContact(

@@ -128,6 +128,9 @@ export interface Cohort {
   summary: string;
   status: "OPEN" | "UPCOMING" | "FULL" | "CLOSED";
   whatsappGroupUrl?: string | null;
+  introVideoUrl?: string | null;
+  introPosterUrl?: string | null;
+  introFullUrl?: string | null;
   order: number;
 }
 

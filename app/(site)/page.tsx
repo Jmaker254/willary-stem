@@ -18,6 +18,7 @@ import {
   getCommunityVisits,
   CHILDREN_GOAL,
 } from "@/lib/content";
+import VideoClips from "@/components/site/VideoClips";
 
 export const metadata: Metadata = {
   title: { absolute: "Willary STEM — Robotics, Coding & IoT in Nairobi" },
@@ -355,6 +356,8 @@ export default async function HomePage() {
           )}
         </div>
       </section>
+
+      <VideoClips page="home" eyebrow="Watch" title="See what our learners build" intro="Short clips from classes, competitions and community visits. Tap a link for the full video." />
 
       {/* Partner CTA */}
       <section className="section section--tint">

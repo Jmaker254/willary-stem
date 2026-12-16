@@ -307,6 +307,52 @@ export async function getEventTickets(event: string): Promise<EventTicketView[]>
   }
 }
 
+export type EventDocumentView = {
+  id: string;
+  section: string;
+  title: string;
+  description: string;
+  fileUrl: string | null;
+  fileName: string | null;
+  fileSize: number | null;
+};
+
+/** Published document slots for an event page (empty slots show "coming soon"). */
+export async function getEventDocuments(event: string): Promise<EventDocumentView[]> {
+  try {
+    return await prisma.eventDocument.findMany({
+      where: { event, published: true },
+      orderBy: { order: "asc" },
+      select: { id: true, section: true, title: true, description: true, fileUrl: true, fileName: true, fileSize: true },
+    });
+  } catch {
+    return [];
+  }
+}
+
+export type VideoClipView = {
+  id: string;
+  title: string;
+  caption: string;
+  videoUrl: string;
+  posterUrl: string | null;
+  fullUrl: string | null;
+};
+
+/** Published preview clips ticked for a page (see lib/video-clips.ts CLIP_PAGES). */
+export async function getVideoClips(page: string): Promise<VideoClipView[]> {
+  try {
+    return await prisma.videoClip.findMany({
+      where: { published: true, pages: { has: page } },
+      orderBy: [{ order: "asc" }, { createdAt: "desc" }],
+      select: { id: true, title: true, caption: true, videoUrl: true, posterUrl: true, fullUrl: true },
+      take: 12,
+    });
+  } catch {
+    return [];
+  }
+}
+
 export async function getSponsorTiers(): Promise<SponsorTier[]> {
   try {
     const rows = await prisma.sponsorTier.findMany({
@@ -466,6 +512,9 @@ export async function getCohorts(): Promise<Cohort[]> {
         summary: r.summary,
         status: r.status,
         whatsappGroupUrl: r.whatsappGroupUrl,
+        introVideoUrl: r.introVideoUrl,
+        introPosterUrl: r.introPosterUrl,
+        introFullUrl: r.introFullUrl,
         order: r.order,
       }));
   } catch {}

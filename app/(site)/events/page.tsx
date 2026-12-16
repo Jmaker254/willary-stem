@@ -14,6 +14,7 @@ import {
   getTestimonials,
   getPageImages,
 } from "@/lib/content";
+import VideoClips from "@/components/site/VideoClips";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/events" },
@@ -248,6 +249,8 @@ export default async function EventsPage() {
           </div>
         </div>
       </section>
+
+      <VideoClips page="events" eyebrow="Watch" title="From our events" intro="Short clips from past events. Tap a link for the full video." />
 
       <section className="section section--tint">
         <div className="container newsletter">

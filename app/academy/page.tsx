@@ -9,6 +9,9 @@ import { parseFaq } from "@/lib/academy";
 import { academyAbsolute, academyHref, mainHref } from "@/lib/sites";
 import { DEFAULT_OG_IMAGE } from "@/lib/site";
 import { waHref } from "@/lib/whatsapp";
+import VideoClips from "@/components/site/VideoClips";
+import ClipPlayer from "@/components/site/ClipPlayer";
+import { fullVideoLabel } from "@/lib/video-clips";
 
 const DESCRIPTION =
   "Hands-on coding, electronics and robotics classes for children, teens and adults — online or in person in Nairobi. See upcoming classes, book a place, or book a free call.";
@@ -226,6 +229,8 @@ export default async function AcademyHome() {
         </div>
       </section>
 
+      <VideoClips page="academy" eyebrow="Watch" title="Inside our classes" intro="See what a class looks like before you book. Tap a link for the full video." />
+
       {/* Upcoming classes — bookable cohorts */}
       <section className="section" id="classes">
         <div className="container">
@@ -252,6 +257,16 @@ export default async function AcademyHome() {
                       {c.status === "FULL" && <span className="cohort-mode is-full">Full — waitlist</span>}
                       {c.status === "UPCOMING" && <span className="cohort-mode">Dates soon</span>}
                     </div>
+                    {c.introVideoUrl && (
+                      <div className="cohort-intro">
+                        <ClipPlayer src={c.introVideoUrl} poster={c.introPosterUrl} title={`${c.title}: class intro`} shape="wide" />
+                        {c.introFullUrl && (
+                          <a className="cohort-intro__full" href={c.introFullUrl} target="_blank" rel="noopener noreferrer">
+                            {fullVideoLabel(c.introFullUrl)} →
+                          </a>
+                        )}
+                      </div>
+                    )}
                     <h3>{c.title}</h3>
                     <p>{c.summary}</p>
                     <ul className="facts" style={{ margin: "14px 0 0", fontSize: "0.9rem" }}>

@@ -7,6 +7,8 @@ export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"
 export const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime", "video/ogg"];
 export const MAX_IMAGE_BYTES = 8 * 1024 * 1024; // 8 MB
 export const MAX_VIDEO_BYTES = 64 * 1024 * 1024; // 64 MB (local dev; see README for prod limits)
+/** Videos uploaded straight from the browser to Blob (admin/media/direct). */
+export const MAX_DIRECT_VIDEO_BYTES = 200 * 1024 * 1024;
 
 const EXT: Record<string, string> = {
   "image/jpeg": "jpg",

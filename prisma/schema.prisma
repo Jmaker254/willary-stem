@@ -68,6 +68,7 @@ enum SubmissionType {
   BUILDFEST_ENQUIRY
   GENERAL
   PROJECT
+  WRC_SCHOOL
 }
 
 enum SubmissionStatus {
@@ -415,6 +416,11 @@ model Cohort {
   summary          String
   status           CohortStatus    @default(OPEN)
   whatsappGroupUrl String?
+  /// Short intro clip shown on the class card before booking (MP4 upload or YouTube link).
+  introVideoUrl    String?
+  introPosterUrl   String?
+  /// The full intro on TikTok / Instagram / YouTube (optional).
+  introFullUrl     String?
   published        Boolean         @default(true)
   order            Int             @default(0)
   createdAt        DateTime        @default(now())
@@ -1195,4 +1201,43 @@ model GithubInvite {
 
   @@unique([resourceId, memberId])
   @@index([status])
+}
+
+/// Short preview clips shown on site pages, each linking to the full video on
+/// TikTok / Instagram / YouTube. `pages` lists where it appears (lib/video-clips.ts).
+model VideoClip {
+  id        String   @id @default(cuid())
+  title     String
+  caption   String   @default("")
+  videoUrl  String
+  posterUrl String?
+  fullUrl   String?
+  pages     String[] @default([])
+  published Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, order])
+}
+
+/// Downloadable documents on an event page (e.g. WRC concept notes, rules,
+/// sponsorship prospectus). Each row is a slot: it shows "coming soon" until
+/// a file is uploaded from the admin, and the file can be replaced any time.
+model EventDocument {
+  id          String   @id @default(cuid())
+  event       String   @default("wrc-2027")
+  /// "schools" (information for schools & teachers), "rules" (category rules), "sponsors"
+  section     String   @default("schools")
+  title       String
+  description String   @default("")
+  fileUrl     String?
+  fileName    String?
+  fileSize    Int?
+  published   Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([event, published, order])
 }

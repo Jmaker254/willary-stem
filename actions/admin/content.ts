@@ -19,7 +19,11 @@ import {
   productSchema,
   productCategorySchema,
   campaignSchema,
+  videoClipSchema,
+  eventDocumentSchema,
 } from "@/lib/validators";
+import { isOurDocUrl } from "@/lib/documents";
+import { CLIP_PAGES } from "@/lib/video-clips";
 import { PAGE_IMAGE_SLOT_KEYS } from "@/lib/page-images";
 import {
   parseForm,
@@ -32,7 +36,7 @@ import {
 } from "./helpers";
 
 /** Public paths that must refresh when content changes. */
-const SITE_PATHS = ["/", "/wrc", "/about", "/academy", "/iot", "/impact", "/events", "/build-fest", "/partner", "/contact", "/shop", "/support"];
+const SITE_PATHS = ["/", "/wrc", "/about", "/academy", "/iot", "/impact", "/events", "/build-fest", "/partner", "/contact", "/shop", "/support", "/nina"];
 function revalidateSite() {
   for (const p of SITE_PATHS) revalidatePath(p);
 }
@@ -262,6 +266,85 @@ export async function saveEventTicket(
 }
 
 // --------------------------------------------------------------------------
+// Event documents (WRC downloads): slots that get a file uploaded later
+// --------------------------------------------------------------------------
+export async function saveEventDocument(
+  id: string | null,
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  await guard("EDITOR");
+  const p = parseForm(eventDocumentSchema, formData);
+  if (!p.ok) return p.state;
+  const d = p.data;
+  if (d.fileUrl && !isOurDocUrl(d.fileUrl)) return fail("Please upload the file again.", { fileUrl: "Upload the file with the button." });
+  const data = {
+    event: d.event,
+    section: d.section,
+    title: d.title,
+    description: d.description,
+    fileUrl: d.fileUrl ?? null,
+    fileName: d.fileUrl ? d.fileName ?? null : null,
+    fileSize: d.fileUrl ? d.fileSize ?? null : null,
+    published: d.published,
+    order: d.order,
+  };
+  let oldUrl: string | null = null;
+  try {
+    if (id) oldUrl = (await prisma.eventDocument.findUnique({ where: { id }, select: { fileUrl: true } }))?.fileUrl ?? null;
+    const row = id
+      ? await prisma.eventDocument.update({ where: { id }, data })
+      : await prisma.eventDocument.create({ data });
+    await audit(null, id ? "update" : "create", "EventDocument", row.id);
+  } catch (e) {
+    return fail(dbMessage(e));
+  }
+  // A replaced or removed file is deleted from storage, so old versions don't linger.
+  if (oldUrl && oldUrl !== data.fileUrl && oldUrl.startsWith("https://") && process.env.BLOB_READ_WRITE_TOKEN) {
+    const { del } = await import("@vercel/blob");
+    await del(oldUrl, { token: process.env.BLOB_READ_WRITE_TOKEN }).catch(() => {});
+  }
+  revalidateSite();
+  redirect("/admin/content/wrc-documents?saved=1");
+}
+
+// --------------------------------------------------------------------------
+// Video clips (short previews that link to the full video on social media)
+// --------------------------------------------------------------------------
+export async function saveVideoClip(
+  id: string | null,
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  await guard("EDITOR");
+  const p = parseForm(videoClipSchema, formData);
+  if (!p.ok) return p.state;
+  const d = p.data;
+  const allowed = new Set<string>(CLIP_PAGES.map((x) => x.value));
+  const pages = [...new Set(formData.getAll("pages").map(String))].filter((x) => allowed.has(x));
+  const data = {
+    title: d.title,
+    caption: d.caption,
+    videoUrl: d.videoUrl,
+    posterUrl: d.posterUrl ?? null,
+    fullUrl: d.fullUrl ?? null,
+    pages,
+    published: d.published,
+    order: d.order,
+  };
+  try {
+    const row = id
+      ? await prisma.videoClip.update({ where: { id }, data })
+      : await prisma.videoClip.create({ data });
+    await audit(null, id ? "update" : "create", "VideoClip", row.id);
+  } catch (e) {
+    return fail(dbMessage(e));
+  }
+  revalidateSite();
+  redirect("/admin/content/video-clips?saved=1");
+}
+
+// --------------------------------------------------------------------------
 // Team members
 // --------------------------------------------------------------------------
 export async function saveTeamMember(
@@ -430,6 +513,9 @@ export async function saveCohort(
     summary: d.summary,
     status: d.status,
     whatsappGroupUrl: d.whatsappGroupUrl ?? null,
+    introVideoUrl: d.introVideoUrl ?? null,
+    introPosterUrl: d.introPosterUrl ?? null,
+    introFullUrl: d.introFullUrl ?? null,
     published: d.published,
     order: d.order,
   };
@@ -635,7 +721,9 @@ type Model =
   | "cohort"
   | "product"
   | "productCategory"
-  | "campaign";
+  | "campaign"
+  | "videoClip"
+  | "eventDocument";
 
 const RETURN: Record<Model, string> = {
   project: "/admin/content/projects",
@@ -653,6 +741,8 @@ const RETURN: Record<Model, string> = {
   product: "/admin/content/products",
   productCategory: "/admin/content/product-categories",
   campaign: "/admin/content/campaigns",
+  videoClip: "/admin/content/video-clips",
+  eventDocument: "/admin/content/wrc-documents",
 };
 
 interface Delegate {
