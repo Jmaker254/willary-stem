@@ -110,6 +110,9 @@ const nextConfig: NextConfig = {
     // which breaks video uploads to /admin/media/upload. Match the 64MB cap in
     // lib/upload.ts with headroom.
     proxyClientMaxBodySize: "128mb",
+    // Job applications carry a certificate / CV (max 3.5 MB together, see lib/join.ts).
+    // Vercel itself caps request bodies at ~4.5 MB.
+    serverActions: { bodySizeLimit: "4mb" },
   },
 };
 

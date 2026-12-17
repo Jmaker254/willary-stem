@@ -19,7 +19,9 @@ import {
   saveCampaign,
   saveVideoClip,
   saveEventDocument,
+  saveOpening,
 } from "@/actions/admin/content";
+import { KIND_LABEL } from "@/lib/join";
 import { docLabel } from "@/lib/documents";
 import { CLIP_PAGES, platformOf } from "@/lib/video-clips";
 import type { FormState } from "@/lib/form";
@@ -41,7 +43,8 @@ export type ContentKey =
   | "product-categories"
   | "campaigns"
   | "video-clips"
-  | "wrc-documents";
+  | "wrc-documents"
+  | "openings";
 
 interface Entry {
   key: ContentKey;
@@ -64,7 +67,8 @@ interface Entry {
     | "productCategory"
     | "campaign"
     | "videoClip"
-    | "eventDocument";
+    | "eventDocument"
+    | "opening";
   canPublish: boolean;
   fields: Field[];
   columns: { header: string; get: (row: Record<string, unknown>) => string }[];
@@ -518,6 +522,49 @@ export const REGISTRY: Record<ContentKey, Entry> = {
     find: (id) =>
       prisma.product.findUnique({ where: { id }, include: { category: true } }),
     save: saveProduct,
+  },
+
+  openings: {
+    key: "openings",
+    singular: "opening",
+    plural: "Team openings",
+    model: "opening",
+    canPublish: true,
+    fields: [
+      { name: "title", label: "Role title", type: "text", required: true, hint: 'e.g. "Customer & partnership outreach — WRC 2027"' },
+      { name: "kind", label: "Type", type: "select", options: [
+        { value: "VOLUNTEER", label: "Volunteer" },
+        { value: "PAID", label: "Paid role" },
+        { value: "TASK", label: "Paid task / contract (e.g. accounting, outreach)" },
+      ] },
+      { name: "status", label: "Applications", type: "select", options: [
+        { value: "OPEN", label: "Open: taking applications" },
+        { value: "CLOSED", label: "Closed: page stays, form is off" },
+      ] },
+      { name: "summary", label: "Short summary", type: "textarea", rows: 2, hint: "One or two sentences shown on the list of roles." },
+      { name: "body", label: "About the role", type: "textarea", rows: 8, hint: "What they will do and what you're looking for. One point per line." },
+      { name: "commitment", label: "Time commitment (optional)", type: "text", hint: 'e.g. "Part-time, Jan–Mar 2027" or "Event day only, 13 March"' },
+      { name: "location", label: "Where (optional)", type: "text", hint: 'e.g. "Nairobi / remote"' },
+      { name: "pay", label: "Pay (optional)", type: "text", hint: 'e.g. "KSh 15,000 per month" or "Commission". Leave empty to not show pay.' },
+      { name: "certification", label: "Certificate", type: "select", options: [
+        { value: "NONE", label: "Not needed" },
+        { value: "OPTIONAL", label: "Optional: applicants may attach one" },
+        { value: "REQUIRED", label: "Required: applicants must attach one" },
+      ] },
+      { name: "certNote", label: "Which certificate? (optional)", type: "text", hint: 'e.g. "CPA Part II or higher"' },
+      { name: "closesText", label: "Apply by (optional)", type: "text", hint: 'e.g. "15 January 2027"' },
+      { name: "slug", label: "Web address (optional)", type: "text", hint: "Made from the title if empty: willarystem.com/join/<this>" },
+      { name: "published", label: "Published (show on willarystem.com/join)", type: "checkbox" },
+      { name: "order", label: "Order", type: "number" },
+    ],
+    columns: [
+      { header: "Role", get: (r) => s(r.title) },
+      { header: "Type", get: (r) => KIND_LABEL[s(r.kind)] ?? s(r.kind) },
+      { header: "Applications", get: (r) => (r.status === "OPEN" ? "Open" : "Closed") + ` · ${(r._count as { applications: number })?.applications ?? 0} received` },
+    ],
+    list: () => prisma.opening.findMany({ orderBy: [{ order: "asc" }, { createdAt: "desc" }], include: { _count: { select: { applications: true } } } }),
+    find: (id) => prisma.opening.findUnique({ where: { id } }),
+    save: saveOpening,
   },
 
   "wrc-documents": {

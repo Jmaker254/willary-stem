@@ -195,6 +195,23 @@ export const eventTicketSchema = z.object({
   order: z.coerce.number().int().min(0).max(9999).default(0),
 });
 
+export const openingSchema = z.object({
+  title: str(140),
+  slug: z.string().trim().toLowerCase().max(80).regex(/^[a-z0-9-]*$/, "Use lowercase letters, numbers and hyphens").optional().default(""),
+  kind: z.enum(["VOLUNTEER", "PAID", "TASK"]),
+  status: z.enum(["OPEN", "CLOSED"]).default("OPEN"),
+  summary: str(400),
+  body: z.string().trim().max(4000).optional().default(""),
+  commitment: optStr(160),
+  location: optStr(160),
+  pay: optStr(160),
+  certification: z.enum(["NONE", "OPTIONAL", "REQUIRED"]).default("NONE"),
+  certNote: optStr(200),
+  closesText: optStr(80),
+  published: z.coerce.boolean().default(false),
+  order: z.coerce.number().int().min(0).max(9999).default(0),
+});
+
 export const eventDocumentSchema = z.object({
   event: z.string().trim().min(1).max(60).default("wrc-2027"),
   section: z.enum(["schools", "rules", "sponsors"]),

@@ -27,6 +27,7 @@ export default function Header({
   const more: NavItem[] = [
     { href: "/support", label: "Support us", icon: "🎁", hint: "Donate to a goal" },
     { href: "/partner", label: "Partner", icon: "🤝", hint: "Sponsors & schools" },
+    { href: "/join", label: "Join our team", icon: "🙋", hint: "Volunteer or work with us" },
     { href: "/blog", label: "Blog", icon: "📰", hint: "News & stories" },
     { href: "/contact", label: "Contact", icon: "✉️", hint: "Talk to us" },
   ];

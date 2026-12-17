@@ -307,6 +307,48 @@ export async function getEventTickets(event: string): Promise<EventTicketView[]>
   }
 }
 
+export type OpeningView = {
+  id: string;
+  slug: string;
+  title: string;
+  kind: "VOLUNTEER" | "PAID" | "TASK";
+  summary: string;
+  body: string;
+  location: string | null;
+  commitment: string | null;
+  pay: string | null;
+  certification: "NONE" | "OPTIONAL" | "REQUIRED";
+  certNote: string | null;
+  closesText: string | null;
+  status: string;
+};
+
+const OPENING_SELECT = {
+  id: true, slug: true, title: true, kind: true, summary: true, body: true, location: true,
+  commitment: true, pay: true, certification: true, certNote: true, closesText: true, status: true,
+} as const;
+
+/** Published team openings ("Join our team"), open ones first. */
+export async function getOpenings(): Promise<OpeningView[]> {
+  try {
+    return await prisma.opening.findMany({
+      where: { published: true },
+      orderBy: [{ status: "desc" }, { order: "asc" }, { createdAt: "desc" }],
+      select: OPENING_SELECT,
+    });
+  } catch {
+    return [];
+  }
+}
+
+export async function getOpening(slug: string): Promise<OpeningView | null> {
+  try {
+    return await prisma.opening.findFirst({ where: { slug, published: true }, select: OPENING_SELECT });
+  } catch {
+    return null;
+  }
+}
+
 export type EventDocumentView = {
   id: string;
   section: string;

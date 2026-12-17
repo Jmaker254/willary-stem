@@ -21,6 +21,8 @@ const MAP: Record<string, string> = {
   WARM: "is-pending",
   COLD: "is-archived",
   UNCONFIRMED: "is-archived",
+  SHORTLISTED: "is-pending",
+  ACCEPTED: "is-ok",
 };
 
 export default function Badge({ value }: { value: string }) {

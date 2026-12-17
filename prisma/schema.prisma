@@ -1241,3 +1241,97 @@ model EventDocument {
 
   @@index([event, published, order])
 }
+
+// ---------------------------------------------------------------------------
+// Join our team: openings (volunteer / paid / task roles) and applications
+// ---------------------------------------------------------------------------
+enum OpeningKind {
+  VOLUNTEER
+  PAID
+  TASK
+}
+
+enum CertRequirement {
+  NONE
+  OPTIONAL
+  REQUIRED
+}
+
+enum ApplicationStatus {
+  NEW
+  SHORTLISTED
+  ACCEPTED
+  REJECTED
+  SPAM
+}
+
+model Opening {
+  id            String          @id @default(cuid())
+  slug          String          @unique
+  title         String
+  kind          OpeningKind     @default(VOLUNTEER)
+  summary       String
+  /// What the person will do and what we're looking for (plain text, one point per line).
+  body          String          @default("")
+  location      String?
+  commitment    String?
+  pay           String?
+  certification CertRequirement @default(NONE)
+  /// Which certificate we need, e.g. "CPA Part I or higher".
+  certNote      String?
+  closesText    String?
+  /// OPEN = taking applications; CLOSED = page stays up but the form is off.
+  status        String          @default("OPEN")
+  published     Boolean         @default(false)
+  order         Int             @default(0)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  applications  Application[]
+
+  @@index([published, status, order])
+}
+
+model Application {
+  id           String            @id @default(cuid())
+  openingId    String
+  opening      Opening           @relation(fields: [openingId], references: [id], onDelete: Cascade)
+  name         String
+  email        String
+  phone        String
+  /// in-school | student | graduate | professional
+  stage        String
+  institution  String?
+  field        String?
+  skills       String
+  message      String            @default("")
+  availability String?
+  link         String?
+  status       ApplicationStatus @default(NEW)
+  spamReason   String?
+  decidedAt    DateTime?
+  notifiedAt   DateTime?
+  ip           String?
+  userAgent    String?
+  createdAt    DateTime          @default(now())
+  files        ApplicationFile[]
+
+  @@index([openingId, status])
+  @@index([status, createdAt])
+}
+
+/// Certificates / CVs sent with an application. Kept in the database (private,
+/// only admins can download them), max ~3.5 MB per application.
+model ApplicationFile {
+  id            String      @id @default(cuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  /// "certificate" | "cv"
+  kind          String
+  fileName      String
+  mimeType      String
+  size          Int
+  data          Bytes
+  createdAt     DateTime    @default(now())
+
+  @@index([applicationId])
+}

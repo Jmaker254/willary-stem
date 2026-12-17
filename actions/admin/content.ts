@@ -21,7 +21,9 @@ import {
   campaignSchema,
   videoClipSchema,
   eventDocumentSchema,
+  openingSchema,
 } from "@/lib/validators";
+import { slugify } from "@/lib/join";
 import { isOurDocUrl } from "@/lib/documents";
 import { CLIP_PAGES } from "@/lib/video-clips";
 import { PAGE_IMAGE_SLOT_KEYS } from "@/lib/page-images";
@@ -36,7 +38,7 @@ import {
 } from "./helpers";
 
 /** Public paths that must refresh when content changes. */
-const SITE_PATHS = ["/", "/wrc", "/about", "/academy", "/iot", "/impact", "/events", "/build-fest", "/partner", "/contact", "/shop", "/support", "/nina"];
+const SITE_PATHS = ["/", "/join", "/wrc", "/about", "/academy", "/iot", "/impact", "/events", "/build-fest", "/partner", "/contact", "/shop", "/support", "/nina"];
 function revalidateSite() {
   for (const p of SITE_PATHS) revalidatePath(p);
 }
@@ -263,6 +265,49 @@ export async function saveEventTicket(
   }
   revalidateSite();
   redirect("/admin/content/wrc-tickets?saved=1");
+}
+
+// --------------------------------------------------------------------------
+// Team openings ("Join our team")
+// --------------------------------------------------------------------------
+export async function saveOpening(
+  id: string | null,
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  await guard("EDITOR");
+  const p = parseForm(openingSchema, formData);
+  if (!p.ok) return p.state;
+  const d = p.data;
+  const slug = d.slug || slugify(d.title);
+  if (!slug) return fail("Please check the highlighted fields.", { slug: "Add a slug" });
+  const data = {
+    title: d.title,
+    slug,
+    kind: d.kind,
+    status: d.status,
+    summary: d.summary,
+    body: d.body,
+    commitment: d.commitment ?? null,
+    location: d.location ?? null,
+    pay: d.pay ?? null,
+    certification: d.certification,
+    certNote: d.certNote ?? null,
+    closesText: d.closesText ?? null,
+    published: d.published,
+    order: d.order,
+  };
+  try {
+    const row = id
+      ? await prisma.opening.update({ where: { id }, data })
+      : await prisma.opening.create({ data });
+    await audit(null, id ? "update" : "create", "Opening", row.id);
+  } catch (e) {
+    return fail(dbMessage(e, "slug"));
+  }
+  revalidatePath("/join");
+  revalidatePath(`/join/${slug}`);
+  redirect("/admin/content/openings?saved=1");
 }
 
 // --------------------------------------------------------------------------
@@ -723,7 +768,8 @@ type Model =
   | "productCategory"
   | "campaign"
   | "videoClip"
-  | "eventDocument";
+  | "eventDocument"
+  | "opening";
 
 const RETURN: Record<Model, string> = {
   project: "/admin/content/projects",
@@ -743,6 +789,7 @@ const RETURN: Record<Model, string> = {
   campaign: "/admin/content/campaigns",
   videoClip: "/admin/content/video-clips",
   eventDocument: "/admin/content/wrc-documents",
+  opening: "/admin/content/openings",
 };
 
 interface Delegate {

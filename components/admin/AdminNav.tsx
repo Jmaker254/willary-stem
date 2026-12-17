@@ -8,6 +8,7 @@ const LINKS = [
   { group: "Leads", items: [
     { href: "/admin", label: "Dashboard", exact: true },
     { href: "/admin/submissions", label: "Submissions" },
+    { href: "/admin/applications", label: "Team applications" },
     { href: "/admin/registrations", label: "Build Fest (cancelled)" },
     { href: "/admin/cohort-bookings", label: "Class bookings" },
     { href: "/admin/calls", label: "Call requests" },
@@ -38,6 +39,7 @@ const LINKS = [
     { href: "/admin/content/schools", label: "Schools" },
     { href: "/admin/content/wrc-tickets", label: "WRC tickets" },
     { href: "/admin/content/wrc-documents", label: "WRC documents" },
+    { href: "/admin/content/openings", label: "Team openings" },
     { href: "/admin/content/sponsor-tiers", label: "Sponsor tiers (old BuildFest)" },
     { href: "/admin/content/partners", label: "Partners" },
     { href: "/admin/content/team", label: "Team" },
