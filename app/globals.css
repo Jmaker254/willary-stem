@@ -911,14 +911,23 @@ table.data tbody tr:hover td { background: var(--blue-tint); }
 
 /* --- Poster thumbnail in the /events upcoming card --- */
 .event-upcoming-poster {
-  margin: 22px auto 0;
-  max-width: 300px;
+  display: block;
+  margin: 26px auto 0;
+  max-width: 900px;
   border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.4);
   border: 1px solid rgba(255, 255, 255, 0.3);
+  transition: transform 0.25s ease;
 }
+.event-upcoming-poster:hover { transform: translateY(-3px); }
 .event-upcoming-poster img { width: 100%; height: auto; display: block; }
+/* The poster also fills the card as a dimmed backdrop */
+.event-upcoming-inner.has-poster {
+  background:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.8), rgba(22, 24, 195, 0.74) 50%, rgba(62, 20, 140, 0.93)),
+    var(--poster) center / cover no-repeat;
+}
 
 /* --- Testimonials --- */
 .testimonial {

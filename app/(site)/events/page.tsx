@@ -55,9 +55,14 @@ export default async function EventsPage() {
               <span className="eyebrow">Coming Up</span>
               <h2>What&apos;s next</h2>
             </div>
-            {upcoming.map((e) => (
+            {upcoming.map((e) => {
+              const poster = e.posterUrl || e.photos[0] || null;
+              return (
               <div className="event-upcoming" key={e.slug}>
-                <div className="event-upcoming-inner cta-band">
+                <div
+                  className={`event-upcoming-inner cta-band${poster ? " has-poster" : ""}`}
+                  style={poster ? ({ "--poster": `url("${poster}")` } as React.CSSProperties) : undefined}
+                >
                   <span className="live-badge">
                     <span className="live-dot" /> Upcoming
                   </span>
@@ -73,16 +78,17 @@ export default async function EventsPage() {
                       ))}
                     </div>
                   )}
-                  {(e.posterUrl || e.photos[0]) && (
-                    <div className="event-upcoming-poster">
+                  {poster && (
+                    <a className="event-upcoming-poster" href={poster} target="_blank" rel="noopener noreferrer" title="Open the full poster">
                       <Image
-                        src={(e.posterUrl || e.photos[0])!}
+                        src={poster}
                         alt={`${e.title} poster`}
-                        width={420}
-                        height={560}
-                        sizes="(max-width: 620px) 80vw, 320px"
+                        width={1600}
+                        height={1000}
+                        sizes="(max-width: 960px) 92vw, 900px"
+                        style={{ width: "100%", height: "auto" }}
                       />
-                    </div>
+                    </a>
                   )}
                   <p style={{ marginTop: 20 }}>
                     {e.slug === "build-fest-2026" ? (
@@ -128,7 +134,8 @@ export default async function EventsPage() {
                   </p>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}
