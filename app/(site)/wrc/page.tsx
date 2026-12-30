@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PageHero from "@/components/site/PageHero";
 import DeptEmail from "@/components/site/DeptEmail";
-import { getSettings, getPageImages, getEventTickets, getEventDocuments } from "@/lib/content";
+import { getSettings, getPageImages, getEventTickets, getEventDocuments, getEvents } from "@/lib/content";
 import TicketCards from "@/components/site/TicketCards";
 import DocumentList from "@/components/site/DocumentList";
 import VideoClips from "@/components/site/VideoClips";
@@ -49,12 +49,14 @@ const TICKET_GROUPS = [
 ];
 
 export default async function WrcPage() {
-  const [settings, pageImages, tickets, docs] = await Promise.all([
+  const [settings, pageImages, tickets, docs, events] = await Promise.all([
     getSettings(),
     getPageImages(),
     getEventTickets("wrc-2027"),
     getEventDocuments("wrc-2027"),
+    getEvents(),
   ]);
+  const poster = events.find((e) => e.slug === "wrc-2027")?.posterUrl || null;
   const schoolDocs = docs.filter((d) => d.section === "schools");
   const ruleDocs = docs.filter((d) => d.section === "rules");
   const sponsorDocs = docs.filter((d) => d.section === "sponsors");
@@ -65,12 +67,35 @@ export default async function WrcPage() {
   );
   const wa = `https://wa.me/${phoneDigits}?text=${waText}`;
 
+  // Google wants "offers" on an Event. Each ticket/package becomes an Offer; a
+  // price is only included once it has been set in Admin → WRC tickets (never a
+  // made-up or zero price). Without any tickets, the registration page is the offer.
+  const priced = (t: (typeof tickets)[number]) => {
+    const n = Number(t.price.replace(/[^\d.]/g, ""));
+    return /\d/.test(t.price) && n > 0 ? n : null;
+  };
+  const offers = (tickets.length ? tickets : [null]).map((t) => {
+    const price = t ? priced(t) : null;
+    return {
+      "@type": "Offer",
+      ...(t ? { name: t.name } : { name: "School registration" }),
+      url: `${SITE_URL}${t?.group === "schools" || !t ? "/wrc/register" : "/wrc#tickets"}`,
+      ...(price ? { price, priceCurrency: "KES" } : {}),
+      availability: "https://schema.org/InStock",
+      validFrom: "2026-12-01",
+    };
+  });
+
   const eventJsonLd = {
     "@context": "https://schema.org",
     "@type": "Event",
     name: "WRC Edition II — Willary Robotics Competition Nairobi",
     description: DESCRIPTION,
     startDate: "2027-03-13",
+    // A one-day event: it ends on the same day it starts.
+    endDate: "2027-03-13",
+    ...(poster ? { image: [poster] } : {}),
+    offers,
     eventStatus: "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     location: {
