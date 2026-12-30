@@ -222,7 +222,7 @@ export default async function NinaPage() {
           <div>
             <span className="eyebrow">Meet Nina in person</span>
             <h2>WRC Edition II — Willary Robotics Competition Nairobi</h2>
-            <p className="nina-meet__when">Saturday 13 March 2027 · Nairobi · Venue to be announced soon</p>
+            <p className="nina-meet__when">Saturday 13 March 2027 · All Saints Cathedral School, Nairobi</p>
             <p>
               <strong>Theme:</strong> Engineering Sustainable Cities Through Robotics and AI. 1,000 learners, from
               primary school to university, building and battling robots — Eco Balloon Combat, Robo Missions, Soccer
@@ -235,7 +235,6 @@ export default async function NinaPage() {
             <h3>Get involved</h3>
             <ul>
               <li>🏆 <strong>Sponsors</strong> to back 1,000 young innovators</li>
-              <li>🏛️ <strong>A venue partner</strong> — a school, university or space to host WRC Edition II</li>
               <li>🤝 <strong>Partners</strong> who believe in STEM for every child</li>
               <li>🚐 <strong>Schools and communities</strong> who want a visit from Nina and the team</li>
             </ul>

@@ -22,7 +22,7 @@ export default async function WrcRegisterPage() {
         </p>
         <h1>Register your school for WRC 2027</h1>
         <p>
-          Willary Robotics Competition, Edition II · Saturday 13 March 2027 · Nairobi (venue to be announced).
+          Willary Robotics Competition, Edition II · Saturday 13 March 2027 · All Saints Cathedral School, Nairobi.
         </p>
       </PageHero>
 

@@ -62,7 +62,7 @@ export default function Image() {
               color: "#1a1300",
             }}
           >
-            Sponsors & venue partner wanted
+            Sponsors & partners wanted
           </div>
         </div>
       </div>

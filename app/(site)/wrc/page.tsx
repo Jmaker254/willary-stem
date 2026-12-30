@@ -11,7 +11,7 @@ import { SITE_URL } from "@/lib/site";
 
 const TITLE = "WRC Edition II — Willary Robotics Competition Nairobi 2027";
 const DESCRIPTION =
-  "Engineering Sustainable Cities Through Robotics and AI. 1,000 learners, from primary to university, build robots that tackle real city problems. Saturday 13 March 2027, Nairobi. Sponsors and a venue partner wanted.";
+  "Engineering Sustainable Cities Through Robotics and AI. 1,000 learners, from primary to university, build robots that tackle real city problems. Saturday 13 March 2027 at All Saints Cathedral School, Nairobi. Sponsors and partners wanted.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -38,7 +38,6 @@ const EXPECT = [
 
 const ASKS = [
   { icon: "🤝", title: "Sponsors", body: "Back 1,000 young innovators. Sponsorship covers kits, materials, prizes and getting learners to the competition." },
-  { icon: "🏫", title: "A venue partner", body: "A school, university or event space in Nairobi to host the competition on Saturday 13 March 2027." },
   { icon: "🌍", title: "Partners", body: "Organisations and individuals who believe every child deserves a chance to build with STEM." },
 ];
 
@@ -100,7 +99,7 @@ export default async function WrcPage() {
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     location: {
       "@type": "Place",
-      name: "Nairobi (venue to be announced)",
+      name: "All Saints Cathedral School",
       address: { "@type": "PostalAddress", addressLocality: "Nairobi", addressCountry: "KE" },
     },
     organizer: { "@type": "Organization", name: "Willary STEM Robotics", url: SITE_URL },
@@ -126,7 +125,7 @@ export default async function WrcPage() {
         </p>
         <ul className="wrc-facts">
           <li><strong>Sat 13 March 2027</strong><span>Save the date</span></li>
-          <li><strong>Nairobi</strong><span>Venue to be announced</span></li>
+          <li><strong>All Saints Cathedral School</strong><span>Nairobi</span></li>
           <li><strong>Primary → University</strong><span>Learners of every level</span></li>
           <li><strong>5 categories</strong><span>{CATEGORIES.map((c) => c.name).join(" · ")}</span></li>
         </ul>
