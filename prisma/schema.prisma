@@ -1335,3 +1335,43 @@ model ApplicationFile {
 
   @@index([applicationId])
 }
+
+enum WaitlistStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  SPAM
+}
+
+/// Teachers asking to come to an event (WRC 2027). Each one is checked by a
+/// phone call before they're confirmed on the waitlist or cancelled.
+model TeacherWaitlist {
+  id            String         @id @default(cuid())
+  event         String         @default("wrc-2027")
+  status        WaitlistStatus @default(PENDING)
+  name          String
+  school        String
+  location      String?
+  role          String?
+  phone         String
+  email         String
+  learners      Int?
+  message       String         @default("")
+  /// Ticked by the admin after checking (e.g. calling the school).
+  schoolChecked Boolean        @default(false)
+  /// Ticked after speaking to the teacher on this number.
+  phoneChecked  Boolean        @default(false)
+  callNotes     String         @default("")
+  spamReason    String?
+  decidedAt     DateTime?
+  notifiedAt    DateTime?
+  invitedAt     DateTime?
+  ip            String?
+  userAgent     String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([event, status])
+  @@index([email])
+  @@index([createdAt])
+}

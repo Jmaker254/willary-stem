@@ -54,6 +54,10 @@ export default async function WrcRegisterPage() {
                 {settings.wrcEarlyBirdEnds ? ` Early bird ends ${settings.wrcEarlyBirdEnds}.` : ""}
               </p>
             )}
+            <p className="hint">
+              A teacher who&apos;d like to come but isn&apos;t registering a team?{" "}
+              <Link href="/wrc/teachers">Join the teachers&apos; waitlist</Link>.
+            </p>
             <DeptEmail topic="registering" email={settings.emailEvents} />
           </div>
           <WrcSchoolForm />

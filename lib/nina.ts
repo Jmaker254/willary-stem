@@ -82,6 +82,7 @@ export async function ninaFacts(): Promise<string> {
     "",
     "WRC Edition II — Willary Robotics Competition Nairobi:",
     "- Saturday 13 March 2027 at All Saints Cathedral School, Nairobi.",
+    `- Schools register teams at ${SITE_URL}/wrc/register. Teachers who want to attend join the teachers' waitlist at ${SITE_URL}/wrc/teachers (we call each teacher to confirm their place).`,
     "- Theme: Engineering Sustainable Cities Through Robotics and AI.",
     "- 1,000 learners, primary school to university. Battles: Eco Balloon Combat, Robo Missions, Soccer Bots, Sumo Bots and the new Eco Challenge. Robots that solve real city problems like waste and floods.",
     "- Around the arena: exhibitions, a live robotics class, and Nina co-hosting on stage.",

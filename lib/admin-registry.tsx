@@ -578,6 +578,7 @@ export const REGISTRY: Record<ContentKey, Entry> = {
         { value: "schools", label: "Information for schools & teachers" },
         { value: "rules", label: "Category rules" },
         { value: "sponsors", label: "Sponsors & exhibitors" },
+        { value: "invite", label: "Teacher invitation (not listed; emailed to confirmed teachers)" },
       ] },
       { name: "title", label: "Title", type: "text", required: true },
       { name: "description", label: "Short description (optional)", type: "textarea", rows: 2 },
@@ -586,7 +587,7 @@ export const REGISTRY: Record<ContentKey, Entry> = {
       { name: "order", label: "Order", type: "number", hint: "Lower numbers show first within a section." },
     ],
     columns: [
-      { header: "Section", get: (r) => ({ schools: "Schools & teachers", rules: "Category rules", sponsors: "Sponsors & exhibitors" } as Record<string, string>)[s(r.section)] ?? s(r.section) },
+      { header: "Section", get: (r) => ({ schools: "Schools & teachers", rules: "Category rules", sponsors: "Sponsors & exhibitors", invite: "Teacher invitation (emailed only)" } as Record<string, string>)[s(r.section)] ?? s(r.section) },
       { header: "Title", get: (r) => s(r.title) },
       { header: "File", get: (r) => (r.fileUrl ? docLabel(r.fileName as string, r.fileSize as number) : "— empty (shows “coming soon”)") },
     ],

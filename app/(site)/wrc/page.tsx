@@ -131,6 +131,7 @@ export default async function WrcPage() {
         </ul>
         <p className="wrc-hero-cta">
           <Link className="btn btn--primary" href="/wrc/register">Register your school</Link>
+          <Link className="btn wrc-ghost" href="/wrc/teachers">Teachers&apos; waitlist</Link>
           {ticketGroups.length > 0 && (
             <a className="btn wrc-ghost" href="#tickets">Tickets &amp; packages</a>
           )}
@@ -220,7 +221,8 @@ export default async function WrcPage() {
               </div>
             )}
             <p style={{ textAlign: "center", marginTop: 28 }}>
-              <Link className="btn btn--primary" href="/wrc/register">Register your school online</Link>
+              <Link className="btn btn--primary" href="/wrc/register">Register your school online</Link>{" "}
+              <Link className="btn btn--ghost" href="/wrc/teachers">Teachers: join the waitlist</Link>
             </p>
           </div>
         </section>

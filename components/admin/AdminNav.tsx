@@ -9,6 +9,7 @@ const LINKS = [
     { href: "/admin", label: "Dashboard", exact: true },
     { href: "/admin/submissions", label: "Submissions" },
     { href: "/admin/applications", label: "Team applications" },
+    { href: "/admin/waitlist", label: "Teacher waitlist (WRC)" },
     { href: "/admin/registrations", label: "Build Fest (cancelled)" },
     { href: "/admin/cohort-bookings", label: "Class bookings" },
     { href: "/admin/calls", label: "Call requests" },

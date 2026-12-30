@@ -13,7 +13,7 @@ export default async function Dashboard({
   await requireUser();
   const { denied } = await searchParams;
 
-  const [newSubs, pendingRegs, activeSubscribers, recent, newCalls, newApps] = await Promise.all([
+  const [newSubs, pendingRegs, activeSubscribers, recent, newCalls, newApps, teachersToCheck] = await Promise.all([
     prisma.submission.count({ where: { status: "NEW" } }),
     prisma.eventRegistration.count({ where: { status: "PENDING" } }),
     prisma.subscriber.count({ where: { status: "ACTIVE" } }),
@@ -24,6 +24,7 @@ export default async function Dashboard({
     }),
     prisma.callRequest.count({ where: { status: "NEW", emailConfirmedAt: { not: null } } }),
     prisma.application.count({ where: { status: "NEW" } }),
+    prisma.teacherWaitlist.count({ where: { status: "PENDING" } }),
   ]);
 
   return (
@@ -47,6 +48,10 @@ export default async function Dashboard({
         <Link className="admin-card" href="/admin/applications?status=NEW">
           <div className="num">{newApps}</div>
           <div className="lbl">New team applications</div>
+        </Link>
+        <Link className="admin-card" href="/admin/waitlist?status=PENDING">
+          <div className="num">{teachersToCheck}</div>
+          <div className="lbl">Teachers to call (WRC waitlist)</div>
         </Link>
         <Link className="admin-card" href="/admin/registrations?status=PENDING">
           <div className="num">{pendingRegs}</div>
