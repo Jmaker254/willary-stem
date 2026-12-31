@@ -7,6 +7,8 @@ import type { Role } from "@prisma/client";
 const LINKS = [
   { group: "Leads", items: [
     { href: "/admin", label: "Dashboard", exact: true },
+    { href: "/admin/inbox", label: "Team inbox" },
+    { href: "/admin/meetings", label: "Meetings" },
     { href: "/admin/submissions", label: "Submissions" },
     { href: "/admin/applications", label: "Team applications" },
     { href: "/admin/waitlist", label: "Teacher waitlist (WRC)" },
@@ -51,19 +53,27 @@ const LINKS = [
   ]},
 ];
 
-export default function AdminNav({ role }: { role: Role }) {
+/** What team-only staff see. */
+const TEAM_LINKS: typeof LINKS = [
+  { group: "My work", items: [
+    { href: "/admin/inbox", label: "Team inbox" },
+    { href: "/admin/meetings", label: "Meetings" },
+  ]},
+];
+
+export default function AdminNav({ role, teamOnly = false }: { role: Role; teamOnly?: boolean }) {
   const pathname = usePathname();
   const current = (href: string, exact?: boolean) =>
     exact ? pathname === href : pathname === href || pathname.startsWith(href + "/");
 
   return (
     <nav className="admin-side">
-      <Link className="brand" href="/admin">
+      <Link className="brand" href={teamOnly ? "/admin/inbox" : "/admin"}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="mark-img" src="/brand/w-mark.png" alt="" width={28} height={28} /> Willary Admin
       </Link>
 
-      {LINKS.map((section) => (
+      {(teamOnly ? TEAM_LINKS : LINKS).map((section) => (
         <div key={section.group}>
           <div className="group-label">{section.group}</div>
           {section.items.map((it) => (
@@ -86,7 +96,15 @@ export default function AdminNav({ role }: { role: Role }) {
         >
           Security
         </Link>
-        {role === "ADMIN" && (
+        {role === "ADMIN" && !teamOnly && (
+          <Link
+            href="/admin/teams"
+            aria-current={current("/admin/teams") ? "page" : undefined}
+          >
+            Teams
+          </Link>
+        )}
+        {role === "ADMIN" && !teamOnly && (
           <Link
             href="/admin/users"
             aria-current={current("/admin/users") ? "page" : undefined}

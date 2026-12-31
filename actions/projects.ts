@@ -7,6 +7,7 @@ import { verifyHuman, HUMAN_FAIL } from "@/lib/turnstile";
 import { z } from "zod";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/db";
+import { createLead } from "@/lib/inbox";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { sendMail, sendNotification } from "@/lib/email";
 import { getSettings } from "@/lib/content";
@@ -82,6 +83,25 @@ export async function requestProject(_prev: FormState, fd: FormData): Promise<Fo
   });
 
   if (spam) return ok("Thank you!");
+  await createLead({
+    source: "PROJECT",
+    refId: row.id,
+    name: d.name,
+    organisation: d.organisation || null,
+    email: d.email,
+    phone,
+    summary: kind,
+    details: [
+      d.organisation ? `Organisation: ${d.organisation}` : null,
+      `Needs: ${kind}`,
+      budget ? `Budget: ${budget}` : null,
+      timeline ? `Timeline: ${timeline}` : null,
+      "",
+      d.message,
+    ]
+      .filter((l) => l !== null)
+      .join("\n"),
+  });
   const settings = await getSettings();
   const first = d.name.split(/\s+/)[0];
   await sendNotification(

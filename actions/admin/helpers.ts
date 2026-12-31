@@ -1,5 +1,6 @@
 import "server-only";
-import { requireUser } from "@/lib/auth";
+import { requireUser, TEAM_HOME } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import { audit } from "@/lib/audit";
 import type { Role } from "@prisma/client";
 import { type FormState, ok, fail } from "@/lib/form";
@@ -34,4 +35,26 @@ export function splitList(raw: string | undefined | null): string[] {
 
 export async function guard(min: Role) {
   return requireUser(min);
+}
+
+/**
+ * For actions on one original record (e.g. a waitlist entry) that team-only
+ * staff may also use when the record is in their inbox. Everyone else needs
+ * the usual role.
+ */
+export async function guardRecord(min: Role, source: string, refId: string) {
+  const u = await requireUser("VIEWER", { team: true });
+  if (!u.teamOnly) return requireUser(min);
+  const { canSeeRecord } = await import("@/lib/inbox");
+  if (!(await canSeeRecord(u, source, refId))) redirect(TEAM_HOME);
+  return u;
+}
+
+/** For inbox actions: anyone who can see the lead, except plain viewers. */
+export async function guardLead(leadId: string) {
+  const u = await requireUser("VIEWER", { team: true });
+  if (!u.teamOnly && u.role === "VIEWER") redirect("/admin/inbox?denied=1");
+  const { canSeeLead } = await import("@/lib/inbox");
+  if (!(await canSeeLead(u, leadId))) redirect("/admin/inbox");
+  return u;
 }

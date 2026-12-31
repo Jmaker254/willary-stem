@@ -1,6 +1,7 @@
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { setUserRole, deleteUser, resetUserTwoFactor } from "@/actions/admin/users";
+import { setUserRole, deleteUser, resetUserTwoFactor, setUserTeamOnly } from "@/actions/admin/users";
+import Link from "next/link";
 import { CreateUserForm, ResetPasswordForm } from "@/components/admin/UserAdmin";
 import ConfirmButton from "@/components/admin/ConfirmButton";
 import { Role } from "@prisma/client";
@@ -9,7 +10,10 @@ export const dynamic = "force-dynamic";
 
 export default async function UsersPage() {
   const me = await requireUser("ADMIN");
-  const users = await prisma.user.findMany({ orderBy: { createdAt: "asc" } });
+  const users = await prisma.user.findMany({
+    orderBy: { createdAt: "asc" },
+    include: { staffTeams: { include: { team: { select: { name: true } } } } },
+  });
 
   return (
     <>
@@ -21,13 +25,18 @@ export default async function UsersPage() {
       </div>
 
       <div className="panel">
-        <h2>Team</h2>
+        <h2>Staff</h2>
+        <p className="hint">
+          Click <strong>full admin / team-only</strong> to switch. Team-only staff (e.g. partnerships, marketing) see only their
+          teams&apos; inbox, meetings and their own security page. Put people in teams on the <Link href="/admin/teams">Teams</Link> page.
+        </p>
         <table className="admin-table">
           <thead>
             <tr>
               <th>Name</th>
               <th>Email</th>
               <th>Role</th>
+              <th>Access</th>
               <th>2-step login</th>
               <th>Password</th>
               <th />
@@ -56,6 +65,16 @@ export default async function UsersPage() {
                       </form>
                     ))}
                   </span>
+                </td>
+                <td>
+                  <form action={setUserTeamOnly.bind(null, u.id, !u.teamOnly)}>
+                    <button className="btn-link" type="submit" disabled={u.id === me.id} title={u.teamOnly ? "Sees only their teams' inbox and meetings" : "Sees the whole admin (by role)"}>
+                      {u.teamOnly ? "team-only" : "full admin"}
+                    </button>
+                  </form>
+                  <div style={{ fontSize: "0.75rem", color: "var(--body)" }}>
+                    {u.staffTeams.length ? u.staffTeams.map((m) => m.team.name).join(", ") : "no team"}
+                  </div>
                 </td>
                 <td>
                   {u.totpEnabledAt ? (

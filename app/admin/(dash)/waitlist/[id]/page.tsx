@@ -1,4 +1,5 @@
 import { requireUser } from "@/lib/auth";
+import { canSeeRecord } from "@/lib/inbox";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -31,10 +32,12 @@ export default async function WaitlistDetail({
 }) {
   // Checked here, not only in the layout: Next renders pages alongside their
   // layout, so a layout-only check would still send this page's data.
-  const user = await requireUser();
-  const isAdmin = user.role === "ADMIN";
-  const canEdit = isAdmin || user.role === "EDITOR";
+  const user = await requireUser("VIEWER", { team: true });
+  const isAdmin = user.role === "ADMIN" && !user.teamOnly;
+  // Team-only staff work on the entries in their inbox, whatever their role.
+  const canEdit = isAdmin || user.role === "EDITOR" || user.teamOnly;
   const { id } = await params;
+  if (!(await canSeeRecord(user, "TEACHER_WAITLIST", id))) notFound();
   const { done } = await searchParams;
   const row = await prisma.teacherWaitlist.findUnique({ where: { id } });
   if (!row) notFound();
@@ -60,7 +63,7 @@ export default async function WaitlistDetail({
   return (
     <>
       <p style={{ marginBottom: 8 }}>
-        <Link href="/admin/waitlist">← Teacher waitlist</Link>
+        {user.teamOnly ? <Link href="/admin/inbox">← Inbox</Link> : <Link href="/admin/waitlist">← Teacher waitlist</Link>}
       </p>
       <div className="admin-topbar">
         <h1>

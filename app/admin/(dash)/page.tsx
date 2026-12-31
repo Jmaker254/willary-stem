@@ -13,7 +13,7 @@ export default async function Dashboard({
   await requireUser();
   const { denied } = await searchParams;
 
-  const [newSubs, pendingRegs, activeSubscribers, recent, newCalls, newApps, teachersToCheck] = await Promise.all([
+  const [newSubs, pendingRegs, activeSubscribers, recent, newCalls, newApps, teachersToCheck, unowned, flagged] = await Promise.all([
     prisma.submission.count({ where: { status: "NEW" } }),
     prisma.eventRegistration.count({ where: { status: "PENDING" } }),
     prisma.subscriber.count({ where: { status: "ACTIVE" } }),
@@ -25,6 +25,8 @@ export default async function Dashboard({
     prisma.callRequest.count({ where: { status: "NEW", emailConfirmedAt: { not: null } } }),
     prisma.application.count({ where: { status: "NEW" } }),
     prisma.teacherWaitlist.count({ where: { status: "PENDING" } }),
+    prisma.lead.count({ where: { ownerId: null, stage: { notIn: ["AGREED", "CLOSED"] } } }),
+    prisma.lead.count({ where: { flaggedAt: { not: null } } }),
   ]);
 
   return (
@@ -37,6 +39,14 @@ export default async function Dashboard({
       )}
 
       <div className="admin-cards">
+        <Link className="admin-card" href="/admin/inbox?view=flagged">
+          <div className="num">{flagged}</div>
+          <div className="lbl">Flagged for you</div>
+        </Link>
+        <Link className="admin-card" href="/admin/inbox?view=unassigned">
+          <div className="num">{unowned}</div>
+          <div className="lbl">Leads nobody has taken</div>
+        </Link>
         <Link className="admin-card" href="/admin/calls?status=NEW">
           <div className="num">{newCalls}</div>
           <div className="lbl">Calls to schedule</div>

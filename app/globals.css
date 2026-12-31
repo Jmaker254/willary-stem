@@ -2921,3 +2921,20 @@ html.motion :is(.card, .camp-card, .desk, .tier, .account-tile, .supporter):hove
 .waitlist-checks { list-style: none; padding: 0; margin: 8px 0 14px; display: grid; gap: 8px; }
 .waitlist-checks label { display: flex; align-items: flex-start; gap: 8px; font-weight: 400; }
 .waitlist-checks input { width: auto; margin-top: 4px; }
+
+/* Admin: team inbox & meetings */
+.inbox-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+@media (max-width: 1000px) { .inbox-grid { grid-template-columns: 1fr; } }
+.inbox-grid select, .inbox-grid input { max-width: 100%; }
+.lead-timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.lead-timeline li { border-left: 3px solid var(--line, #e5e7eb); padding: 2px 0 2px 12px; }
+.lead-timeline li.is-note { border-left-color: #2A7BEF; }
+.lead-timeline li.is-flag { border-left-color: #D34964; }
+.lead-timeline li.is-meeting { border-left-color: #7B1AB7; }
+.lead-timeline li.is-share { border-left-color: #F99B0B; }
+.lead-timeline__meta { font-size: 0.75rem; color: var(--body); margin-bottom: 2px; }
+.plain-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.meeting-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 640px) { .meeting-row { grid-template-columns: 1fr; } .meeting-row .field { grid-column: auto !important; } }
+details > summary.btn { display: inline-flex; list-style: none; cursor: pointer; }
+details > summary.btn::-webkit-details-marker { display: none; }

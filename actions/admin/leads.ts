@@ -15,6 +15,7 @@ import {
   BookingStatus,
 } from "@prisma/client";
 import { SITE_URL } from "@/lib/site";
+import { removeLeads } from "@/lib/inbox";
 import { accessEmailLines, grantLearnerAccess } from "@/lib/learn";
 
 export async function setSubmissionStatus(
@@ -23,6 +24,7 @@ export async function setSubmissionStatus(
 ): Promise<void> {
   const u = await guard("EDITOR");
   await prisma.submission.update({ where: { id }, data: { status } });
+  if (status === "SPAM") await removeLeads([id]);
   await audit(u.id, `status:${status}`, "Submission", id);
   revalidatePath("/admin/submissions");
   revalidatePath(`/admin/submissions/${id}`);
@@ -281,11 +283,13 @@ export async function bulkSubmissions(formData: FormData): Promise<void> {
     if (!ids.length) return;
     const u = await guard("ADMIN");
     await prisma.submission.deleteMany({ where: { id: { in: ids } } });
+    await removeLeads(ids);
     await audit(u.id, `delete:${ids.length}`, "Submission", ids.join(",").slice(0, 180));
   } else if ((Object.values(SubmissionStatus) as string[]).includes(op)) {
     if (!ids.length) return;
     const u = await guard("EDITOR");
     await prisma.submission.updateMany({ where: { id: { in: ids } }, data: { status: op as SubmissionStatus } });
+    if (op === "SPAM") await removeLeads(ids);
     await audit(u.id, `status:${op}:${ids.length}`, "Submission", ids.join(",").slice(0, 180));
   } else return;
   revalidatePath("/admin/submissions");
@@ -295,6 +299,7 @@ export async function bulkSubmissions(formData: FormData): Promise<void> {
 export async function deleteSubmission(id: string): Promise<void> {
   const u = await guard("ADMIN");
   await prisma.submission.deleteMany({ where: { id } });
+  await removeLeads([id]);
   await audit(u.id, "delete", "Submission", id);
   revalidatePath("/admin/submissions");
   revalidatePath("/admin");

@@ -88,3 +88,13 @@ export async function resetUserTwoFactor(id: string): Promise<void> {
   await audit(admin.id, "2fa-reset", "User", id);
   revalidatePath("/admin/users");
 }
+
+/** Team-only staff see just their teams' inbox, meetings and security page. */
+export async function setUserTeamOnly(id: string, teamOnly: boolean): Promise<void> {
+  const admin = await guard("ADMIN");
+  if (id === admin.id) return; // don't lock yourself out of the admin
+  await prisma.user.update({ where: { id }, data: { teamOnly } });
+  await audit(admin.id, `team-only:${teamOnly ? "on" : "off"}`, "User", id);
+  revalidatePath("/admin/users");
+  revalidatePath("/admin/teams");
+}

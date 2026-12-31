@@ -32,7 +32,12 @@ export interface SessionUser {
   name: string;
   role: Role;
   totpEnabled: boolean;
+  /** Limited to the team inbox, meetings and their own security page. */
+  teamOnly: boolean;
 }
+
+/** Where team-only staff land, and the only area they can open. */
+export const TEAM_HOME = "/admin/inbox";
 
 function secret(): Uint8Array {
   const s = process.env.AUTH_SECRET;
@@ -87,7 +92,7 @@ export const getSession = cache(async (): Promise<SessionUser | null> => {
     if (!payload.sub) return null;
     const user = await prisma.user.findUnique({
       where: { id: payload.sub },
-      select: { id: true, email: true, name: true, role: true, sessionVersion: true, totpEnabledAt: true },
+      select: { id: true, email: true, name: true, role: true, sessionVersion: true, totpEnabledAt: true, teamOnly: true },
     });
     if (!user || user.sessionVersion !== payload.sv) return null;
     return {
@@ -96,6 +101,7 @@ export const getSession = cache(async (): Promise<SessionUser | null> => {
       name: user.name,
       role: user.role,
       totpEnabled: !!user.totpEnabledAt,
+      teamOnly: user.teamOnly,
     };
   } catch {
     return null;
@@ -121,18 +127,22 @@ export function needsTwoFactor(user: SessionUser | null): boolean {
 
 /** Role check for routes and actions. False until the user has 2-step login. */
 export function hasRole(user: SessionUser | null, min: Role): boolean {
-  return !!user && !needsTwoFactor(user) && !!RANK[user.role] && RANK[user.role] >= RANK[min];
+  // Team-only staff never pass general checks (exports, uploads, files).
+  return !!user && !needsTwoFactor(user) && !user.teamOnly && !!RANK[user.role] && RANK[user.role] >= RANK[min];
 }
 
 /**
  * For use in server components / actions. Redirects if not permitted.
  * `setup: true` only for the security page and its actions, which must work
- * before 2-step login is on.
+ * before 2-step login is on. `team: true` marks the pages and actions that
+ * team-only staff may use (the inbox and meetings); everything else sends them
+ * to their inbox, so new admin pages are closed to them by default.
  */
-export async function requireUser(min: Role = "VIEWER", opts: { setup?: boolean } = {}): Promise<SessionUser> {
+export async function requireUser(min: Role = "VIEWER", opts: { setup?: boolean; team?: boolean } = {}): Promise<SessionUser> {
   const user = await getSession();
   if (!user) redirect("/admin/login");
   if (needsTwoFactor(user) && !opts.setup) redirect(`${SETUP_PATH}?required=1`);
+  if (user.teamOnly && !opts.team && !opts.setup) redirect(TEAM_HOME);
   if (!RANK[user.role] || RANK[user.role] < RANK[min]) redirect("/admin?denied=1");
   return user;
 }

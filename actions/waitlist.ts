@@ -13,6 +13,7 @@ import { getSettings } from "@/lib/content";
 import { normalizeContactPhone } from "@/lib/phone";
 import { type FormState, ok, fail } from "@/lib/form";
 import { WAITLIST_EVENT, EVENT_LINE } from "@/lib/waitlist";
+import { createLead } from "@/lib/inbox";
 
 const schema = z.object({
   name: z.string().trim().min(3, "Enter your full name.").max(120),
@@ -116,6 +117,26 @@ export async function joinTeacherWaitlist(_prev: FormState, fd: FormData): Promi
       .join("\n"),
     d.email,
   );
+
+  await createLead({
+    source: "TEACHER_WAITLIST",
+    refId: id,
+    name: d.name,
+    organisation: d.school,
+    email: d.email,
+    phone,
+    summary: `Teacher at ${d.school}`,
+    details: [
+      `School: ${d.school}${d.location ? `, ${d.location}` : ""}`,
+      d.role ? `Role: ${d.role}` : null,
+      d.learners ? `Learners they might bring: ${d.learners}` : null,
+      d.message ? `\n${d.message}` : null,
+      "",
+      "Call to check the school and number, then confirm or cancel on the waitlist entry.",
+    ]
+      .filter((l) => l !== null)
+      .join("\n"),
+  });
 
   if ((await rateLimit(`waitlist-ack:${d.email}`, { limit: 2, windowMs: 86_400_000 })).ok) {
     const settings = await getSettings();

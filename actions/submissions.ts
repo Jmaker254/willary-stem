@@ -7,6 +7,7 @@ import { sendMail, sendNotification } from "@/lib/email";
 import { emailProblem } from "@/lib/email-check";
 import { spamReason } from "@/lib/spam";
 import { confirmEmailLines } from "@/lib/email-verify";
+import { createLead } from "@/lib/inbox";
 import { getSettings } from "@/lib/content";
 import { headers } from "next/headers";
 import { type FormState, ok, fail } from "@/lib/form";
@@ -92,6 +93,16 @@ async function handle<T extends z.ZodTypeAny>(
       lines.join("\n"),
       row.email,
     );
+    await createLead({
+      source: type,
+      refId: row.id,
+      name: row.name,
+      organisation: row.organisation,
+      email: row.email,
+      phone: row.phone,
+      summary: row.topic || row.message.split("\n")[0].slice(0, 120),
+      details: lines.filter((l) => !String(l).startsWith("Open in admin")).join("\n").trim(),
+    });
     // A short "we got it" with a confirm-your-email link — at most one a day per address.
     if ((await rateLimit(`submit-ack:${row.email.toLowerCase()}`, { limit: 1, windowMs: 24 * 60 * 60_000 })).ok) {
       const settings = await getSettings();

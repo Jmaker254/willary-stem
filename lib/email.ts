@@ -1,6 +1,9 @@
 import "server-only";
 import { SITE_URL } from "@/lib/site";
 
+/** An attached file, e.g. a calendar invite (.ics). */
+export type MailAttachment = { filename: string; content: string | Buffer; contentType?: string };
+
 /**
  * Best-effort transactional email via Resend. When RESEND_API_KEY is unset this
  * is a no-op so form submissions never fail just because email isn't configured.
@@ -14,6 +17,7 @@ export async function sendNotification(
   subject: string,
   body: string,
   replyTo?: string,
+  attachments?: MailAttachment[],
 ): Promise<void> {
   const key = process.env.RESEND_API_KEY;
   const to = process.env.NOTIFY_EMAIL_TO;
@@ -31,6 +35,7 @@ export async function sendNotification(
       subject,
       text: body.replace(/(^|\s)(\/admin\/?\S*)/g, `$1${SITE_URL}$2`),
       ...(replyTo ? { replyTo } : {}),
+      ...(attachments?.length ? { attachments } : {}),
     });
   } catch (err) {
     console.error("[email:error]", err);
@@ -47,6 +52,7 @@ export async function sendMail(
   subject: string,
   body: string,
   replyTo?: string,
+  attachments?: MailAttachment[],
 ): Promise<void> {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM ?? "Willary STEM <onboarding@resend.dev>";
@@ -63,6 +69,7 @@ export async function sendMail(
       subject,
       text: body,
       ...(replyTo ? { replyTo } : {}),
+      ...(attachments?.length ? { attachments } : {}),
     });
   } catch (err) {
     console.error("[email:error]", err);

@@ -24,11 +24,11 @@ export default async function DashLayout({
 
   return (
     <div className={mustSetUp ? "admin is-setup" : "admin"}>
-      {!mustSetUp && <AdminNav role={user.role} />}
+      {!mustSetUp && <AdminNav role={user.role} teamOnly={user.teamOnly} />}
       <div className="admin-main">
         <div className="admin-topbar">
           <div style={{ fontSize: "0.85rem", color: "var(--body)" }}>
-            Signed in as <strong>{user.name}</strong> · {user.role}
+            Signed in as <strong>{user.name}</strong> · {user.teamOnly ? "team" : user.role}
           </div>
           <LogoutButton />
         </div>

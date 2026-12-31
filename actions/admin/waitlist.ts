@@ -6,10 +6,21 @@ import { prisma } from "@/lib/db";
 import { sendMail } from "@/lib/email";
 import { getSettings } from "@/lib/content";
 import { getTeacherInvite, inviteMessage } from "@/lib/waitlist";
-import { guard, audit } from "./helpers";
+import { guard, guardRecord, audit } from "./helpers";
+import { removeLeads, logLead } from "@/lib/inbox";
 import type { WaitlistStatus } from "@prisma/client";
 
 const STATUSES: WaitlistStatus[] = ["PENDING", "CONFIRMED", "CANCELLED", "SPAM"];
+
+/** Mirrors a waitlist step onto its inbox lead (timeline line + stage). */
+async function syncLead(refId: string, userId: string, line: string, stage: "CONTACTED" | "AGREED" | "CLOSED") {
+  const lead = await prisma.lead.findUnique({ where: { source_refId: { source: "TEACHER_WAITLIST", refId } }, select: { id: true, stage: true } });
+  if (!lead) return;
+  await logLead(lead.id, userId, "waitlist", line);
+  // Call checks only move a new lead on; a decision always sets the stage.
+  if (stage !== "CONTACTED" || lead.stage === "NEW") await prisma.lead.update({ where: { id: lead.id }, data: { stage } });
+  revalidatePath(`/admin/inbox/${lead.id}`);
+}
 
 function refresh(id?: string) {
   revalidatePath("/admin/waitlist");
@@ -19,7 +30,7 @@ function refresh(id?: string) {
 
 /** The checks from the phone call: school checked, number answered, notes. */
 export async function saveWaitlistChecks(id: string, fd: FormData): Promise<void> {
-  const u = await guard("EDITOR");
+  const u = await guardRecord("EDITOR", "TEACHER_WAITLIST", id);
   await prisma.teacherWaitlist.update({
     where: { id },
     data: {
@@ -29,19 +40,24 @@ export async function saveWaitlistChecks(id: string, fd: FormData): Promise<void
     },
   });
   await audit(u.id, "checks", "TeacherWaitlist", id);
+  await syncLead(id, u.id, [
+    `Call checks saved: school ${fd.get("schoolChecked") === "on" ? "checked" : "not checked"}, phone ${fd.get("phoneChecked") === "on" ? "answered" : "not reached"}.`,
+    String(fd.get("callNotes") ?? "").trim(),
+  ].filter(Boolean).join("\n"), "CONTACTED");
   refresh(id);
   redirect(`/admin/waitlist/${id}?done=saved`);
 }
 
 /** Move without contacting the teacher (back to pending, or spam). */
 export async function setWaitlistStatus(id: string, status: WaitlistStatus): Promise<void> {
-  const u = await guard("EDITOR");
+  const u = await guardRecord("EDITOR", "TEACHER_WAITLIST", id);
   if (!STATUSES.includes(status)) return;
   await prisma.teacherWaitlist.update({
     where: { id },
     data: { status, decidedAt: status === "CONFIRMED" || status === "CANCELLED" ? new Date() : null },
   });
   await audit(u.id, `status:${status}`, "TeacherWaitlist", id);
+  if (status === "SPAM") await removeLeads([id]);
   refresh(id);
 }
 
@@ -50,7 +66,7 @@ export async function setWaitlistStatus(id: string, status: WaitlistStatus): Pro
  * editable message from the detail page. WhatsApp is a wa.me link on the page.
  */
 export async function decideWaitlist(id: string, decision: "CONFIRMED" | "CANCELLED", fd: FormData): Promise<void> {
-  const u = await guard("EDITOR");
+  const u = await guardRecord("EDITOR", "TEACHER_WAITLIST", id);
   const row = await prisma.teacherWaitlist.findUnique({ where: { id } });
   if (!row) return;
   const message = String(fd.get("message") ?? "").trim().slice(0, 5000);
@@ -79,6 +95,12 @@ export async function decideWaitlist(id: string, decision: "CONFIRMED" | "CANCEL
     },
   });
   await audit(u.id, `${decision.toLowerCase()}${send ? "+email" : ""}`, "TeacherWaitlist", id);
+  await syncLead(
+    id,
+    u.id,
+    `${decision === "CONFIRMED" ? "Confirmed on the waitlist" : "Waitlist request cancelled"}${send ? " and emailed" : " (no email)"}.`,
+    decision === "CONFIRMED" ? "AGREED" : "CLOSED",
+  );
   refresh(id);
   const done = decision === "CONFIRMED" ? (send ? "confirmed-emailed" : "confirmed") : send ? "cancelled-emailed" : "cancelled";
   redirect(`/admin/waitlist/${id}?done=${done}`);
@@ -87,6 +109,7 @@ export async function decideWaitlist(id: string, decision: "CONFIRMED" | "CANCEL
 export async function deleteWaitlist(id: string): Promise<void> {
   const u = await guard("ADMIN");
   await prisma.teacherWaitlist.deleteMany({ where: { id } });
+  await removeLeads([id]);
   await audit(u.id, "delete", "TeacherWaitlist", id);
   refresh();
   redirect("/admin/waitlist");
@@ -126,11 +149,13 @@ export async function bulkWaitlist(fd: FormData): Promise<void> {
     if (!ids.length) return;
     const u = await guard("ADMIN");
     await prisma.teacherWaitlist.deleteMany({ where: { id: { in: ids } } });
+    await removeLeads(ids);
     await audit(u.id, `delete:${ids.length}`, "TeacherWaitlist", ids.join(",").slice(0, 180));
   } else if (op === "SPAM" || op === "PENDING") {
     if (!ids.length) return;
     const u = await guard("EDITOR");
     await prisma.teacherWaitlist.updateMany({ where: { id: { in: ids } }, data: { status: op } });
+    if (op === "SPAM") await removeLeads(ids);
     await audit(u.id, `status:${op}:${ids.length}`, "TeacherWaitlist", ids.join(",").slice(0, 180));
   } else return;
   refresh();

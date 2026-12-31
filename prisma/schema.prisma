@@ -43,6 +43,12 @@ model User {
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
   auditLogs      AuditLog[]
+  /// Team-only staff see just their teams' inbox, meetings and security page.
+  teamOnly       Boolean    @default(false)
+  staffTeams     StaffTeamMember[]
+  ownedLeads     Lead[]     @relation("LeadOwner")
+  leadNotes      LeadNote[]
+  meetings       Meeting[]
 }
 
 model AuditLog {
@@ -1374,4 +1380,131 @@ model TeacherWaitlist {
   @@index([event, status])
   @@index([email])
   @@index([createdAt])
+}
+
+/// Staff teams (Partnerships & Outreach, Marketing...). Not the public "Team" page.
+model StaffTeam {
+  id        String            @id @default(cuid())
+  name      String
+  createdAt DateTime          @default(now())
+  members   StaffTeamMember[]
+  leads     Lead[]
+  shares    LeadShare[]
+  routes    LeadRoute[]
+}
+
+model StaffTeamMember {
+  teamId String
+  userId String
+  team   StaffTeam @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, userId])
+  @@index([userId])
+}
+
+/// Which team new leads of each kind go to (e.g. PARTNER -> Partnerships).
+model LeadRoute {
+  source String     @id
+  teamId String?
+  team   StaffTeam? @relation(fields: [teamId], references: [id], onDelete: SetNull)
+}
+
+enum LeadStage {
+  NEW
+  CONTACTED
+  MEETING
+  AGREED
+  CLOSED
+}
+
+/// One row per enquiry in the team inbox. Points at the original record
+/// (a Submission or TeacherWaitlist row) and keeps a copy of its details.
+model Lead {
+  id             String      @id @default(cuid())
+  source         String
+  refId          String
+  name           String
+  organisation   String?
+  email          String
+  phone          String?
+  summary        String
+  details        String      @default("")
+  teamId         String?
+  team           StaffTeam?  @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  ownerId        String?
+  owner          User?       @relation("LeadOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  stage          LeadStage   @default(NEW)
+  flaggedAt      DateTime?
+  lastActivityAt DateTime    @default(now())
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  shares         LeadShare[]
+  notes          LeadNote[]
+  meetings       Meeting[]
+
+  @@unique([source, refId])
+  @@index([teamId, stage])
+  @@index([ownerId])
+  @@index([lastActivityAt])
+}
+
+model LeadShare {
+  leadId     String
+  teamId     String
+  sharedById String?
+  createdAt  DateTime  @default(now())
+  lead       Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  team       StaffTeam @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@id([leadId, teamId])
+  @@index([teamId])
+}
+
+/// Timeline on a lead: notes, and a line for every change (stage, owner, share...).
+model LeadNote {
+  id        String   @id @default(cuid())
+  leadId    String
+  userId    String?
+  kind      String   @default("note")
+  body      String
+  createdAt DateTime @default(now())
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([leadId, createdAt])
+}
+
+enum MeetingStatus {
+  SCHEDULED
+  DONE
+  CANCELLED
+}
+
+/// A meeting with a partner, school or anyone else. Times are stored in UTC.
+model Meeting {
+  id          String        @id @default(cuid())
+  leadId      String?
+  lead        Lead?         @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  title       String
+  startsAt    DateTime
+  durationMin Int           @default(30)
+  /// in-person | zoom | meet | phone
+  mode        String        @default("in-person")
+  /// Address for in-person, the link for online, or the number for phone.
+  place       String        @default("")
+  withName    String        @default("")
+  withEmail   String?
+  notes       String        @default("")
+  outcome     String        @default("")
+  status      MeetingStatus @default(SCHEDULED)
+  /// Bumped on every change so calendar apps update the same event.
+  sequence    Int           @default(0)
+  createdById String?
+  createdBy   User?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([startsAt])
+  @@index([leadId])
 }
