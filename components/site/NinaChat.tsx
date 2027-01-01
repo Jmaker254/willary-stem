@@ -2,7 +2,9 @@
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 
-type Msg = { role: "user" | "assistant"; content: string };
+/** private = part of a sign-up form (names, numbers): never sent to the AI. */
+type Msg = { role: "user" | "assistant"; content: string; buttons?: string[]; private?: boolean };
+type Turn = { reply: string; buttons: string[]; state: Record<string, unknown>; matched: boolean };
 
 export interface NinaLinks {
   whatsapp: string;
@@ -17,35 +19,12 @@ export interface NinaLinks {
   contact: string;
 }
 
-const STORE = "nina-chat-v1";
+const STORE = "nina-chat-v2";
+const TURN_STORE = "nina-turn-v1";
 const GREETING =
   "Hi! I'm Nina 👋 — Kenya's talking robot, built right here in Nairobi by Willary STEM. Ask me about classes, WRC 2027, our free robot visits or how to support. Want to meet me for real? Come watch me LIVE on TikTok!";
 
-const CHIPS = ["Classes for my child", "WRC 2027", "Meet Nina live", "How can I support?", "Talk to a person"];
-
-/** Answers used when the AI brain isn't switched on (no API key) or is busy. */
-function scripted(q: string, l: NinaLinks): string {
-  const t = q.toLowerCase();
-  if (/(live|tiktok|meet|see you|watch)/.test(t))
-    return `I'd love to meet you! Come watch me LIVE on TikTok — I greet viewers by name, run quizzes and celebrate robotics: ${l.tiktok} — and meet me in person at WRC Edition II on Saturday 13 March 2027 in Nairobi. My story is here: ${l.nina}`;
-  if (/(wrc|competition|compete|sumo|soccer|13 march|march)/.test(t))
-    return `WRC Edition II — the Willary Robotics Competition Nairobi — is on Saturday 13 March 2027 (venue announced soon). 1,000 learners, robot battles, and me co-hosting on stage! Details and sponsorship: ${l.wrc}`;
-  if (/(class|course|learn|child|kid|son|daughter|academy|book|lesson|teen|scratch|coding)/.test(t))
-    return `Our Academy runs hands-on robotics and coding classes for kids, teens and adults. See classes, dates and prices and book here: ${l.academy} — or WhatsApp the team with questions: ${l.whatsapp}`;
-  if (/(donat|support|give|help|sponsor|m-?pesa|paypal|fund)/.test(t))
-    return `Thank you for wanting to help! You can give by M-Pesa, from abroad with a money-transfer app, or donate items: ${l.support} — companies and schools can partner with us too.`;
-  if (/(visit|impact|home|orphan|community|children's home)/.test(t))
-    return `Most weekends we take free, hands-on robotics to children's homes and communities — every child builds and drives their own robot car. See where we've been: ${l.impact}`;
-  if (/(shop|kit|buy|arduino|component|sensor|board)/.test(t)) return `Robot kits, boards and components are in our shop: ${l.shop}`;
-  if (/(iot|pcb|project|build me|custom|quote|lab)/.test(t)) return `Our Lab builds custom robots, PCBs and IoT systems. Tell us what you need: ${l.lab}`;
-  if (/(how .*(built|made|work)|chip|esp|sensor|code|hardware|model|prompt)/.test(t))
-    return `That's my little secret from the Nairobi workshop 🤫 Come see me in action LIVE on TikTok instead: ${l.tiktok}`;
-  if (/(person|human|call|phone|whatsapp|contact|talk to|email)/.test(t))
-    return `Of course! WhatsApp or call William and the team: ${l.whatsapp} — or use our contact page: ${l.contact}`;
-  if (/^(hi|hello|hey|habari|mambo|niaje|jambo|sasa)\b/.test(t))
-    return "Hello there! 😊 What would you like to know — classes, WRC 2027, our robot visits, or how to support?";
-  return `Great question! The team can answer that best — WhatsApp them here: ${l.whatsapp}. Or ask me about classes, WRC 2027, robot visits or supporting the mission.`;
-}
+const CHIPS = ["Classes for my child", "Robotics competition", "Book Nina", "How can I support?", "Talk to a person"];
 
 /** Turns bare URLs into links; everything else stays plain text (never HTML). */
 function linkify(text: string): ReactNode {
@@ -92,6 +71,7 @@ export default function NinaChat({ live, links }: { live: boolean; links: NinaLi
   const [busy, setBusy] = useState(false);
   const [hello, setHello] = useState(false);
   const [brain, setBrain] = useState(live);
+  const turnState = useRef<Record<string, unknown>>({});
   const list = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
 
@@ -99,6 +79,7 @@ export default function NinaChat({ live, links }: { live: boolean; links: NinaLi
     try {
       const saved = JSON.parse(sessionStorage.getItem(STORE) || "null");
       if (Array.isArray(saved)) setMsgs(saved.slice(-30));
+      turnState.current = JSON.parse(sessionStorage.getItem(TURN_STORE) || "{}") || {};
     } catch {}
     if (!sessionStorage.getItem("nina-hello")) {
       const t = setTimeout(() => setHello(true), 5000);
@@ -134,32 +115,54 @@ export default function NinaChat({ live, links }: { live: boolean; links: NinaLi
     return () => window.removeEventListener("nina:open", onOpen);
   }, []);
 
+  /** Nina's built-in answers and sign-up forms (no AI). Null if the server can't be reached. */
+  async function askTurn(q: string): Promise<Turn | null> {
+    try {
+      const res = await fetch("/api/nina/turn", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ message: q, state: turnState.current }),
+      });
+      if (!res.ok) return null;
+      const turn = (await res.json()) as Turn;
+      turnState.current = turn.state ?? {};
+      try {
+        sessionStorage.setItem(TURN_STORE, JSON.stringify(turnState.current));
+      } catch {}
+      return turn;
+    } catch {
+      return null;
+    }
+  }
+
   async function send(q: string) {
     q = q.trim().slice(0, 1500);
     if (!q || busy) return;
     setText("");
-    const history: Msg[] = [...msgs, { role: "user", content: q }];
+    const inForm = Boolean(turnState.current.form);
+    const history: Msg[] = [...msgs, { role: "user", content: q, private: inForm }];
     setMsgs(history);
     setBusy(true);
-    const reply = (content: string) => setMsgs([...history, { role: "assistant", content }]);
+    const reply = (content: string, extra: Partial<Msg> = {}) => setMsgs([...history, { role: "assistant", content, ...extra }]);
+    const person = `Please WhatsApp the team and they'll help you right away: ${links.whatsapp}`;
     try {
-      if (!brain) {
-        await new Promise((r) => setTimeout(r, 500));
-        reply(scripted(q, links));
+      const turn = await askTurn(q);
+      const formNow = Boolean(turn?.state?.form);
+      if (turn && (turn.matched || inForm || formNow || !brain)) {
+        reply(turn.reply, { buttons: turn.buttons, private: inForm || formNow });
         return;
       }
+      // No matching fact: the AI answers (without anything typed into a form).
+      const chat = history.filter((m) => !m.private).map(({ role, content }) => ({ role, content }));
       const res = await fetch("/api/nina", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ messages: history }),
+        body: JSON.stringify({ messages: chat }),
       });
       if (res.status === 503) setBrain(false);
       if (!res.ok || !res.body) {
-        reply(
-          res.status === 429
-            ? `I've had so many chats I need a little rest 😅 — try again in a few minutes, or WhatsApp the team: ${links.whatsapp}`
-            : scripted(q, links),
-        );
+        if (res.status === 429) reply(`I've had so many chats I need a little rest 😅 Try again in a few minutes, or WhatsApp the team: ${links.whatsapp}`);
+        else reply(turn?.reply ?? person, { buttons: turn?.buttons });
         return;
       }
       const reader = res.body.getReader();
@@ -171,9 +174,9 @@ export default function NinaChat({ live, links }: { live: boolean; links: NinaLi
         acc += dec.decode(value, { stream: true });
         reply(acc);
       }
-      if (!acc.trim()) reply(scripted(q, links));
+      if (!acc.trim()) reply(turn?.reply ?? person, { buttons: turn?.buttons });
     } catch {
-      reply(scripted(q, links));
+      reply(`Oops, my circuits got a little tangled. ${person}`);
     } finally {
       setBusy(false);
     }
@@ -211,15 +214,19 @@ export default function NinaChat({ live, links }: { live: boolean; links: NinaLi
                 <span /> <span /> <span />
               </div>
             )}
-            {msgs.length === 0 && (
-              <div className="nina-chips">
-                {CHIPS.map((c) => (
-                  <button key={c} type="button" onClick={() => send(c)}>
-                    {c}
-                  </button>
-                ))}
-              </div>
-            )}
+            {!busy && (() => {
+              const last = msgs[msgs.length - 1];
+              const chips = msgs.length === 0 ? CHIPS : last?.role === "assistant" ? last.buttons ?? [] : [];
+              return chips.length > 0 ? (
+                <div className="nina-chips">
+                  {chips.map((c) => (
+                    <button key={c} type="button" onClick={() => send(c)}>
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              ) : null;
+            })()}
           </div>
 
           <form

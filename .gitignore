@@ -47,3 +47,6 @@ next-env.d.ts
 
 # class materials uploaded in local development
 /.data/
+
+# written by add-nina-knowledge.mjs; never commit
+nina-share.txt
