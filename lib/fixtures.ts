@@ -70,6 +70,10 @@ Do you run programs for schools? | Yes: term-time programs, holiday bootcamps an
   callHours: "Mon-Fri 18:00-21:00\nSat 09:00-13:00",
   logoUrl: "",
   photosAlbumUrl: "",
+  pressName: "Citizen TV",
+  pressUrl: "https://citizen.digital/article/how-electronic-waste-became-a-fully-functional-robot-the-story-of-nina-n396428",
+  ninaTopTiktok: "",
+  mediaKitPdf: "",
   social: {
     tiktok: "https://www.tiktok.com/@willarystemrobotics1",
     instagram: "https://www.instagram.com/willarystemrobotics1",
@@ -83,7 +87,7 @@ Do you run programs for schools? | Yes: term-time programs, holiday bootcamps an
 export const STATS: SiteStat[] = [
   { key: "schools", num: "6+", label: "Schools & academies reached", group: "home", order: 1 },
   { key: "children_first", num: "66", label: "Children reached so far", group: "home", order: 2 },
-  { key: "tiktok_followers", num: "120K", label: "TikTok followers", group: "home", order: 3 },
+  { key: "tiktok_followers", num: "139K+", label: "TikTok followers", group: "home", order: 3 },
   { key: "coffee_solder_signups", num: "267", label: "Coffee & Solder sign-ups (Edition I)", group: "home", order: 4 },
   { key: "wrc1_attendees", num: "150–200", label: "Attendees at WRC Edition I", group: "home", order: 5 },
   { key: "schools_about", num: "6+", label: "Schools & academies", group: "about", order: 1 },
@@ -93,7 +97,7 @@ export const STATS: SiteStat[] = [
   { key: "schools_partner", num: "6+", label: "Schools & academies", group: "partner", order: 1 },
   { key: "children_partner", num: "66 → 1,000+", label: "Children reached & goal", group: "partner", order: 2 },
   { key: "events_partner", num: "3", label: "Event series", group: "partner", order: 3 },
-  { key: "tiktok_partner", num: "120K", label: "TikTok followers", group: "partner", order: 4 },
+  { key: "tiktok_partner", num: "139K+", label: "TikTok followers", group: "partner", order: 4 },
 ];
 
 export const PROJECTS: Project[] = [

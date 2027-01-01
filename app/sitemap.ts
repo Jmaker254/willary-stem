@@ -23,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/join", priority: 0.6, changeFrequency: "weekly" },
     { path: "/about", priority: 0.6, changeFrequency: "monthly" },
     { path: "/nina", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/nina/brands", priority: 0.6, changeFrequency: "monthly" },
     { path: "/impact", priority: 0.6, changeFrequency: "monthly" },
     { path: "/events", priority: 0.7, changeFrequency: "weekly" },
     { path: "/wrc", priority: 0.9, changeFrequency: "weekly" },

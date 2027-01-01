@@ -216,6 +216,13 @@ export interface SiteSettings {
   callHours: string;
   logoUrl: string;
   photosAlbumUrl: string;
+  /** Press strip on Home and Nina: outlet name and article link (empty name hides it). */
+  pressName: string;
+  pressUrl: string;
+  /** Link to Nina's best TikTok video, embedded on /nina and the media kit. */
+  ninaTopTiktok: string;
+  /** Optional downloadable media kit (PDF) for brands. */
+  mediaKitPdf: string;
   social: {
     tiktok: string;
     instagram: string;

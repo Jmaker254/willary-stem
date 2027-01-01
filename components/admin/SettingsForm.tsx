@@ -39,6 +39,15 @@ const GROUPS: { title: string; fields: [string, string, string?][] }[] = [
     ],
   },
   {
+    title: "Press & Nina for brands",
+    fields: [
+      ["pressName", 'Press strip: where you were featured, e.g. Citizen TV (shows "As seen on …" on Home and Nina; leave empty to hide)'],
+      ["pressUrl", "Press strip: link to the article or clip"],
+      ["ninaTopTiktok", "Nina's best TikTok video — paste the video link (https://www.tiktok.com/@…/video/…). Plays on the Nina page and the media kit"],
+      ["mediaKitPdf", "Media kit PDF link (optional) — adds a Download button on /nina/brands"],
+    ],
+  },
+  {
     title: "Announcement bar",
     fields: [
       ["announceText", "Text (leave empty to hide the announcement bar)"],

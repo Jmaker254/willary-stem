@@ -19,6 +19,7 @@ import {
   CHILDREN_GOAL,
 } from "@/lib/content";
 import VideoClips from "@/components/site/VideoClips";
+import PressStrip from "@/components/site/PressStrip";
 
 export const metadata: Metadata = {
   title: { absolute: "Willary STEM — Robotics, Coding & IoT in Nairobi" },
@@ -123,6 +124,8 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <PressStrip name={settings.pressName} url={settings.pressUrl} />
+
       {/* Nina — what most visitors from TikTok come for */}
       <section className="home-nina" aria-labelledby="home-nina-title">
         <div className="container home-nina__grid">
@@ -158,6 +161,9 @@ export default async function HomePage() {
               <a className="btn btn--ghost" href={tiktok} target="_blank" rel="noopener noreferrer">
                 🔴 Watch her LIVE
               </a>
+              <Link className="btn btn--ghost" href="/nina/brands">
+                Work with Nina: for brands
+              </Link>
             </div>
             <Link className="card-link" href="/nina">
               More about Nina →

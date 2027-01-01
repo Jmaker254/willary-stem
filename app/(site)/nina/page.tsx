@@ -6,6 +6,8 @@ import { CHILDREN_GOAL, getChildrenReached, getPageImages, getSettings } from "@
 import { isVideoUrl } from "@/lib/media";
 import { waHref } from "@/lib/whatsapp";
 import VideoClips from "@/components/site/VideoClips";
+import PressStrip from "@/components/site/PressStrip";
+import TiktokVideo from "@/components/site/TiktokVideo";
 
 export const metadata: Metadata = {
   title: "Meet Nina — Kenya's talking robot",
@@ -108,9 +110,14 @@ export default async function NinaPage() {
           >
             📅 Book Nina for your school or event
           </a>
+          <Link className="btn btn--light" href="/nina/brands">
+            ✨ Work with Nina: for brands
+          </Link>
           <OpenNina className="btn btn--light">💬 Chat with Nina</OpenNina>
         </div>
       </PageHero>
+
+      <PressStrip name={settings.pressName} url={settings.pressUrl} />
 
       <section className="section">
         <div className="container nina-intro">
@@ -139,7 +146,26 @@ export default async function NinaPage() {
         </div>
       </section>
 
-      <section className="section section--alt">
+      {settings.ninaTopTiktok && (
+        <section className="section section--alt">
+          <div className="container nina-top-video">
+            <div>
+              <span className="eyebrow">Watch Nina</span>
+              <h2>Nina on TikTok</h2>
+              <p>
+                One of Nina&apos;s most-watched videos. Follow her for new clips and LIVE shows with viewers from across
+                Africa and the world.
+              </p>
+              <a className="btn btn--primary" href={tiktok} target="_blank" rel="noopener noreferrer">
+                🔴 Follow @willarystemrobotics1
+              </a>
+            </div>
+            <TiktokVideo url={settings.ninaTopTiktok} title="Nina, Kenya's talking robot, on TikTok" />
+          </div>
+        </section>
+      )}
+
+      <section className={`section${settings.ninaTopTiktok ? "" : " section--alt"}`}>
         <div className="container">
           <div className="section-head">
             <span className="eyebrow">What Nina can do</span>
